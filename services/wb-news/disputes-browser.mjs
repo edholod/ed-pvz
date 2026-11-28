@@ -63,6 +63,7 @@ export async function scanVirtual(page,root,extract,{maxWindows=150,bottomQuietM
    const extra=previous || (enrich ? await enrich(row) : null);
    found.set(key,{...row,...(extra?.dateLocal&&!row.dateLocal?{dateLocal:extra.dateLocal}:{}),
     ...(extra?.movement?.length?{movement:extra.movement}:{}),
+    ...(extra?.movementAttemptedAt?{movementAttemptedAt:extra.movementAttemptedAt}:{}),
     ...(extra?.productUrl&&!row.productUrl?{productUrl:extra.productUrl}:{})});
   }
   if(!has)return {rows:[...found.values()],complete:true};
@@ -205,19 +206,21 @@ export function movementEvents(text){
  return events.slice(0,300);
 }
 
-function enrichFinancialGoods(page,root,section,deadline,counts){
+function enrichFinancialGoods(page,root,section,deadline,counts,alreadyChecked){
  if(section.state==='to-hold')return null;
  return async row=>{
+  if(alreadyChecked.has(row.barcode)){counts.previously_checked++;return null;}
   if(Date.now()>=deadline()){counts.budget++;return null;}
+  const movementAttemptedAt=Date.now();
   const barcode=root.getByRole('button',{name:new RegExp('^ШК\\s*'+row.barcode+'$')});
-  if(await barcode.count()!==1){counts.barcode++;return null;}
+  if(await barcode.count()!==1){counts.barcode++;return {movementAttemptedAt};}
   // WB Point opens product details from the card itself. Its barcode button
   // copies the number, so click the card's image to activate the parent.
   const barcodeCount="count(.//button[starts-with(normalize-space(.), 'ШК')]) = 1";
   const card=barcode.locator(`xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' cursor-pointer ') and ${barcodeCount} and .//img][1]`);
-  if(await card.count()!==1){counts.card++;return null;}
+  if(await card.count()!==1){counts.card++;return {movementAttemptedAt};}
   const open=card.locator('img').first();
-  if(!await open.isVisible()){counts.image++;return null;}
+  if(!await open.isVisible()){counts.image++;return {movementAttemptedAt};}
   const dialog=page.getByRole('dialog').filter({visible:true}).filter({has:page.getByText('История ШК',{exact:true})}).last();
   if(await dialog.count()){counts.dialog_left_open++;return null;}
   let stage='open';
@@ -225,10 +228,10 @@ function enrichFinancialGoods(page,root,section,deadline,counts){
    await open.click({timeout:1800});
    stage='tab';
    const tab=dialog.getByRole('button',{name:'История ШК',exact:true});
-   await tab.click({timeout:1800});
+   await tab.click({timeout:5000});
    stage='panel';
-   const panel=dialog.getByRole('tabpanel').filter({visible:true});
-   await panel.getByText(/^\d{1,2}\s+[а-яё]+\s+\d{4}\s*г\.?$/i).first().waitFor({timeout:3500});
+   const panel=dialog.getByRole('tabpanel',{name:'История ШК',exact:true});
+   await panel.getByText(/^\d{1,2}\s+[а-яё]+\s+\d{4}\s*г\.?$/i).first().waitFor({timeout:6500});
    const text=await panel.evaluate(element=>{
     const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
     const lines=[];
@@ -241,8 +244,8 @@ function enrichFinancialGoods(page,root,section,deadline,counts){
    });
    const movement=movementEvents(text);
    counts[movement.length?'saved':'empty']++;
-   return {movement};
-  }catch{counts[stage]++;return null}
+   return {movement,movementAttemptedAt};
+  }catch{counts[stage]++;return {movementAttemptedAt}}
   finally{
    if(await dialog.count()){
     // The saved WB dialog has an unlabeled close button in its own header.
@@ -255,8 +258,8 @@ function enrichFinancialGoods(page,root,section,deadline,counts){
  };
 }
 
-async function collectPoint(page,point,section){
- const movementCounts={budget:0, barcode:0, card:0, image:0, dialog_left_open:0,
+async function collectPoint(page,point,section,alreadyChecked){
+ const movementCounts={previously_checked:0,budget:0, barcode:0, card:0, image:0, dialog_left_open:0,
   open:0, tab:0, panel:0, empty:0, saved:0};
  let movementDeadline;
  const historyDeadline=()=>movementDeadline??=Date.now()+20000;
@@ -288,7 +291,7 @@ async function collectPoint(page,point,section){
      await waitGoodsDrawer(page);
      const inner=page.getByRole('dialog').filter({visible:true}).last();
      const reasonsComplete=await expandVisibleReasons(inner);
-     batch=await scanVirtual(page,inner,extractGoods,{enrich:enrichFinancialGoods(page,inner,section,historyDeadline,movementCounts)});
+     batch=await scanVirtual(page,inner,extractGoods,{enrich:enrichFinancialGoods(page,inner,section,historyDeadline,movementCounts,alreadyChecked)});
      batch.complete&&=reasonsComplete;
      break;
     }catch(error){
@@ -314,7 +317,7 @@ async function collectPoint(page,point,section){
    }
   }
   goods={rows:items,complete};
- }else goods=await scanVirtual(page,dialog,extractGoods,{enrich:enrichFinancialGoods(page,dialog,section,historyDeadline,movementCounts)});
+ }else goods=await scanVirtual(page,dialog,extractGoods,{enrich:enrichFinancialGoods(page,dialog,section,historyDeadline,movementCounts,alreadyChecked)});
  await closeDrawers(page).catch(()=>{goods.complete=false});
  return {...goods,movementCounts};
 }
@@ -525,7 +528,7 @@ export async function selectCollectionPeriod(page,heading){
  }catch(error){await page.keyboard.press('Escape').catch(()=>{});return {verified:false,error:String(error.message).slice(0,120)}}
 }
 
-export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgress=()=>{},renewPage=async current=>current,categories=['hanging','brak','podmena','tickets'],includeFinancial=false,budgetMs=100*60000}={}){
+export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgress=()=>{},renewPage=async current=>current,categories=['hanging','brak','podmena','tickets'],includeFinancial=false,movementSkip={},financialOrder=[],budgetMs=100*60000}={}){
  const started=Date.now(),report={started_at:stamp(),state:'running',checked_points:0,rows:0,tickets:0,sections:[]};
  const checkedPoints=new Set(),detailQueue=[];
  const openScope=async(url,heading,org)=>{
@@ -565,7 +568,9 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
  const ordered=active?[active,...registry.filter(org=>org!==active)]:registry;
  // Persist retention scopes and ticket lists before opening individual replies.
  const phases=[...(includeFinancial?['secondary']:[]),'inventory',...(categories.includes('tickets')?['tickets','details']:[])];
- for(const phase of phases)for(const org of ordered){
+ const financialRank=new Map(financialOrder.map((id,index)=>[id,index]));
+ const financialRegistry=[...registry].sort((a,b)=>(financialRank.get(a.research_id)??Infinity)-(financialRank.get(b.research_id)??Infinity));
+ for(const phase of phases)for(const org of (phase==='secondary'?financialRegistry:ordered)){
   report.phase=phase;
   if(phase==='details'&&!detailQueue.some(task=>task.organization===org.research_id))continue;
   if(Date.now()-started>budgetMs){report.sections.push({key:'budget',state:'partial'});break}
@@ -624,7 +629,10 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
       }
       let result={rows:[],complete:true};
       if(group?.count>0){
-       try{result=await collectPoint(page,point.wb_point_id,section)}
+       try{
+        const key=[org.research_id,point.wb_point_id,section.category,section.state].join(':');
+        result=await collectPoint(page,point.wb_point_id,section,new Set(movementSkip[key]||[]));
+       }
        catch(error){
         if(error.name!=='TimeoutError')throw error;
         await closeDrawers(page).catch(()=>{});
