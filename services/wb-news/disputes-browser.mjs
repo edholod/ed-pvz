@@ -191,7 +191,8 @@ export async function waitGoodsDrawer(page,{groups=false}={}){
 }
 export function movementEvents(text){
  const events=[];
- const date=/^(\d{1,2}\s+[а-яё]+\s+\d{4}\s*г\.?)\s*[•·]?\s*(\d{1,2}:\d{2})\s*(.*)$/iu;
+ const day=String.raw`(?:\d{1,2}\s+[а-яё.]+\s+\d{4}(?:\s*г\.?)?|\d{1,2}\.\d{1,2}\.\d{4})`;
+ const date=new RegExp(`^(${day})\\s*[,•·]?\\s*(\\d{1,2}:\\d{2}(?::\\d{2})?)\\s*[•·]?\\s*(.*)$`,'iu');
  const lines=String(text||'').split('\n').map(line=>line.trim()).filter(Boolean);
  for(let i=0;i<lines.length;i++){
   const same=lines[i].match(date);
@@ -212,7 +213,9 @@ function enrichFinancialGoods(page,root,section,deadline,counts,alreadyChecked){
   if(alreadyChecked.has(row.barcode)){counts.previously_checked++;return null;}
   if(Date.now()>=deadline()){counts.budget++;return null;}
   const movementAttemptedAt=Date.now();
-  const barcode=root.getByRole('button',{name:new RegExp('^ШК\\s*'+row.barcode+'$')});
+  const position=String(row.position??'');
+  const item=/^\d+$/.test(position)?root.locator(`[data-index="${position}"],[data-item-index="${position}"]`):root;
+  const barcode=item.getByRole('button',{name:new RegExp('^ШК\\s*'+row.barcode+'$')});
   if(await barcode.count()!==1){counts.barcode++;return {movementAttemptedAt};}
   // WB Point opens product details from the card itself. Its barcode button
   // copies the number, so click the card's image to activate the parent.
@@ -227,11 +230,12 @@ function enrichFinancialGoods(page,root,section,deadline,counts,alreadyChecked){
   try{
    await open.click({timeout:1800});
    stage='tab';
-   const tab=dialog.getByRole('button',{name:'История ШК',exact:true});
+   const tab=dialog.getByRole('tab',{name:'История ШК',exact:true})
+    .or(dialog.getByRole('button',{name:'История ШК',exact:true})).filter({visible:true});
    await tab.click({timeout:5000});
    stage='panel';
-   const panel=dialog.getByRole('tabpanel',{name:'История ШК',exact:true});
-   await panel.getByText(/^\d{1,2}\s+[а-яё]+\s+\d{4}\s*г\.?$/i).first().waitFor({timeout:6500});
+   const panel=dialog.getByRole('tabpanel').filter({visible:true});
+   await panel.getByText(/^(?:\d{1,2}\s+[а-яё.]+\s+\d{4}|\d{1,2}\.\d{1,2}\.\d{4})/i).first().waitFor({timeout:6500});
    const text=await panel.evaluate(element=>{
     const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
     const lines=[];
@@ -258,11 +262,11 @@ function enrichFinancialGoods(page,root,section,deadline,counts,alreadyChecked){
  };
 }
 
-async function collectPoint(page,point,section,alreadyChecked){
+async function collectPoint(page,point,section,alreadyChecked,runDeadline){
  const movementCounts={previously_checked:0,budget:0, barcode:0, card:0, image:0, dialog_left_open:0,
   open:0, tab:0, panel:0, empty:0, saved:0};
  let movementDeadline;
- const historyDeadline=()=>movementDeadline??=Date.now()+20000;
+ const historyDeadline=()=>movementDeadline??=Math.min(Date.now()+45000,runDeadline);
  await closeDrawers(page);
  const openPointDrawer=async()=>{
   const pointRow=await revealVirtualText(page.locator('body'),'ID '+point);
@@ -631,7 +635,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
       if(group?.count>0){
        try{
         const key=[org.research_id,point.wb_point_id,section.category,section.state].join(':');
-        result=await collectPoint(page,point.wb_point_id,section,new Set(movementSkip[key]||[]));
+        result=await collectPoint(page,point.wb_point_id,section,new Set(movementSkip[key]||[]),started+budgetMs);
        }
        catch(error){
         if(error.name!=='TimeoutError')throw error;

@@ -175,6 +175,8 @@ export function bindPointSections(root, account, pointKey) {
         + '&order=operation_date.desc,operation_time.desc,source_row.desc';
       const liveQuery = 'edpvz_dispute_observations?' + pointFilter
         + '&select=wb_state,barcode,amount,raw&wb_state=in.(paid,withheld)&is_current=eq.true&order=id.asc';
+      const movementQuery = 'edpvz_dispute_observations?' + pointFilter
+        + '&select=barcode,movement:raw->movement&wb_state=in.(paid,withheld)&raw->movement=not.is.null&order=last_seen_at.desc,id.desc';
       async function readAll(query) {
         const all = [];
         for (let offset = 0; offset < 100000; offset += 1000) {
@@ -184,7 +186,13 @@ export function bindPointSections(root, account, pointKey) {
         }
         throw Error('Превышен лимит истории');
       }
-      const request = archive.get(pointId) ?? Promise.all([readAll(archiveQuery), readAll(liveQuery)]).then(([history, live]) => {
+      const request = archive.get(pointId) ?? Promise.all([readAll(archiveQuery), readAll(liveQuery), readAll(movementQuery).catch(() => [])]).then(([history, live, savedMovement]) => {
+        const movementByBarcode = new Map();
+        for (const { barcode, movement } of savedMovement) {
+          if (Array.isArray(movement) && movement.length && !movementByBarcode.has(String(barcode))) {
+            movementByBarcode.set(String(barcode), movement);
+          }
+        }
         const known = new Map(history.map(row => [row.operation_type + '|' + operationKey(row), row]));
         const additions = [];
         for (const row of live) {
@@ -198,7 +206,8 @@ export function bindPointSections(root, account, pointKey) {
           }
           else additions.push(operation);
         }
-        return [...history, ...additions];
+        return [...history, ...additions].map(row => row.movement?.length || !movementByBarcode.has(String(row.shk))
+          ? row : { ...row, movement: movementByBarcode.get(String(row.shk)) });
       });
       archive.set(pointId, request);
       try {
