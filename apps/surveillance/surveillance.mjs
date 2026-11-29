@@ -1,5 +1,7 @@
 const allowedHosts = new Set(['ipeye.ru', 'www.ipeye.ru']);
 const playerPaths = new Set(['/ipeye_service/api/iframe.php', '/ipeye_service/api/api.php']);
+const cabinetPath = '/ipeye_service/index.php';
+const cabinetRoutes = new Set(['page_play', 'page_device_archive']);
 const deviceCode = url => url.searchParams.get('dev') || url.searchParams.get('devcode');
 
 export function playerURL(value) {
@@ -7,12 +9,22 @@ export function playerURL(value) {
   const embed = source.match(/<iframe\b[^>]*\ssrc\s*=\s*(["'])(.*?)\1/i)?.[2];
   const address = (embed ?? source).replace(/&amp;/gi, '&');
   const url = new URL(address.startsWith('//') ? 'https:' + address : address);
-  if (!allowedHosts.has(url.hostname) || !playerPaths.has(url.pathname) ||
+  const cabinet = url.pathname === cabinetPath && cabinetRoutes.has(url.searchParams.get('route'));
+  const code = cabinet ? url.searchParams.get('devcode') : deviceCode(url);
+  if (!allowedHosts.has(url.hostname) || (!cabinet && !playerPaths.has(url.pathname)) ||
       !['https:', 'http:'].includes(url.protocol) || url.port || url.username || url.password ||
-      !/^[-_a-z0-9]{8,128}$/i.test(deviceCode(url) || '')) throw new Error('Вставь ссылку или код плеера из раздела «Код для сайта» в IPEYE.');
+      !/^[-_a-z0-9]{8,128}$/i.test(code || '')) throw new Error('Вставь ссылку на камеру или код плеера из кабинета IPEYE.');
+  if (cabinet) return cabinetURL(code, 'page_play').href;
   url.protocol = 'https:';
   url.hash = '';
   return url.href;
+}
+
+function cabinetURL(code, route) {
+  const url = new URL(cabinetPath, 'https://www.ipeye.ru');
+  url.searchParams.set('route', route);
+  url.searchParams.set('devcode', code);
+  return url;
 }
 
 const $ = id => document.getElementById(id);
@@ -50,22 +62,26 @@ function start() {
   function openCamera(value) {
     if (value === '' || !cameras[Number(value)]) { stopCamera(); return; }
     const camera = cameras[Number(value)];
-    const iframe = document.createElement('iframe');
-    iframe.title = 'IPEYE · ' + camera.name;
-    // IPEYE receives the embedding site's origin without the page path or query.
-    iframe.referrerPolicy = 'strict-origin';
-    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-downloads allow-presentation');
-    iframe.setAttribute('allow', 'autoplay; fullscreen');
-    iframe.allowFullscreen = true;
-    iframe.src = camera.url;
-    $('player').replaceChildren(iframe);
-    const cabinet = new URL('https://ipeye.ru/ipeye_service/index.php');
-    cabinet.searchParams.set('devcode', deviceCode(new URL(camera.url)));
-    cabinet.searchParams.set('route', 'page_play');
-    $('external-player').href = cabinet.href;
-    cabinet.searchParams.set('route', 'page_device_archive');
-    $('archive-link').href = cabinet.href;
-    $('player-note').hidden = false;
+    const address = new URL(camera.url);
+    const embeddable = playerPaths.has(address.pathname);
+    if (embeddable) {
+      const iframe = document.createElement('iframe');
+      iframe.title = 'IPEYE · ' + camera.name;
+      iframe.referrerPolicy = 'strict-origin';
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-downloads allow-presentation');
+      iframe.setAttribute('allow', 'autoplay; fullscreen');
+      iframe.allowFullscreen = true;
+      iframe.src = address.href;
+      $('player').replaceChildren(iframe);
+    } else {
+      const text = document.createElement('p');
+      text.textContent = 'Эта камера открывается в личном кабинете IPEYE.';
+      $('player').replaceChildren(text);
+    }
+    const code = deviceCode(address);
+    $('external-player').href = cabinetURL(code, 'page_play').href;
+    $('archive-link').href = cabinetURL(code, 'page_device_archive').href;
+    $('player-note').hidden = !embeddable;
     $('camera-actions').hidden = false;
     picker.value = value;
     status.textContent = '';
@@ -125,10 +141,13 @@ function start() {
     let url;
     try { url = playerURL($('camera-code').value); }
     catch {
-      status.textContent = 'Скопируй код плеера из раздела «Код для сайта» в IPEYE.';
+      status.textContent = 'Вставь ссылку на эфир или архив камеры из кабинета IPEYE либо код плеера.';
       return;
     }
-    const present = cameras.findIndex(camera => camera.url === url);
+    const code = deviceCode(new URL(url));
+    const present = cameras.findIndex(camera => deviceCode(new URL(camera.url)) === code);
+    if (present !== -1 && playerPaths.has(new URL(cameras[present].url).pathname) &&
+        !playerPaths.has(new URL(url).pathname)) url = cameras[present].url;
     if (present === -1) cameras.push({ name, url });
     else cameras[present] = { name, url };
     options();

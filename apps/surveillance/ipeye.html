@@ -7,7 +7,7 @@
   <title>IPEYE — Видеонаблюдение · Эд ПВЗ</title>
   <link rel="stylesheet" href="surveillance.css?v=private-1">
   <script defer src="../../assets/account.js?v=surveillance-access-1"></script>
-  <script type="module" src="surveillance.mjs?v=3"></script>
+  <script type="module" src="surveillance.mjs?v=ipeye-cabinet-1"></script>
   <meta name="robots" content="noindex,nofollow">
   <script type="module" src="../../assets/surveillance-access.mjs?v=1"></script>
 </head>
@@ -42,7 +42,7 @@
       <ol>
         <li>Открой нужную камеру в кабинете IPEYE и выбери «Архив».</li>
         <li>Укажи дату, начало и конец фрагмента.</li>
-        <li>Нажми «Скачать» и дождись подготовки файла.</li>
+        <li>Нажми «Скачать» и выбери MP4 на устройство или экспорт на подключённый в IPEYE Яндекс.Диск.</li>
       </ol>
     </details>
   </section>
@@ -57,8 +57,8 @@
           <label for="camera-picker">Камера</label>
           <select id="camera-picker" disabled></select>
           <div class="actions" id="camera-actions" hidden>
-            <a id="external-player" class="secondary" target="_blank" rel="noopener noreferrer">Смотреть в IPEYE ↗</a>
-            <a id="archive-link" class="secondary" target="_blank" rel="noopener noreferrer">Архив и скачивание ↗</a>
+            <a id="external-player" class="secondary" target="_blank" rel="noopener noreferrer">Смотреть онлайн в IPEYE ↗</a>
+            <a id="archive-link" class="secondary" target="_blank" rel="noopener noreferrer">Архив, скачивание и Яндекс.Диск ↗</a>
             <button type="button" id="stop-camera" class="secondary">Остановить</button>
             <button type="button" id="remove-camera" class="text-button">Убрать</button>
           </div>
@@ -71,11 +71,11 @@
       <details id="add-camera">
         <summary>Добавить камеру IPEYE</summary>
         <form id="camera-form">
-          <p>В IPEYE открой «Устройства» → «Опции» → «Код для сайта». Скопируй код камеры. Используй код HTML-плеера с архивом, если он доступен для камеры.</p>
+          <p>Открой эфир или архив нужной камеры в кабинете IPEYE и скопируй адрес страницы. Если доступен код HTML-плеера из раздела «Код для сайта», его тоже можно вставить.</p>
           <label for="camera-name">Название камеры</label>
           <input id="camera-name" maxlength="100" required placeholder="Например, ПВЗ на Ленина · вход">
-          <label for="camera-code">Код для сайта или ссылка на плеер</label>
-          <textarea id="camera-code" required rows="3" maxlength="12000" autocapitalize="off" spellcheck="false" placeholder="Вставь код из кабинета IPEYE"></textarea>
+          <label for="camera-code">Ссылка на эфир, архив или код плеера</label>
+          <textarea id="camera-code" required rows="3" maxlength="12000" autocapitalize="off" spellcheck="false" placeholder="Вставь ссылку или код из кабинета IPEYE"></textarea>
           <button class="primary" type="submit">Добавить</button>
         </form>
       </details>
