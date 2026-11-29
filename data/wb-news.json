@@ -1,6 +1,96 @@
 {
-  "updated": "2026-11-29T02:36:09.326Z",
+  "updated": "2026-11-29T10:56:34.247Z",
   "items": [
+    {
+      "id": "wb-pvz-6cff5bbb4cb6c15b09f8f502",
+      "title": "Расписание онлайн-встреч с 30 ноября по 6 декабря",
+      "content": "Подготовили расписание вебинаров на эту неделю, чтобы вам было удобнее спланировать время для стримов.\n\n• Четверг, 3 декабря\n\n14:00 мск — вебинар «Реклама на экранах в ПВЗ»\n\nПодключайтесь по ссылке: https://stream.wb.ru/room/vebinar_wb_pvz Во время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут». \n\nЕсли не получается зайти по ссылке, введите код встречи: vebinar_wb_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events\n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-11-29T07:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-6cff5bbb4cb6c15b09f8f502",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [
+        {
+          "text": "https://stream.wb.ru/room/vebinar_wb_pvz",
+          "url": "https://stream.wb.ru/room/vebinar_wb_pvz"
+        },
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz-events",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz-events"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/f9e0cac3-ea73-11f1-a06f-56d6577b2a54.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/f9e0cac3-ea73-11f1-a06f-56d6577b2a54.webp"
+      ],
+      "origin": "my-pvz"
+    },
+    {
+      "id": "wb-pvz-4b6a58d29cd59b74664ebc4b",
+      "title": "Расписание онлайн-встреч с с 30 ноября по 6 декабря",
+      "content": "Подготовили расписание вебинаров на эту неделю, чтобы вам было удобнее спланировать время для стримов.\n\n• Понедельник, 30 ноября\n\n11:00 мск — вебинар «Подготовка товара к возврату на склад»\n\n• Вторник, 1 декабря\n\n11:00 мск — вебинар «Приёмка WB MP»\n\n• Четверг, 3 декабря\n\n11:00 мск — вебинар «WB Track»\n\n• Пятница, 4 декабря\n\n11:00 мск — вебинар «Подмены»\n\nПодключайтесь по ссылке: https://lnk.wb.ru/j3nO9 \n\nВо время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут».\n\nЕсли не получается зайти по ссылке, введите код встречи: obucheniye_dlya_novykh_sotrudnikov_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events\n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-11-29T07:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-4b6a58d29cd59b74664ebc4b",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://lnk.wb.ru/j3nO9",
+          "url": "https://lnk.wb.ru/j3nO9"
+        },
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz-events",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz-events"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/60c0cf74-ea71-11f1-8210-ba02619d6724.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/60c0cf74-ea71-11f1-8210-ba02619d6724.webp"
+      ],
+      "origin": "my-pvz"
+    },
+    {
+      "id": "wb-pvz-43125c79e40f8b1ac016e59d",
+      "title": "С Днём матери 💜",
+      "content": "Управлять бизнесом и воспитывать детей — задача со звёздочкой, с которой многие владелицы ПВЗ справляются каждый день. Вы успеваете и выстраивать процессы на пунктах выдачи, и быть опорой для своей семьи.\n\nЖелаем, чтобы рядом всегда были люди, на которых можно положиться, в работе хватало спокойствия и уверенности, а дома — времени на себя и близких.\n\nС праздником, дорогие мамы!\n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-11-29T06:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-43125c79e40f8b1ac016e59d",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/92a52259-ea76-11f1-aa8b-569a94c69185.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/92a52259-ea76-11f1-aa8b-569a94c69185.webp"
+      ],
+      "origin": "my-pvz"
+    },
+    {
+      "id": "wb-pvz-1894e9b27794d5a4478c5c43",
+      "title": "С Днём матери💜",
+      "content": "Каждый день вы успеваете многое: встречаете покупателей, выдаёте заказы, отвечаете на вопросы и помогаете в самых разных ситуациях. А ещё успеваете быть мамой.\n\nЖелаем, чтобы рядом всегда были люди, на которых можно положиться, в повседневных задачах хватало спокойствия и уверенности, а дома — времени на себя и близких.\n\nС праздником, дорогие мамы!\n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-11-29T06:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-1894e9b27794d5a4478c5c43",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "employees"
+      ],
+      "links": [],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/a4790590-ea76-11f1-a49a-76d5d2f20ec0.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/a4790590-ea76-11f1-a49a-76d5d2f20ec0.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-c2a152d063607bb8e5f2dc8c",
       "title": "Новый курс «2 ШК на товаре: как принять?»",
@@ -1419,7 +1509,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-11-29T02:36:09.342Z",
+    "checked": "2026-11-29T10:56:34.267Z",
     "intervalMinutes": 30
   }
 }
