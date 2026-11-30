@@ -15,6 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Render application icons
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y librsvg2-bin
+          for size in 192 512; do
+            rsvg-convert -w "$size" -h "$size" icons/icon.svg -o "icons/icon-$size.png"
+          done
       - name: Generate manifest
         run: |
           python - <<'PY'
@@ -32,5 +39,5 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add image-cache-manifest.json
+          git add image-cache-manifest.json icons/icon-192.png icons/icon-512.png
           git diff --cached --quiet || (git commit -m 'Refresh static image cache manifest' && git push)
