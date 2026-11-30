@@ -87,8 +87,8 @@
       </div>
     </form>
   </section>
-  <section class="panel" aria-labelledby="viewer-title">
-    <h2 id="viewer-title">Быстрый доступ к камерам</h2>
+  <details class="panel camera-connections" id="ipeye-quick-access">
+    <summary>Быстрый доступ к камерам по ссылке</summary>
     <p id="access-status" role="status">Проверяем доступ…</p>
     <a id="account-link" href="../account/" hidden>Войти в «Эд ПВЗ»</a>
     <div id="viewer" hidden>
@@ -109,7 +109,7 @@
         </div>
       </div>
       <details id="add-camera">
-        <summary>Добавить камеру IPEYE</summary>
+        <summary>Добавить ссылку на камеру</summary>
         <form id="camera-form">
           <p>Открой эфир или архив нужной камеры в кабинете IPEYE и скопируй адрес страницы. Если доступен код HTML-плеера из раздела «Код для сайта», его тоже можно вставить.</p>
           <label for="camera-name">Название камеры</label>
@@ -122,7 +122,12 @@
       <p class="note">Добавленные камеры доступны в этой вкладке до выхода из аккаунта. В ссылке на плеер может быть доступ к видео, поэтому передавай её только тем, кому разрешён просмотр.</p>
       <p id="camera-status" role="status"></p>
     </div>
-  </section>
+  </details>
+  <script>
+    if (new URLSearchParams(location.search).has('camera')) {
+      document.getElementById('ipeye-quick-access').open = true;
+    }
+  </script>
 </main>
 </body>
 </html>
