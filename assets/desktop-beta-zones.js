@@ -350,7 +350,7 @@
 
   const openTab = url => window.open(url, '_blank', 'noopener,noreferrer');
   const actions = [
-    ['s', 'ы', 'Сервисы', () => toggleDialog('#beta-services-modal', () => window.__edpvzShowServices())],
+    ['s', 'ы', 'Управление', () => toggleSection('main a.tile[href*="/apps/management/"]', 'Управление')],
     ['z', 'я', 'Все ПВЗ', () => toggleDialog('#beta-points-dialog', () => press('#beta-all-points'))],
     ['q', 'й', 'Эдсенджер', toggleMessenger],
     ['k', 'л', 'Календарь смен', () => toggleSection('#category-0 a[href*="/apps/control/"]', 'Календарь смен')],
