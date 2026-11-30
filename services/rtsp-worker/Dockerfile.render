@@ -1,0 +1,16 @@
+FROM golang:1.27-alpine3.24 AS build
+RUN apk add --no-cache git python3
+RUN git clone --single-branch --depth 1 --branch v1.21.4 https://github.com/bluenviron/mediamtx.git /src
+COPY services/rtsp-worker/install_peer_guard.py services/rtsp-worker/pinned_peer.go /build/
+RUN python3 /build/install_peer_guard.py /src
+WORKDIR /src
+ENV CGO_ENABLED=0
+RUN go generate ./internal/core ./internal/servers/hls && go build -trimpath -o /out/mediamtx .
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY --from=build /out/mediamtx /usr/local/bin/mediamtx
+COPY services/rtsp-worker/camera_address.py services/rtsp-worker/prepare_relay.py services/rtsp-worker/start_render.py ./
+RUN useradd --system --uid 10001 --no-create-home relay
+USER 10001
+ENTRYPOINT ["python", "/app/start_render.py"]

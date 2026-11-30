@@ -1,10 +1,17 @@
 from unittest import TestCase
 
 from camera_address import parse_camera_address
-from prepare_relay import relay_config
+from prepare_relay import hls_config, relay_config
 
 
 class RelayConfigTest(TestCase):
+    def test_unconfigured_render_service_has_no_streams_or_users(self):
+        config = hls_config(10000)
+        self.assertEqual(config["hlsAddress"], ":10000")
+        self.assertEqual(config["paths"], {})
+        self.assertEqual(config["authInternalUsers"], [])
+
+
     def test_hls_only_with_named_read_only_identity_and_pinned_source(self):
         camera = parse_camera_address("rtsp://view:p%40ss@camera.example.com:8554/live?stream=1")
         config = relay_config(camera, ("93.184.215.14", 8554), "reader", "example-test-password-only")

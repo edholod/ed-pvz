@@ -12,29 +12,36 @@ from urllib.parse import urlsplit, urlunsplit
 from camera_address import CameraAddressError, parse_camera_address, resolve_public_peer
 
 
-def relay_config(camera, peer, reader, password):
+def hls_config(port):
+    return {
+        "logLevel": "warn",
+        "api": False, "metrics": False, "pprof": False, "playback": False,
+        "rtsp": False, "rtmp": False, "webrtc": False, "srt": False, "moq": False, "hls": True,
+        "hlsAddress": f":{port}",
+        "hlsVariant": "fmp4",
+        "hlsAlwaysRemux": False,
+        "authMethod": "internal",
+        "authInternalUsers": [],
+        "paths": {},
+    }
+
+
+def relay_config(camera, peer, reader, password, port=8888):
     source = urlsplit(camera.request_uri)
     address = ipaddress.ip_address(peer[0])
     host = f"[{address}]" if address.version == 6 else str(address)
     credentials, separator, _ = source.netloc.rpartition("@")
     netloc = credentials + separator + f"{host}:{peer[1]}"
-    return {
-        "logLevel": "warn",
-        "api": False, "metrics": False, "pprof": False, "playback": False,
-        "rtsp": False, "rtmp": False, "webrtc": False, "srt": False, "hls": True,
-        "hlsAddress": ":8888",
-        "hlsVariant": "fmp4",
-        "hlsAlwaysRemux": False,
-        "authMethod": "internal",
-        "authInternalUsers": [{
-            "user": reader, "pass": password,
-            "permissions": [{"action": "read", "path": "camera"}],
-        }],
-        "paths": {"camera": {
-            "source": urlunsplit(("rtsp", netloc, source.path, source.query, "")),
-            "rtspTransport": "tcp", "sourceOnDemand": True,
-        }},
+    config = hls_config(port)
+    config["authInternalUsers"].append({
+        "user": reader, "pass": password,
+        "permissions": [{"action": "read", "path": "camera"}],
+    })
+    config["paths"]["camera"] = {
+        "source": urlunsplit(("rtsp", netloc, source.path, source.query, "")),
+        "rtspTransport": "tcp", "sourceOnDemand": True,
     }
+    return config
 
 
 def secret(path):
@@ -47,14 +54,14 @@ def write_secret(path, text):
         file.write(text)
 
 
-async def main(target):
-    camera = parse_camera_address(secret("/run/secrets/rtsp_url"))
-    reader = secret("/run/secrets/rtsp_reader")
-    password = secret("/run/secrets/rtsp_password")
+async def main(target, secrets=Path("/run/secrets"), port=8888):
+    camera = parse_camera_address(secret(secrets / "rtsp_url"))
+    reader = secret(secrets / "rtsp_reader")
+    password = secret(secrets / "rtsp_password")
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", reader) or not re.fullmatch(r"[A-Za-z0-9_~.-]{24,128}", password):
         raise CameraAddressError("Укажите имя зрителя и пароль длиной от 24 символов.")
     peer = await resolve_public_peer(camera)
-    write_secret(target / "mediamtx.yml", json.dumps(relay_config(camera, peer, reader, password)))
+    write_secret(target / "mediamtx.yml", json.dumps(relay_config(camera, peer, reader, password, port)))
     write_secret(target / "peer", f"{peer[0]} {peer[1]}\n")
 
 
