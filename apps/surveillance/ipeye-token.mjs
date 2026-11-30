@@ -10,6 +10,33 @@ const videoStatus = $('ipeye-video-status');
 let revision = 0;
 let selection;
 let stopStream;
+let cameras = [];
+let points = [];
+const archivePicker = $('ipeye-archive-camera');
+const tabs = [$('ipeye-online-tab'), $('ipeye-archive-tab')];
+
+function setTab(index) {
+  closePlayer();
+  tabs.forEach((tab, i) => {
+    tab.setAttribute('aria-selected', String(i === index));
+    tab.tabIndex = i === index ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = i !== index;
+  });
+}
+
+for (const [index, tab] of tabs.entries()) {
+  tab.onclick = () => {
+    setTab(index);
+    if (index === 1) openArchive();
+  };
+  tab.onkeydown = event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index;
+    tabs[next].click();
+    tabs[next].focus();
+  };
+}
 
 function button(label, action) {
   const control = document.createElement('button');
@@ -66,7 +93,8 @@ function selectCamera(connectionId, camera, live) {
   closePlayer();
   selection = { connectionId, cameraId: camera.id };
   $('ipeye-playing-camera').textContent = camera.name;
-  $('ipeye-archive-form').hidden = !camera.archive && !camera.mp4;
+  $(live ? 'ipeye-online-layout' : 'ipeye-archive-player').append(player);
+  $('ipeye-archive-form').hidden = live || (!camera.archive && !camera.mp4);
   $('ipeye-view-archive').hidden = !camera.archive;
   $('ipeye-download').hidden = !camera.mp4;
   player.hidden = false;
@@ -74,34 +102,79 @@ function selectCamera(connectionId, camera, live) {
   if (live) void view('live', selection);
 }
 
-function renderCamera(connectionId, camera, points) {
-  const row = document.createElement('section');
-  row.className = 'panel';
-  const title = document.createElement('h3');
+function openArchive() {
+  const camera = cameras.find(item => item.archiveKey === archivePicker.value);
+  if (camera) selectCamera(camera.connectionId, camera, false);
+  else closePlayer();
+}
+
+function renderCamera(camera) {
+  const row = document.createElement('li');
+  const name = document.createElement('div');
+  name.className = 'ipeye-camera-name';
+  const title = document.createElement('strong');
   title.textContent = camera.name;
-  const detail = document.createElement('p');
+  const detail = document.createElement('small');
   detail.textContent = (camera.online ? 'Онлайн' : 'Не в сети') +
     (camera.retention ? ' · архив ' + Math.round(camera.retention / 86400) + ' дн.' : '');
+  name.append(title, detail);
   const point = document.createElement('select');
   point.setAttribute('aria-label', 'ПВЗ для камеры ' + camera.name);
   point.replaceChildren(new Option('Без привязки к ПВЗ', ''), ...points.map(p => new Option('ПВЗ ' + p.point_id, p.point_id)));
   point.value = camera.point;
+  const settings = document.createElement('div');
+  settings.className = 'ipeye-camera-point';
+  settings.append(point, button('Сохранить ПВЗ', async () => {
+    await request('assign', { connectionId: camera.connectionId, cameraId: camera.id, pointId: point.value });
+    camera.point = point.value;
+    status.textContent = 'Привязка сохранена.';
+    if ($('ipeye-group').value === 'point') renderCameras();
+  }));
   const actions = document.createElement('div');
   actions.className = 'actions';
-  actions.append(button('Привязать к ПВЗ', async () => {
-    await request('assign', { connectionId, cameraId: camera.id, pointId: point.value });
-    status.textContent = 'Привязка сохранена.';
+  if (camera.live) actions.append(button('Смотреть онлайн', () => selectCamera(camera.connectionId, camera, true)));
+  if (camera.archive || camera.mp4) actions.append(button('Архив', () => {
+    archivePicker.value = camera.archiveKey;
+    tabs[1].click();
   }));
-  if (camera.live) actions.append(button('Смотреть онлайн', () => selectCamera(connectionId, camera, true)));
-  if (camera.archive || camera.mp4) actions.append(button('Архив', () => selectCamera(connectionId, camera, false)));
-  row.append(title, detail, point, actions);
+  row.append(name, actions, settings);
   return row;
 }
 
+function renderCameras() {
+  const mode = $('ipeye-group').value;
+  const groups = new Map();
+  for (const camera of cameras) {
+    const name = mode === 'account' ? camera.connectionLabel :
+      mode === 'point' ? (camera.point ? 'ПВЗ ' + camera.point : 'Без привязки к ПВЗ') : '';
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(camera);
+  }
+  connections.replaceChildren();
+  for (const [name, group] of groups) {
+    if (name) {
+      const heading = document.createElement('h3');
+      heading.textContent = name;
+      connections.append(heading);
+    }
+    const list = document.createElement('ul');
+    list.className = 'shortcut-list camera-list';
+    list.append(...group.map(renderCamera));
+    connections.append(list);
+  }
+}
+
+$('ipeye-group').onchange = renderCameras;
+archivePicker.onchange = openArchive;
 async function refresh() {
   const current = ++revision;
   closePlayer();
+  cameras = [];
+  points = [];
   connections.replaceChildren();
+  $('ipeye-connection-actions').replaceChildren();
+  archivePicker.replaceChildren(new Option('Выбери камеру', ''));
+  $('ipeye-archive-empty').hidden = false;
   if (!account?.user) { status.textContent = ''; return; }
   status.textContent = 'Загружаем подключения iPEYE…';
   try {
@@ -109,26 +182,25 @@ async function refresh() {
     if (current !== revision) return;
     const groups = await Promise.allSettled(result.connections.map(c => request('cameras', { connectionId: c.id })));
     if (current !== revision) return;
-    status.textContent = result.connections.length ? '' : 'Камеры по токену ещё не подключены.';
+    points = result.points;
+    const errors = [];
     for (const [index, connection] of result.connections.entries()) {
       const group = groups[index];
-      const section = document.createElement('section');
-      const heading = document.createElement('h3');
-      heading.textContent = connection.label;
-      section.append(heading, button('Отключить', async () => {
+      $('ipeye-connection-actions').append(button('Отключить · ' + connection.label, async () => {
         if (!confirm('Отключить камеры «' + connection.label + '» в Эд ПВЗ?')) return;
         await request('disconnect', { connectionId: connection.id });
         await refresh();
       }));
       if (group.status === 'fulfilled') {
-        section.append(...group.value.cameras.map(camera => renderCamera(connection.id, camera, result.points)));
-      } else {
-        const message = document.createElement('p');
-        message.textContent = group.reason.message;
-        section.append(message);
-      }
-      connections.append(section);
+        cameras.push(...group.value.cameras.map(camera => ({ ...camera,
+          connectionId: connection.id, connectionLabel: connection.label, archiveKey: connection.id + ':' + camera.id })));
+      } else errors.push(connection.label + ': ' + group.reason.message);
     }
+    status.textContent = errors.length ? errors.join(' · ') : cameras.length ? '' : 'Камеры по токену ещё не подключены.';
+    const archived = cameras.filter(camera => camera.archive || camera.mp4);
+    archivePicker.append(...archived.map(camera => new Option(camera.name + ' · ' + camera.connectionLabel, camera.archiveKey)));
+    $('ipeye-archive-empty').hidden = archived.length > 0;
+    renderCameras();
   } catch (error) {
     if (current === revision) status.textContent = error.message;
   }
@@ -167,4 +239,5 @@ $('ipeye-archive-form').onsubmit = event => {
 $('ipeye-close').onclick = closePlayer;
 window.addEventListener('edpvz-auth-changed', () => { $('ipeye-token-form').reset(); void refresh(); });
 window.addEventListener('pagehide', closePlayer);
+if (new URLSearchParams(location.search).get('tab') === 'archive') setTab(1);
 void account.ensure().then(refresh).catch(() => {});

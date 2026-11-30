@@ -5,10 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f3f6fb">
   <title>IPEYE — Видеонаблюдение · Эд ПВЗ</title>
-  <link rel="stylesheet" href="surveillance.css?v=private-1">
+  <link rel="stylesheet" href="surveillance.css?v=camera-layout-4">
   <script defer src="../../assets/account.js?v=ipeye-token-1"></script>
-  <script type="module" src="ipeye-token.mjs?v=1"></script>
+  <script type="module" src="ipeye-token.mjs?v=2"></script>
   <script type="module" src="surveillance.mjs?v=ipeye-cabinet-1"></script>
+  <style>
+    #ipeye-connections .camera-list > li { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem }
+    .ipeye-camera-name { flex:1 1 12rem; min-width:0; overflow-wrap:anywhere }
+    .ipeye-camera-name small { display:block; margin-top:.25rem }
+    .ipeye-camera-point { flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:.7rem }
+    .ipeye-camera-point select { flex:1 1 12rem; margin:0 }
+  </style>
   <meta name="robots" content="noindex,nofollow">
   <script type="module" src="../../assets/surveillance-access.mjs?v=2"></script>
 </head>
@@ -21,18 +28,26 @@
     <a class="primary" href="../account/" id="surveillance-login" hidden>Войти в «Эд ПВЗ»</a>
   </div>
 </section>
-<main data-surveillance-private="ivideon" hidden>
+<main class="camera-page" data-surveillance-private="ivideon" hidden>
   <nav aria-label="Навигация">
     <a href="./">← Видеонаблюдение</a>
     <a href="../cameras/">Настройка камер</a>
   </nav>
   <header>
-    <img src="../../logos/ipeye.webp" alt="IPEYE" width="64" height="64">
+    <img src="../../logos/ipeye.webp" alt="" width="44" height="44">
     <div><h1>IPEYE</h1><p>Камеры ПВЗ, прямой эфир и облачные записи IPEYE</p></div>
   </header>
 
-  <section class="panel" aria-labelledby="ipeye-token-title">
-    <h2 id="ipeye-token-title">Подключение по токену</h2>
+  <div class="camera-tabs" role="tablist" aria-label="Видеонаблюдение iPEYE">
+    <button type="button" id="ipeye-online-tab" role="tab" aria-controls="ipeye-online-view" aria-selected="true">Онлайн-просмотр</button>
+    <button type="button" id="ipeye-archive-tab" role="tab" aria-controls="ipeye-archive-view" aria-selected="false" tabindex="-1">Скачать архив</button>
+  </div>
+  <div id="ipeye-online-view" role="tabpanel" aria-labelledby="ipeye-online-tab">
+    <div class="camera-layout" id="ipeye-online-layout">
+      <section class="panel camera-panel" aria-labelledby="ipeye-token-title">
+        <h2 id="ipeye-token-title">Камеры</h2>
+        <details class="camera-connections" id="ipeye-connection-settings">
+          <summary>Подключения iPEYE</summary>
     <p>В iPEYE создай псевдопользователя с правами на эфир и архив нужных камер. Выпусти для него токен в разделе «Интеграции».</p>
     <form id="ipeye-token-form">
       <label for="ipeye-token">Токен интеграции</label>
@@ -41,13 +56,28 @@
       <input id="ipeye-label" maxlength="80" placeholder="iPEYE">
       <button class="primary" type="submit">Подключить камеры</button>
     </form>
-    <p id="ipeye-token-status" role="status"></p>
-    <div id="ipeye-connections"></div>
-  </section>
-  <section class="panel" id="ipeye-token-player" hidden>
-    <h2 id="ipeye-playing-camera"></h2>
-    <video id="ipeye-video" controls playsinline style="width:100%;max-height:65vh"></video>
-    <p id="ipeye-video-status" role="status"></p>
+          <div class="actions" id="ipeye-connection-actions"></div>
+          <p><a href="https://www.ipeye.ru/ipeye_service/index.php?route=page_index" target="_blank" rel="noopener noreferrer">Открыть кабинет iPEYE ↗</a></p>
+        </details>
+        <p id="ipeye-token-status" role="status"></p>
+        <label for="ipeye-group">Группировка камер</label>
+        <select id="ipeye-group"><option value="flat">Общий список</option><option value="point">По ПВЗ</option><option value="account">По аккаунтам</option></select>
+        <div id="ipeye-connections"></div>
+      </section>
+    </div>
+  </div>
+  <div id="ipeye-archive-view" role="tabpanel" aria-labelledby="ipeye-archive-tab" hidden>
+    <section class="panel camera-archive-picker">
+      <label for="ipeye-archive-camera">Камера</label>
+      <select id="ipeye-archive-camera"><option value="">Выбери камеру</option></select>
+      <p id="ipeye-archive-empty" class="note">Подключи камеру с архивом во вкладке «Онлайн-просмотр».</p>
+    </section>
+    <div id="ipeye-archive-player"></div>
+  </div>
+  <section class="camera-player" id="ipeye-token-player" hidden>
+    <div class="camera-player-bar"><h2 id="ipeye-playing-camera" tabindex="-1"></h2><button class="secondary" id="ipeye-close" type="button">Остановить</button></div>
+    <video id="ipeye-video" controls muted playsinline style="display:block;width:100%;max-height:65vh;background:#142032;border-radius:12px;margin-top:12px"></video>
+    <p id="ipeye-video-status" class="camera-progress" role="status"></p>
     <form id="ipeye-archive-form">
       <label for="ipeye-start">Начало архива</label><input id="ipeye-start" type="datetime-local" required>
       <label for="ipeye-end">Конец архива</label><input id="ipeye-end" type="datetime-local" required>
@@ -56,27 +86,9 @@
         <button class="secondary" id="ipeye-download" type="submit" value="download">Скачать MP4</button>
       </div>
     </form>
-    <button class="secondary" id="ipeye-close" type="button">Закрыть плеер</button>
   </section>
-  <section class="panel" aria-labelledby="cabinet-title">
-    <h2 id="cabinet-title">Кабинет IPEYE</h2>
-    <p>Войди на сайте IPEYE, чтобы увидеть все камеры своего аккаунта.</p>
-    <div class="actions">
-      <a class="primary" href="https://www.ipeye.ru/" target="_blank" rel="noopener noreferrer">Войти в IPEYE ↗</a>
-      <a class="secondary" href="https://ipeye.ru/ipeye_service/index.php?route=page_index" target="_blank" rel="noopener noreferrer">Открыть камеры ↗</a>
-    </div>
-    <details>
-      <summary>Как скачать фрагмент</summary>
-      <ol>
-        <li>Открой нужную камеру в кабинете IPEYE и выбери «Архив».</li>
-        <li>Укажи дату, начало и конец фрагмента.</li>
-        <li>Нажми «Скачать» и выбери MP4 на устройство или экспорт на подключённый в IPEYE Яндекс.Диск.</li>
-      </ol>
-    </details>
-  </section>
-
   <section class="panel" aria-labelledby="viewer-title">
-    <h2 id="viewer-title">Камеры в «Эд ПВЗ»</h2>
+    <h2 id="viewer-title">Быстрый доступ к камерам</h2>
     <p id="access-status" role="status">Проверяем доступ…</p>
     <a id="account-link" href="../account/" hidden>Войти в «Эд ПВЗ»</a>
     <div id="viewer" hidden>
