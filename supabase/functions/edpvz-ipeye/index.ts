@@ -36,6 +36,16 @@ async function database(table: string, query: Record<string, string>, method = '
   return response.status === 204 ? [] : await response.json();
 }
 
+async function ownedPoints(user: string, headers: HeadersInit, pointId?: string) {
+  const target = new URL('/rest/v1/edpvz_points', url);
+  target.searchParams.set('owner_id', 'eq.' + user);
+  target.searchParams.set('select', 'point_id');
+  if (pointId !== undefined) target.searchParams.set('point_id', 'eq.' + pointId);
+  const response = await fetch(target, { headers });
+  if (!response.ok) throw new RequestError('Не удалось загрузить ПВЗ аккаунта.', 502);
+  return await response.json();
+}
+
 function media(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 4000) return null;
   try {
@@ -99,7 +109,7 @@ Deno.serve(async req => {
     const scope = { user_id: 'eq.' + user };
     if (input.action === 'list') {
       const rows = await database('edpvz_ipeye_connections', { ...scope, select: 'id,label', order: 'label,id' });
-      const points = await database('edpvz_points', { owner_id: 'eq.' + user, select: 'point_id' });
+      const points = await ownedPoints(user, userHeaders);
       return reply({ connections: rows, points });
     }
     if (input.action === 'connect') {
@@ -140,7 +150,7 @@ Deno.serve(async req => {
       if (!point) {
         await database('edpvz_ipeye_camera_points', { ...assignments, camera_id: 'eq.' + camera.id }, 'DELETE');
       } else {
-        const owned = await database('edpvz_points', { owner_id: 'eq.' + user, point_id: 'eq.' + point, select: 'point_id' });
+        const owned = await ownedPoints(user, userHeaders, point);
         if (!owned.length) throw new RequestError('ПВЗ недоступен для привязки.', 403);
         await database('edpvz_ipeye_camera_points', { on_conflict: 'user_id,connection_id,camera_id' }, 'POST',
           { user_id: user, connection_id: input.connectionId, camera_id: camera.id, point_id: point });
