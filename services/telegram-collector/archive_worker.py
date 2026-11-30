@@ -10,6 +10,7 @@ import re
 import secrets
 import shutil
 import time
+import tempfile
 import urllib.request
 import urllib.error
 from pathlib import Path
@@ -95,10 +96,14 @@ async def edge(job, payload):
     return data
 
 
-def media_url(value):
+def media_url(value, provider="Ivideon"):
     parsed = urlparse(value)
     if parsed.scheme != 'https' or parsed.username or parsed.password or parsed.port:
         raise RuntimeError('Неверный адрес видеосервера.')
+    if provider == 'iPEYE':
+        if parsed.hostname != 'ipeye.ru' and not (parsed.hostname or '').endswith('.ipeye.ru'):
+            raise RuntimeError('Неверный домен видеосервера iPEYE.')
+        return value
     if parsed.hostname == urlparse(BASE).hostname and parsed.path == '/functions/v1/edpvz-ivideon-check' and parsed.query.startswith(('download=','hls=')):
         return value
     if not any(parsed.hostname == d or parsed.hostname.endswith('.' + d) for d in ('ivideon.com', 'iv-cdn.com', 'extcam.com')):
@@ -213,15 +218,15 @@ async def download_hls_source(job,clip,start,end,path):
     return str(path)
 
 
-async def download_source(url,path,job):
+async def download_source(url,path,job,provider="Ivideon"):
     """Resume a stalled export at the last confirmed byte, without discarding progress."""
-    url=media_url(url)
+    url=media_url(url, provider)
     deadline=time.monotonic()+SOURCE_RETRY_WINDOW
     offset=path.stat().st_size if path.exists() else 0
     expected=None
     attempts=0
     async def validate_redirect(request):
-        media_url(str(request.url))
+        media_url(str(request.url), provider)
     async with httpx.AsyncClient(http2=False,follow_redirects=True,max_redirects=5,
                                   timeout=httpx.Timeout(120,connect=25,read=35,write=35,pool=25),
                                   event_hooks={'request':[validate_redirect]}) as client:
@@ -235,21 +240,21 @@ async def download_source(url,path,job):
                 headers['Range']=f'bytes={offset}-'
             try:
                 async with client.stream('GET',url,headers=headers) as response:
-                    media_url(str(response.url))
+                    media_url(str(response.url), provider)
                     if response.status_code not in (200,206):
-                        raise RuntimeError('Ivideon отказал в передаче видео (HTTP '+str(response.status_code)+').')
+                        raise RuntimeError(provider + ' отказал в передаче видео (HTTP '+str(response.status_code)+').')
                     content_range=response.headers.get('content-range','')
                     if offset:
                         match=re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',content_range)
                         if response.status_code!=206 or not match or int(match[1])!=offset:
-                            raise RuntimeError('Ivideon не поддерживает возобновление скачивания. Уже полученные байты сохранены.')
+                            raise RuntimeError(provider + ' не поддерживает возобновление скачивания. Уже полученные байты сохранены.')
                         if expected is not None and int(match[3])!=expected:
-                            raise RuntimeError('Ivideon изменил исходный файл при скачивании.')
+                            raise RuntimeError(provider + ' изменил исходный файл при скачивании.')
                         expected=int(match[3])
                     elif response.status_code==206:
                         match=re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',content_range)
                         if not match or int(match[1])!=0:
-                            raise RuntimeError('Ivideon вернул некорректный диапазон.')
+                            raise RuntimeError(provider + ' вернул некорректный диапазон.')
                         expected=int(match[3])
                     else:
                         raw=response.headers.get('content-length','')
@@ -263,21 +268,21 @@ async def download_source(url,path,job):
                             output.write(block)
                             offset+=len(block)
                             if expected is not None and offset>expected:
-                                raise RuntimeError('Ivideon передал больше байтов, чем размер видео.')
-                            job['message']='Получаем MP4 из Ivideon: '+str(round(offset/1048576,1))+' МБ'+(' из '+str(round(expected/1048576,1))+' МБ' if expected else '')
+                                raise RuntimeError(provider + ' передал больше байтов, чем размер видео.')
+                            job['message']='Получаем MP4 из ' + provider + ': '+str(round(offset/1048576,1))+' МБ'+(' из '+str(round(expected/1048576,1))+' МБ' if expected else '')
                     if expected is not None and offset==expected and offset>=1000:
                         print('archive-source complete bytes='+str(offset),flush=True)
                         return str(path)
                     if expected is None and offset>=1000:
                         print('archive-source complete unknown-size bytes='+str(offset),flush=True)
                         return str(path)
-                    raise httpx.ReadError('Ivideon closed export before full content')
+                    raise httpx.ReadError(provider + ' closed export before full content')
             except httpx.TransportError as error:
                 attempts+=1
                 print('archive-source retry attempt='+str(attempts)+' offset='+str(offset)+' type='+type(error).__name__,flush=True)
-                job['message']='Соединение Ivideon прервалось. Продолжаем с '+str(round(offset/1048576,1))+' МБ (попытка '+str(attempts)+'/'+str(SOURCE_RETRY_LIMIT)+')'
+                job['message']='Соединение с ' + provider + ' прервалось. Продолжаем с '+str(round(offset/1048576,1))+' МБ (попытка '+str(attempts)+'/'+str(SOURCE_RETRY_LIMIT)+')'
                 await asyncio.sleep(min(2*attempts,12))
-    raise RuntimeError('Ivideon не завершил передачу MP4 за 15 минут. Получено '+str(round(offset/1048576,1))+' МБ. Повторная попытка возможна.')
+    raise RuntimeError(provider + ' не завершил передачу MP4 за 15 минут. Получено '+str(round(offset/1048576,1))+' МБ. Повторная попытка возможна.')
 
 
 async def verify_frames(path,job,rate):
@@ -658,9 +663,56 @@ async def import_ivideon_to_disk(source_url, target, token, job):
         raise RuntimeError(f'Яндекс Диск не подтвердил загрузку за {confirmation_seconds} с. Проверь папку приложения: Диск ещё может завершить операцию.')
 
 
+async def run_ipeye(job):
+    clip = job['clips'][0]
+    job.update(state='processing', message='Запрашиваем MP4 у iPEYE')
+    await persist_job(job)
+    try:
+        async with httpx.AsyncClient(timeout=25) as client:
+            response = await client.post(BASE + '/functions/v1/edpvz-ipeye',
+                headers={**job['headers'], 'origin': 'https://edpvz.ru'},
+                json={'action': 'download', 'connectionId': clip['connectionId'],
+                      'cameraId': clip['cameraId'], 'start': clip['start'],
+                      'duration': clip['end'] - clip['start']})
+        if response.status_code != 200:
+            raise RuntimeError(response.json().get('error') or 'iPEYE не отдал архив.')
+        parts = response.json().get('parts')
+        if (not isinstance(parts, list) or len(parts) != 1 or not isinstance(parts[0], dict)
+                or not isinstance(parts[0].get('url'), str)):
+            raise RuntimeError('iPEYE не выдал единый MP4 за выбранный интервал.')
+        with tempfile.TemporaryDirectory(prefix='ipeye-', dir=ROOT) as folder:
+            path = Path(folder) / 'archive.mp4'
+            await asyncio.wait_for(download_source(parts[0]['url'], path, job, 'iPEYE'), timeout=900)
+            video = await process(['ffprobe', '-v', 'error', '-protocol_whitelist', 'file',
+                           '-f', 'mov', '-select_streams', 'v:0', '-show_entries',
+                           'stream=index', '-of', 'csv=p=0', str(path)], job, 60)
+            if not video.strip():
+                raise RuntimeError('В архиве iPEYE отсутствует видеодорожка.')
+            job.update(state='uploading', progress=50, message='Готовим загрузку на Яндекс Диск')
+            await persist_job(job)
+            token = await cloud_token('yandex', job['user'], job['headers'])
+            saved = await asyncio.wait_for(save_to_owner_disk(
+                {'path': str(path), 'name': clip['name'] + '.mp4', 'size': path.stat().st_size},
+                token, job), timeout=900)
+        job.update(state='ready', progress=100, message='Видео сохранено на твоём Яндекс Диске',
+                   cloudFiles=[saved['name']])
+    except TimeoutError:
+        job.update(state='failed', message='Передача архива заняла слишком много времени. Проверь папку приложения на Диске перед повтором.')
+    except Exception as exc:
+        print('archive-ipeye failed type=' + type(exc).__name__, flush=True)
+        job.update(state='cancelled' if job.get('cancelled') else 'failed',
+                   message=str(exc) if isinstance(exc, RuntimeError) else 'Не удалось сохранить архив iPEYE на Яндекс Диск.')
+    finally:
+        job['updated'] = time.time()
+        await persist_job(job)
+
+
 async def run(job):
     async with LOCK:
         if job.get('cancelled'):
+            return
+        if job.get('provider') == 'ipeye':
+            await run_ipeye(job)
             return
         folder = ROOT / job['id']
         folder.mkdir(exist_ok=True)
@@ -839,7 +891,7 @@ async def persist_job(job):
     headers = job.get('headers')
     if not headers:
         return
-    keys = ('id','clips','quality','profile','requestId','saveToYandex','state','message','progress','created','updated','files','cloudFiles','importSizes','importNext','importName','checkpoints')
+    keys = ('id','clips','quality','profile','requestId','saveToYandex','provider','state','message','progress','created','updated','files','cloudFiles','importSizes','importNext','importName','checkpoints')
     payload = {k:job[k] for k in keys if k in job}
     payload['files'] = [{k:v for k,v in item.items() if k not in ('path',)} for item in job.get('files',[])]
     async with httpx.AsyncClient(timeout=12) as client:
@@ -862,7 +914,9 @@ async def restore_job(job_id,user,headers):
         return None
     job={**saved,'user':user,'headers':headers}
     # Render's ephemeral filesystem cannot recover partially encoded files.
-    if job.get('state') in ('queued','processing'):
+    if job.get('provider') == 'ipeye' and job.get('state') in ('queued','processing','uploading'):
+        job.update(state='failed',message='Сервер перезапустился. Проверь папку приложения на Диске перед повтором.')
+    elif job.get('state') in ('queued','processing'):
         if job.get('clips') and job.get('quality') in PROFILES:
             job.update(state='queued',message='Сервер перезапущен. Восстанавливаем сохранённые части с Яндекс Диска.',progress=0,files=[])
             JOBS[job_id]=job
@@ -893,7 +947,7 @@ def owned(job_id, user):
 def expire():
     now = time.time()
     for key, job in list(JOBS.items()):
-        abandoned = job['state'] == 'uploading' and not job.get('importBusy') and now-job['updated'] > 1800
+        abandoned = job['state'] == 'uploading' and 'importNext' in job and not job.get('importBusy') and now-job['updated'] > 1800
         if abandoned or (job['state'] in ('ready','failed','cancelled') and now-job.get('updated',job['created']) > 86400):
             shutil.rmtree(ROOT/key,ignore_errors=True)
             del JOBS[key]
@@ -907,23 +961,32 @@ async def health():
 @router.post('/jobs')
 async def create(request: Request):
     user, headers = await auth(request)
-    if not EXPORT_ENABLED:
-        raise HTTPException(503,'Подготовка архива временно недоступна. Выбранные фрагменты сохранены в аккаунте.')
     data = await request.json()
+    ipeye = isinstance(data, dict) and data.get('provider') == 'ipeye'
+    if not EXPORT_ENABLED and not ipeye:
+        raise HTTPException(503,'Подготовка архива временно недоступна. Выбранные фрагменты сохранены в аккаунте.')
+    if ipeye and data.get('saveToYandex') is not True:
+        raise HTTPException(400,'Укажи Яндекс Диск для архива iPEYE.')
     if not isinstance(data,dict) or data.get('quality') not in PROFILES or data.get('profile') not in ('auto','high','low'):
         raise HTTPException(400,'Выбери качество записи.')
     clips = data.get('clips')
     if not isinstance(clips,list) or not 1 <= len(clips) <= 50:
         raise HTTPException(400,'Добавь от 1 до 50 фрагментов.')
+    if ipeye and len(clips) != 1:
+        raise HTTPException(400,'Выбери один интервал для сохранения архива iPEYE.')
+    camera_pattern = r'[a-zA-Z0-9_-]{8,128}' if ipeye else r'[a-zA-Z0-9_-]{1,120}:[0-9]{1,8}'
     now = int(time.time())
     normalized = []
     for clip in clips:
-        if not isinstance(clip,dict) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,120}:[0-9]{1,8}',str(clip.get('cameraId',''))):
+        if not isinstance(clip,dict) or not re.fullmatch(camera_pattern,str(clip.get('cameraId',''))):
             raise HTTPException(400,'Некорректная камера.')
         start,end = clip.get('start'),clip.get('end')
         if type(start) is not int or type(end) is not int or not 0 < start < end <= now:
             raise HTTPException(400,'Укажи существующий интервал архива.')
         connection_id = clip.get('connectionId')
+        if ipeye and (end - start > 86400 or not isinstance(connection_id, str) or
+                      not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', connection_id)):
+            raise HTTPException(400,'Выбери подключение iPEYE и интервал до 24 часов.')
         if connection_id is not None and (not isinstance(connection_id,str) or not re.fullmatch(r'[a-fA-F0-9-]{36}',connection_id)):
             raise HTTPException(400,'Некорректное подключение Ivideon.')
         normalized.append({'cameraId':clip['cameraId'],'connectionId':connection_id,'start':start,'end':end,'name':clean_name(clip.get('name','Запись')),'cameraName':str(clip.get('cameraName','Камера')).strip()[:200]})
@@ -940,10 +1003,12 @@ async def create(request: Request):
         restored = await restore_job(previous.json()[0]['id'],user,headers)
         if restored:
             return public_job(restored)
-    existing = [j for j in JOBS.values() if j['user']==user and j['state'] in ('queued','processing')]
+    active_jobs = [j for j in JOBS.values() if j['state'] in ('queued','processing')
+                   or (j.get('provider') == 'ipeye' and j['state'] == 'uploading')]
+    existing = [j for j in active_jobs if j['user'] == user]
     if len(existing) >= 2:
         raise HTTPException(409,'Уже готовятся два запроса. Дождись завершения или отмени один.')
-    if len([j for j in JOBS.values() if j['state'] in ('queued','processing')]) >= 10:
+    if len(active_jobs) >= 10:
         raise HTTPException(429,'Сервер занят подготовкой записей. Повтори позже.')
     save_to_yandex = data.get('saveToYandex') is True
     if save_to_yandex:
@@ -952,7 +1017,12 @@ async def create(request: Request):
         if not all(cloud_config('yandex')):
             raise HTTPException(503, 'Подключение Яндекс Диска ещё не настроено.')
         await cloud_token('yandex',user,headers)
+    for existing_job in JOBS.values():
+        if existing_job['user'] == user and existing_job.get('requestId') == request_id:
+            return public_job(existing_job)
     job = {'id':secrets.token_urlsafe(18),'user':user,'headers':headers,'clips':normalized,'saveToYandex':save_to_yandex,'quality':data['quality'],'profile':data['profile'],'requestId':request_id,'state':'queued','message':'Ожидание обработки','progress':0,'files':[],'created':time.time()}
+    if ipeye:
+        job['provider'] = 'ipeye'
     JOBS[job['id']] = job
     await persist_job(job)
     task = asyncio.create_task(run(job))
@@ -1121,7 +1191,7 @@ async def cancel(job_id:str,request:Request):
     user,_ = await auth(request)
     job = owned(job_id,user)
     if job['state'] in ('uploading','queued','processing'):
-        if job['state'] == 'uploading' and not job.get('importBusy'):
+        if job['state'] == 'uploading' and 'importNext' in job and not job.get('importBusy'):
             shutil.rmtree(ROOT/job_id,ignore_errors=True)
         job['cancelled'] = True
         if job.get('process') and job['process'].returncode is None:

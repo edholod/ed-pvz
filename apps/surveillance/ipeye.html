@@ -7,7 +7,7 @@
   <title>IPEYE — Видеонаблюдение · Эд ПВЗ</title>
   <link rel="stylesheet" href="surveillance.css?v=camera-layout-4">
   <script defer src="../../assets/account.js?v=ipeye-token-1"></script>
-  <script type="module" src="ipeye-token.mjs?v=3"></script>
+  <script type="module" src="ipeye-token.mjs?v=4"></script>
   <script type="module" src="surveillance.mjs?v=ipeye-cabinet-1"></script>
   <style>
     #ipeye-connections .camera-list > li { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem }
@@ -72,6 +72,10 @@
       <select id="ipeye-archive-camera"><option value="">Выбери камеру</option></select>
       <p id="ipeye-archive-empty" class="note">Подключи камеру с архивом во вкладке «Онлайн-просмотр».</p>
     </section>
+    <section class="panel" id="ipeye-disk-job" hidden aria-label="Загрузка на Яндекс Диск">
+      <p id="ipeye-disk-status" role="status"></p>
+      <a id="ipeye-disk-folder" href="https://disk.yandex.ru/client/disk/Приложения/Эд%20ПВЗ%20—%20личный%20архив" target="_blank" rel="noopener noreferrer" hidden>Открыть папку на Яндекс Диске ↗</a>
+    </section>
     <div id="ipeye-archive-player"></div>
   </div>
   <section class="camera-player" id="ipeye-token-player" hidden>
@@ -84,6 +88,8 @@
       <div class="actions">
         <button class="primary" id="ipeye-view-archive" type="submit" value="archive">Смотреть архив</button>
         <button class="secondary" id="ipeye-download" type="submit" value="download">Скачать MP4</button>
+        <button class="secondary" id="ipeye-save-disk" type="submit" value="yandex" hidden>Сохранить на Яндекс Диск</button>
+        <a id="ipeye-disk-settings" href="./#cloud-settings" hidden>Подключить Яндекс Диск</a>
       </div>
     </form>
   </section>

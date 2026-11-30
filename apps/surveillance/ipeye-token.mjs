@@ -15,6 +15,117 @@ let points = [];
 const archivePicker = $('ipeye-archive-camera');
 const tabs = [$('ipeye-online-tab'), $('ipeye-archive-tab')];
 
+const diskButton = $('ipeye-save-disk');
+const diskSettings = $('ipeye-disk-settings');
+const diskPanel = $('ipeye-disk-job');
+const diskStatus = $('ipeye-disk-status');
+const diskFolder = $('ipeye-disk-folder');
+let diskOwner;
+let diskJob;
+let diskStarting = false;
+let diskTimer;
+let diskGeneration = 0;
+
+function diskKey(owner) { return 'edpvz-ipeye-disk-job:' + owner; }
+
+function showDiskJob(job) {
+  diskPanel.hidden = false;
+  diskStatus.textContent = job.message || 'Проверяем загрузку архива…';
+  if (job.state === 'ready' && job.cloudFiles?.length) {
+    diskStatus.textContent += '. Файл: ' + job.cloudFiles[0];
+    diskFolder.hidden = false;
+  } else diskFolder.hidden = true;
+}
+
+function trackDiskJob(id, generation) {
+  clearTimeout(diskTimer);
+  diskTimer = setTimeout(async () => {
+    if (generation !== diskGeneration) return;
+    try {
+      const job = await account.archiveRequest('/jobs/' + id);
+      if (generation !== diskGeneration) return;
+      showDiskJob(job);
+      if (['queued', 'processing', 'uploading'].includes(job.state)) {
+        trackDiskJob(id, generation);
+        return;
+      }
+    } catch (error) {
+      if (generation !== diskGeneration) return;
+      showDiskJob({ message: error.status === 404 ? error.message : 'Связь с сервером прервалась. Повторяем проверку загрузки…' });
+      if (error.status !== 404 && error.status !== 401 && error.status !== 403) {
+        trackDiskJob(id, generation);
+        return;
+      }
+      showDiskJob({ message: error.message });
+    }
+    diskJob = undefined;
+    diskButton.disabled = false;
+  }, 3500);
+}
+
+function syncDiskOwner() {
+  const owner = account.user?.id;
+  if (owner === diskOwner) return;
+  diskOwner = owner;
+  const generation = ++diskGeneration;
+  clearTimeout(diskTimer);
+  diskJob = undefined;
+  diskStarting = false;
+  diskButton.disabled = false;
+  diskPanel.hidden = true;
+  diskFolder.hidden = true;
+  if (!owner) return;
+  try { diskJob = localStorage.getItem(diskKey(owner)); } catch {}
+  if (/^[a-zA-Z0-9_-]{24}$/.test(diskJob || '')) {
+    diskButton.disabled = true;
+    showDiskJob({});
+    trackDiskJob(diskJob, generation);
+  } else diskJob = undefined;
+}
+
+async function checkDisk(active) {
+  try {
+    const result = await account.archiveRequest('/cloud');
+    if (selection !== active) return;
+    diskButton.hidden = !(result.yandex?.configured && result.yandex.connected);
+    diskSettings.hidden = !result.yandex?.configured || result.yandex.connected;
+  } catch {
+    if (selection === active) diskButton.hidden = false;
+  }
+}
+
+async function saveDisk(active, start, end) {
+  if (diskStarting || diskJob || !diskOwner) return;
+  if (end - start > 86400 || end > Math.floor(Date.now() / 1000)) {
+    videoStatus.textContent = 'Выбери прошедший интервал до 24 часов.';
+    return;
+  }
+  const owner = diskOwner;
+  const generation = diskGeneration;
+  diskStarting = true;
+  diskButton.disabled = true;
+  showDiskJob({ message: 'Отправляем задание на сервер…' });
+  try {
+    const job = await account.archiveRequest('/jobs', {
+      provider: 'ipeye', quality: 'source', profile: 'auto', saveToYandex: true,
+      requestId: crypto.randomUUID(), clips: [{ ...active, start, end,
+        name: active.cameraName + ' ' + $('ipeye-start').value.replace('T', ' ') }]
+    });
+    if (generation !== diskGeneration) return;
+    diskJob = job.id;
+    try { localStorage.setItem(diskKey(owner), job.id); } catch {}
+    showDiskJob(job);
+    trackDiskJob(job.id, generation);
+  } catch (error) {
+    if (generation === diskGeneration) showDiskJob({ message: error.message });
+  } finally {
+    if (generation === diskGeneration) {
+      diskStarting = false;
+      diskButton.disabled = Boolean(diskJob);
+    }
+  }
+}
+
 function setTab(index) {
   closePlayer();
   tabs.forEach((tab, i) => {
@@ -91,12 +202,15 @@ async function view(action, active, range = {}) {
 
 function selectCamera(connectionId, camera, live) {
   closePlayer();
-  selection = { connectionId, cameraId: camera.id };
+  selection = { connectionId, cameraId: camera.id, cameraName: camera.name };
   $('ipeye-playing-camera').textContent = camera.name;
   $(live ? 'ipeye-online-layout' : 'ipeye-archive-player').append(player);
   $('ipeye-archive-form').hidden = live || (!camera.archive && !camera.mp4);
   $('ipeye-view-archive').hidden = !camera.archive;
   $('ipeye-download').hidden = !camera.mp4;
+  diskButton.hidden = true;
+  diskSettings.hidden = true;
+  if (!live && camera.mp4) void checkDisk(selection);
   player.hidden = false;
   player.scrollIntoView({ block: 'nearest' });
   if (live) void view('live', selection);
@@ -168,6 +282,7 @@ $('ipeye-group').onchange = renderCameras;
 archivePicker.onchange = openArchive;
 async function refresh() {
   const current = ++revision;
+  syncDiskOwner();
   closePlayer();
   cameras = [];
   points = [];
@@ -235,11 +350,18 @@ $('ipeye-archive-form').onsubmit = event => {
     videoStatus.textContent = 'Конец интервала должен быть позже начала.';
     return;
   }
+  if (event.submitter?.value === 'yandex') {
+    void saveDisk(selection, start, end);
+    return;
+  }
   videoStatus.textContent = 'Готовим архив…';
   void view(event.submitter?.value === 'download' ? 'download' : 'archive', selection, { start, duration: end - start });
 };
 $('ipeye-close').onclick = closePlayer;
 window.addEventListener('edpvz-auth-changed', () => { $('ipeye-token-form').reset(); void refresh(); });
 window.addEventListener('pagehide', closePlayer);
+window.addEventListener('pageshow', event => {
+  if (event.persisted && diskJob) trackDiskJob(diskJob, diskGeneration);
+});
 if (new URLSearchParams(location.search).get('tab') === 'archive') setTab(1);
 void account.ensure().then(refresh).catch(() => {});
