@@ -109,6 +109,18 @@
           stopStream=(result.streamType==='hls'?playIvideonHls:playIvideon)(video,result.streamUrl,(error)=>{message.textContent=error||'';});
         }catch(error){if(viewer.isConnected)message.textContent=error.message||'Не удалось открыть эфир.';}
       });
+     }else if(camera.connectionId){
+      liveButton.hidden=!camera.live;
+      archiveButton.hidden=!(camera.archive||camera.mp4);
+      liveButton.addEventListener('click',async()=>{
+        stopCurrent();
+        const viewer=document.createElement('div');viewer.className='surveillance-inline-player';
+        const video=document.createElement('video');video.controls=true;video.muted=true;video.playsInline=true;
+        const message=document.createElement('p');message.textContent='Подключаем эфир…';
+        const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Закрыть эфир';close.onclick=stopCurrent;
+        viewer.append(video,message,close);tile.append(viewer);
+        try{const result=await account.checkIpeye({action:'live',connectionId:camera.connectionId,cameraId:camera.id});if(viewer.isConnected)stopStream=playIvideonHls(video,result.url,error=>{message.textContent=error||'';});}catch(error){if(viewer.isConnected)message.textContent=error.message||'Не удалось открыть эфир.';}
+      });
     }else{
       liveButton.addEventListener('click',()=>{
         stopCurrent();
@@ -136,8 +148,9 @@
     list.replaceChildren();
     if(panel.hidden||!user)return;
     status.textContent='Загружаем камеры из подключённых сервисов…';
-    const [directory,primary,settings]=await Promise.allSettled([
+    const [directory,ipeye,primary,settings]=await Promise.allSettled([
       account.checkIvideon(undefined,undefined,undefined,'accounts'),
+      account.checkIpeye({action:'list'}),
       account.checkIvideon(undefined,undefined,undefined,'load'),
       account.readTable('edpvz_ivideon_camera_settings?select=camera_id,display_name,point_id&user_id=eq.'+encodeURIComponent(user))
     ]);
@@ -160,6 +173,17 @@
         total++;
       }
     }
+    const connections=ipeye.status==='fulfilled'?(ipeye.value.connections||[]):[];
+    const ipeyeResults=await Promise.allSettled(connections.map(c=>account.checkIpeye({action:'cameras',connectionId:c.id})));
+    if(current!==revision||account.user?.id!==user||panel.hidden)return;
+    const ipeyeSeen=new Set();
+    connections.forEach((connection,i)=>{
+      const result=ipeyeResults[i];if(result.status!=='fulfilled')return;
+      for(const camera of result.value.cameras||[]){
+        const key=connection.id+':'+camera.id;if(!camera.id||ipeyeSeen.has(key))continue;ipeyeSeen.add(key);
+        addCamera('IPEYE',{...camera,connectionId:connection.id},'ipeye.html?tokenCamera='+encodeURIComponent(key),connection.label);total++;
+      }
+    });
     // IPEYE player links are intentionally session-scoped and never shared with other users.
     try {
       const cameras=JSON.parse(sessionStorage.getItem('edpvz-ipeye:'+user)||'[]');
@@ -170,7 +194,7 @@
         }
       });
     }catch{}
-    const partial=directory.status==='rejected'||primary.status==='rejected'||extraResults.some(r=>r.status==='rejected');
+    const partial=ipeye.status==='rejected'||ipeyeResults.some(r=>r.status==='rejected')||directory.status==='rejected'||primary.status==='rejected'||extraResults.some(r=>r.status==='rejected');
     status.textContent=total?'Доступно камер: '+total+(partial?' · Часть подключений не загрузилась':''):
       partial?'Не удалось загрузить часть подключений. Попробуй обновить страницу.':'Пока нет подключённых камер.';
   }
