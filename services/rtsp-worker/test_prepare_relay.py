@@ -28,3 +28,14 @@ class RelayConfigTest(TestCase):
         camera = parse_camera_address("rtsp://camera.example.com/live")
         config = relay_config(camera, ("2606:4700:4700::1111", 554), "viewer", "example-test-password-only")
         self.assertEqual(config["paths"]["camera"]["source"], "rtsp://[2606:4700:4700::1111]:554/live")
+
+    def test_synthetic_source_and_publisher_are_loopback_only(self):
+        from start_render import demo_configs
+
+        origin, relay = demo_configs(10000)
+        self.assertEqual(origin["rtspAddress"], "127.0.0.1:18554")
+        self.assertFalse(origin["hls"])
+        self.assertEqual(origin["authInternalUsers"][0]["ips"], ["127.0.0.1"])
+        self.assertFalse(relay["rtsp"])
+        self.assertEqual(relay["paths"]["camera"]["source"], "rtsp://127.0.0.1:18554/pattern")
+        self.assertEqual(relay["authInternalUsers"][0]["permissions"], [{"action": "read", "path": "camera"}])
