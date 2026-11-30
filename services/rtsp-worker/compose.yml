@@ -1,0 +1,19 @@
+services:
+  rtsp:
+    build: .
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - '127.0.0.1:8888:8888'
+    secrets:
+      - rtsp_url
+      - rtsp_reader
+      - rtsp_password
+
+secrets:
+  rtsp_url:
+    file: ${RTSP_URL_FILE:?Set RTSP_URL_FILE to the path of the camera URL secret}
+  rtsp_reader:
+    file: ${RTSP_READER_FILE:?Set RTSP_READER_FILE to the path of the reader name secret}
+  rtsp_password:
+    file: ${RTSP_PASSWORD_FILE:?Set RTSP_PASSWORD_FILE to the path of the reader password secret}
