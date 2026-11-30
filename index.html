@@ -268,7 +268,7 @@ function buildServices(){
  for(const section of document.querySelectorAll('main .tool-section')){
   if(section.hidden||section.id==='profile-help')continue;
   const title=section.querySelector('h2,.section-title,.section-name');
-  const links=[...section.querySelectorAll('a.tile[href]')].filter(link=>!link.hidden&&!isManagementService(link)&&!new Set(['Сотрудники и доступы','График смен','Все инструменты управления','Отзывы клиентов','Калькулятор оценок','Карта Wildberries','Карта Ozon','Контроль смены','Календарь смен','Поиск сотрудников','Брендбук','Электронные замки','Камеры и настройки','Видеонаблюдение','Личные задачи','Личные заметки','Мой аккаунт','Поиск пользователей']).has(link.querySelector('b')?.textContent.trim()));
+  const links=[...section.querySelectorAll('a.tile[href]')].filter(link=>!link.hidden&&!isManagementService(link)&&!new Set(['Сотрудники и доступы','График смен','Все инструменты управления','Отзывы клиентов','Калькулятор оценок','Карта Wildberries','Карта Ozon','Контроль смены','Календарь смен','Поиск сотрудников','Брендбук','Электронные замки','Камеры и настройки','Видеонаблюдение','Личные задачи','Личные заметки','Мой аккаунт','Поиск пользователей','Обучение','WB ЕГЭ','Вопросы — ответы']).has(link.querySelector('b')?.textContent.trim()));
   const label=section.dataset.categoryTitle||title?.textContent;if(!label||!links.length)continue;
   const group=document.createElement('section');const heading=document.createElement('h2');heading.textContent=label;group.append(heading);
   const items=document.createElement('div');items.className='service-group-items';
