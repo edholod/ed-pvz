@@ -201,6 +201,8 @@ async function refresh() {
     archivePicker.append(...archived.map(camera => new Option(camera.name + ' · ' + camera.connectionLabel, camera.archiveKey)));
     $('ipeye-archive-empty').hidden = archived.length > 0;
     renderCameras();
+    const requested=new URLSearchParams(location.search).get('tokenCamera');
+    if(requested&&new URLSearchParams(location.search).get('tab')==='archive'&&archived.some(c=>c.archiveKey===requested)){archivePicker.value=requested;setTab(1);openArchive();}
   } catch (error) {
     if (current === revision) status.textContent = error.message;
   }
