@@ -163,15 +163,14 @@ Deno.serve(async req => {
     }
     if (input.action !== 'archive' && input.action !== 'download') throw new RequestError('Действие не поддерживается.', 400);
     const { start, duration } = input;
+    const maxDuration = input.action === 'download' ? 24 * 3600 : 5 * 3600;
     if (!Number.isInteger(start) || start < 1 || !Number.isInteger(duration) || duration < 1 ||
-      duration > 18000 || start + duration > Math.floor(Date.now() / 1000)) throw new RequestError('Выберите прошедший интервал до пяти часов.', 400);
+      duration > maxDuration || start + duration > Math.floor(Date.now() / 1000)) {
+      throw new RequestError('Выберите прошедший интервал до ' + (maxDuration / 3600) + ' ч.', 400);
+    }
     if (camera.retention && start < Date.now() / 1000 - camera.retention) throw new RequestError('Этот интервал уже за пределами архива камеры.', 422);
     if (input.action === 'archive') return reply({ url: interval(camera.archive, start, duration) });
-    const parts = [];
-    for (let offset = 0; offset < duration; offset += 1800) {
-      parts.push({ url: interval(camera.mp4, start + offset, Math.min(1800, duration - offset)) });
-    }
-    return reply({ parts });
+    return reply({ parts: [{ url: interval(camera.mp4, start, duration) }] });
   } catch (error) {
     return error instanceof RequestError ? reply({ error: error.message }, error.status)
       : reply({ error: 'Не удалось выполнить запрос iPEYE.' }, 502);
