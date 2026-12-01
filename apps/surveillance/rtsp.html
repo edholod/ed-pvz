@@ -52,7 +52,7 @@
   </div>
   <section class="panel" id="archive-view" role="tabpanel" aria-labelledby="archive-tab" hidden>
     <h2>Архив</h2>
-    <p>Добавь прямую HTTPS-ссылку на запись MP4 или архивный плейлист HLS от регистратора. Для HLS сервер должен разрешать загрузку видео с edpvz.ru.</p>
+    <p>Добавь прямую HTTPS-ссылку на MP4 или HLS. Для MediaMTX укажи HTTPS-адрес сервиса Playback и путь камеры. Сервер должен разрешать запросы архива с edpvz.ru.</p>
     <form id="rtsp-camera-archive-form">
       <fieldset id="rtsp-camera-archive-fields" disabled>
         <label for="rtsp-camera-archive-select">Камера</label>
@@ -60,9 +60,20 @@
         <label for="rtsp-camera-archive-url">Ссылка на запись</label>
         <input id="rtsp-camera-archive-url" type="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="https://recorder.example.com/archive.mp4">
         <label for="rtsp-camera-archive-type">Формат записи</label>
-        <select id="rtsp-camera-archive-type"><option value="mp4">MP4</option><option value="hls">HLS (M3U8)</option></select>
+        <select id="rtsp-camera-archive-type"><option value="mp4">MP4</option><option value="hls">HLS (M3U8)</option><option value="mediamtx">MediaMTX — архив по времени</option></select>
+        <div id="rtsp-camera-mediamtx-fields" hidden>
+          <label for="rtsp-camera-mediamtx-path">Путь камеры в MediaMTX</label>
+          <input id="rtsp-camera-mediamtx-path" maxlength="160" placeholder="Например, camera">
+          <label for="rtsp-camera-mediamtx-start">Начало фрагмента</label>
+          <input id="rtsp-camera-mediamtx-start" type="datetime-local" step="1">
+          <label for="rtsp-camera-mediamtx-end">Конец фрагмента</label>
+          <input id="rtsp-camera-mediamtx-end" type="datetime-local" step="1">
+          <button type="button" class="secondary" id="rtsp-camera-mediamtx-list">Показать доступные записи</button>
+          <ul id="rtsp-camera-mediamtx-intervals"></ul>
+          <a class="secondary" id="rtsp-camera-mediamtx-mp4" target="_blank" rel="noopener noreferrer" hidden>Открыть MP4-фрагмент ↗</a>
+        </div>
         <div class="actions">
-          <button type="submit" class="secondary">Сохранить ссылку</button>
+          <button type="submit" class="secondary">Сохранить источник</button>
           <button type="button" class="primary" id="rtsp-camera-archive-play">Смотреть запись</button>
         </div>
       </fieldset>
@@ -107,6 +118,84 @@
   const archiveStatus = get('archive-status');
   const video = get('archive-video');
   let stopHls;
+  let archiveListRequest;
+  const mediaFields = get('mediamtx-fields');
+  const mediaPath = get('mediamtx-path');
+  const mediaStart = get('mediamtx-start');
+  const mediaEnd = get('mediamtx-end');
+  const mediaIntervals = get('mediamtx-intervals');
+  const mediaDownload = get('mediamtx-mp4');
+  const showMediaFields = () => {
+    mediaFields.hidden = archiveType.value !== 'mediamtx';
+    archiveUrl.placeholder = mediaFields.hidden ? 'https://recorder.example.com/archive.mp4' : 'https://recorder.example.com/playback';
+    mediaDownload.hidden = true;
+    mediaDownload.removeAttribute('href');
+    archiveListRequest?.abort();
+    mediaIntervals.replaceChildren();
+  };
+  archiveType.addEventListener('change', () => { stopArchive(); showMediaFields(); });
+
+  function playbackEndpoint(base, route, path) {
+    if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(path.trim())) throw Error('Укажи путь камеры в MediaMTX.');
+    const url = new URL(archiveAddress(base));
+    if (url.search || url.hash) throw Error('Укажи базовый адрес Playback без параметров.');
+    url.pathname = url.pathname.replace(/\/$/, '') + '/' + route;
+    url.searchParams.set('path', path.trim());
+    return url;
+  }
+
+  function mediaIntervalUrl() {
+    const start = new Date(mediaStart.value);
+    const end = new Date(mediaEnd.value);
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start || end.getTime() > Date.now()) {
+      throw Error('Укажи начало и конец уже прошедшей записи.');
+    }
+    const url = playbackEndpoint(archiveUrl.value, 'get', mediaPath.value);
+    url.searchParams.set('start', start.toISOString());
+    url.searchParams.set('duration', String((end - start) / 1000));
+    url.searchParams.set('format', 'mp4');
+    return url.href;
+  }
+
+  function localDateInput(date) {
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+  }
+
+  get('mediamtx-list').addEventListener('click', async () => {
+    if (!selectedCamera() || archiveFields.disabled) return;
+    archiveListRequest?.abort();
+    const request = new AbortController();
+    archiveListRequest = request;
+    mediaIntervals.replaceChildren();
+    try {
+      const url = playbackEndpoint(archiveUrl.value, 'list', mediaPath.value);
+      archiveStatus.textContent = 'Загружаем интервалы записи…';
+      const response = await fetch(url.href, {signal:request.signal, credentials:'omit', referrerPolicy:'no-referrer'});
+      if (!response.ok) throw Error('Не удалось получить интервалы. Проверь доступ к Playback и путь камеры.');
+      const intervals = await response.json();
+      if (request.signal.aborted) return;
+      if (!Array.isArray(intervals)) throw Error('MediaMTX вернул список в неизвестном формате.');
+      for (const interval of intervals.slice(-100)) {
+        const start = new Date(interval?.start);
+        const end = new Date(start.getTime() + Number(interval?.duration) * 1000);
+        if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) continue;
+        const row = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'secondary';
+        button.textContent = start.toLocaleString('ru-RU') + ' — ' + end.toLocaleString('ru-RU');
+        button.onclick = () => {
+          mediaStart.value = localDateInput(start);
+          mediaEnd.value = localDateInput(end);
+        };
+        row.append(button);
+        mediaIntervals.append(row);
+      }
+      archiveStatus.textContent = mediaIntervals.children.length ? 'Выбери интервал или введи время вручную.' : 'Записи для этой камеры не найдены.';
+    } catch (error) {
+      if (!request.signal.aborted) archiveStatus.textContent = error.message || 'Не удалось прочитать список записей.';
+    }
+  });
   let cancelClip;
   let captureAllowed = true;
   const clipForm = get('clip-form');
@@ -241,6 +330,9 @@
   });
 
   function stopArchive() {
+    archiveListRequest?.abort();
+    mediaDownload.hidden = true;
+    mediaDownload.removeAttribute('href');
     cancelClip?.('Нарезка отменена.');
     clipForm.hidden = true;
     clipStatus.textContent = '';
@@ -259,7 +351,9 @@
   function showArchiveSource() {
     const camera = selectedCamera();
     archiveUrl.value = camera?.archiveUrl || '';
-    archiveType.value = camera?.archiveType === 'hls' ? 'hls' : 'mp4';
+    archiveType.value = ['hls', 'mediamtx'].includes(camera?.archiveType) ? camera.archiveType : 'mp4';
+    mediaPath.value = camera?.mediaPath || '';
+    showMediaFields();
   }
 
   function refreshArchiveChoices() {
@@ -292,15 +386,19 @@
     if (!camera || archiveFields.disabled) return;
     let url = '';
     try {
-      if (archiveUrl.value.trim()) url = archiveAddress(archiveUrl.value);
-    } catch {
-      archiveStatus.textContent = 'Укажи прямую HTTPS-ссылку без логина и пароля.';
+      if (archiveUrl.value.trim()) {
+        url = archiveAddress(archiveUrl.value);
+        if (archiveType.value === 'mediamtx') playbackEndpoint(url, 'list', mediaPath.value);
+      }
+    } catch (error) {
+      archiveStatus.textContent = error.message || 'Укажи HTTPS-ссылку без логина и пароля.';
       return;
     }
     const current = revision;
     stopArchive();
     const next = cameras.map(entry => entry.id === camera.id
-      ? {...entry, archiveUrl: url, archiveType: archiveType.value} : entry);
+      ? {...entry, archiveUrl: url, archiveType: archiveType.value,
+          mediaPath: archiveType.value === 'mediamtx' ? mediaPath.value.trim() : ''} : entry);
     const saved = await persist(next, 'Настройки архива сохранены.');
     if (current === revision) archiveStatus.textContent = saved
       ? (url ? 'Ссылка на запись сохранена.' : 'Ссылка на запись удалена.')
@@ -312,10 +410,14 @@
     if (!owner || owner !== account.user?.id || main.hidden || !camera) return;
     stopArchive();
     let url;
-    try { url = archiveAddress(archiveUrl.value); }
-    catch {
-      archiveStatus.textContent = 'Добавь прямую HTTPS-ссылку на MP4 или HLS.';
+    try { url = archiveType.value === 'mediamtx' ? mediaIntervalUrl() : archiveAddress(archiveUrl.value); }
+    catch (error) {
+      archiveStatus.textContent = archiveType.value === 'mediamtx' ? error.message : 'Добавь прямую HTTPS-ссылку на MP4 или HLS.';
       return;
+    }
+    if (archiveType.value === 'mediamtx') {
+      mediaDownload.href = url;
+      mediaDownload.hidden = false;
     }
     video.hidden = false;
     captureAllowed = true;
