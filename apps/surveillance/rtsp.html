@@ -52,10 +52,27 @@
   </div>
   <section class="panel" id="archive-view" role="tabpanel" aria-labelledby="archive-tab" hidden>
     <h2>Архив</h2>
-    <p>Эд ПВЗ пока не записывает RTSP-потоки. Если регистратор ведёт запись, архив можно открыть в его приложении или веб-интерфейсе.</p>
+    <p>Добавь прямую HTTPS-ссылку на запись MP4 или архивный плейлист HLS от регистратора. Для HLS сервер должен разрешать загрузку видео с edpvz.ru.</p>
+    <form id="rtsp-camera-archive-form">
+      <fieldset id="rtsp-camera-archive-fields" disabled>
+        <label for="rtsp-camera-archive-select">Камера</label>
+        <select id="rtsp-camera-archive-select"></select>
+        <label for="rtsp-camera-archive-url">Ссылка на запись</label>
+        <input id="rtsp-camera-archive-url" type="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="https://recorder.example.com/archive.mp4">
+        <label for="rtsp-camera-archive-type">Формат записи</label>
+        <select id="rtsp-camera-archive-type"><option value="mp4">MP4</option><option value="hls">HLS (M3U8)</option></select>
+        <div class="actions">
+          <button type="submit" class="secondary">Сохранить ссылку</button>
+          <button type="button" class="primary" id="rtsp-camera-archive-play">Смотреть запись</button>
+        </div>
+      </fieldset>
+    </form>
+    <p id="rtsp-camera-archive-status" role="status"></p>
+    <video id="rtsp-camera-archive-video" controls playsinline preload="none" style="width:100%" hidden></video>
   </section>
 </main>
 <script type="module">
+  import {playIvideonHls} from './ivideon-live.mjs?v=9';
   const account = window.EdPVZAccount;
   const main = document.querySelector('main.camera-page');
   const get = id => document.getElementById('rtsp-camera-' + id);
@@ -67,6 +84,108 @@
   let owner, points = [], cameras = [];
   let revision = 0;
   let busy = false;
+  const archiveSelect = get('archive-select');
+  const archiveFields = get('archive-fields');
+  const archiveUrl = get('archive-url');
+  const archiveType = get('archive-type');
+  const archiveStatus = get('archive-status');
+  const video = get('archive-video');
+  let stopHls;
+
+  function stopArchive() {
+    stopHls?.();
+    stopHls = undefined;
+    video.onplaying = video.onerror = null;
+    video.removeAttribute('src');
+    video.load();
+    video.hidden = true;
+  }
+
+  function selectedCamera() {
+    return cameras.find(camera => camera.id === archiveSelect.value);
+  }
+
+  function showArchiveSource() {
+    const camera = selectedCamera();
+    archiveUrl.value = camera?.archiveUrl || '';
+    archiveType.value = camera?.archiveType === 'hls' ? 'hls' : 'mp4';
+  }
+
+  function refreshArchiveChoices() {
+    const previous = archiveSelect.value;
+    archiveSelect.replaceChildren(...cameras.map(camera => new Option(camera.name, camera.id)));
+    if (cameras.some(camera => camera.id === previous)) archiveSelect.value = previous;
+    archiveFields.disabled = busy || !owner || !cameras.length;
+    showArchiveSource();
+    if (!selectedCamera()) stopArchive();
+    archiveStatus.textContent = cameras.length ? '' : 'Сначала добавь камеру во вкладке «Эфир».';
+  }
+
+  function archiveAddress(value) {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
+      throw Error('Укажи прямую HTTPS-ссылку без логина и пароля.');
+    }
+    return url.href;
+  }
+
+  archiveSelect.addEventListener('change', () => {
+    stopArchive();
+    showArchiveSource();
+    archiveStatus.textContent = '';
+  });
+
+  get('archive-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const camera = selectedCamera();
+    if (!camera || archiveFields.disabled) return;
+    let url = '';
+    try {
+      if (archiveUrl.value.trim()) url = archiveAddress(archiveUrl.value);
+    } catch {
+      archiveStatus.textContent = 'Укажи прямую HTTPS-ссылку без логина и пароля.';
+      return;
+    }
+    const current = revision;
+    stopArchive();
+    const next = cameras.map(entry => entry.id === camera.id
+      ? {...entry, archiveUrl: url, archiveType: archiveType.value} : entry);
+    const saved = await persist(next, 'Настройки архива сохранены.');
+    if (current === revision) archiveStatus.textContent = saved
+      ? (url ? 'Ссылка на запись сохранена.' : 'Ссылка на запись удалена.')
+      : 'Не удалось сохранить ссылку.';
+  });
+
+  get('archive-play').addEventListener('click', () => {
+    const camera = selectedCamera();
+    if (!owner || owner !== account.user?.id || main.hidden || !camera) return;
+    stopArchive();
+    let url;
+    try { url = archiveAddress(archiveUrl.value); }
+    catch {
+      archiveStatus.textContent = 'Добавь прямую HTTPS-ссылку на MP4 или HLS.';
+      return;
+    }
+    video.hidden = false;
+    archiveStatus.textContent = 'Открываем запись…';
+    if (archiveType.value === 'hls') {
+      stopHls = playIvideonHls(video, url, (message, result) => {
+        archiveStatus.textContent = !message ? '' : result?.started ? message
+          : 'Не удалось открыть HLS-запись. Проверь ссылку и разрешение доступа с edpvz.ru.';
+      });
+      return;
+    }
+    video.onplaying = () => { archiveStatus.textContent = ''; };
+    video.onerror = () => { archiveStatus.textContent = 'Не удалось открыть MP4. Проверь, что ссылка ведёт прямо на доступный видеофайл.'; };
+    video.src = url;
+    video.play().catch(error => {
+      if (error.name === 'NotAllowedError') archiveStatus.textContent = 'Нажми ▶ на видео.';
+    });
+  });
+  const archivePanel = document.getElementById('archive-view');
+  new MutationObserver(() => { if (archivePanel.hidden) stopArchive(); })
+    .observe(archivePanel, {attributes:true, attributeFilter:['hidden']});
+  window.addEventListener('pagehide', stopArchive);
 
   function normalizeAddress(value) {
     const input = value.trim();
@@ -126,19 +245,23 @@
   async function persist(next, message) {
     if (busy || main.hidden || !owner || owner !== account.user?.id) return false;
     const current = revision;
-    busy = fields.disabled = true;
+    busy = fields.disabled = archiveFields.disabled = true;
     try {
       await account.save(namespace, {cameras: next});
       if (current !== revision) return false;
       cameras = next;
       render();
+      refreshArchiveChoices();
       status.textContent = message;
       return true;
     } catch {
       if (current === revision) status.textContent = 'Не удалось сохранить камеры. Попробуй ещё раз.';
       return false;
     } finally {
-      if (current === revision) busy = fields.disabled = false;
+      if (current === revision) {
+        busy = fields.disabled = false;
+        archiveFields.disabled = !cameras.length;
+      }
     }
   }
 
@@ -146,12 +269,14 @@
     const current = ++revision;
     const user = account?.user?.id;
     owner = undefined;
+    stopArchive();
     cameras = points = [];
     busy = false;
     fields.disabled = true;
     form.reset();
     fillPoints(get('point'));
     render();
+    refreshArchiveChoices();
     status.textContent = '';
     if (!user || main.hidden) return;
     try {
@@ -168,7 +293,13 @@
       fields.disabled = false;
       const link = location.hash.slice(1);
       const requested = link.startsWith('rtsp-camera-') && document.getElementById(link);
-      if (requested && list.contains(requested)) requested.focus();
+      refreshArchiveChoices();
+      if (requested && list.contains(requested)) {
+        if (new URLSearchParams(location.search).get('tab') === 'archive') {
+          archiveSelect.value = link.slice('rtsp-camera-'.length);
+          showArchiveSource();
+        } else requested.focus();
+      }
     } catch {
       if (current === revision) status.textContent = 'Не удалось загрузить список камер или ПВЗ. Обнови страницу.';
     }
