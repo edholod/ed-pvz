@@ -144,10 +144,18 @@ def publish(cursor):
     return {"added": added, "changed": changed - missing, "newly_missing": missing}
 
 
-def synchronize():
-    with psycopg.connect(os.environ["WB_DIRECTORY_DATABASE_URL"], autocommit=True) as db:
+def synchronize(once_per_day=False):
+    with psycopg.connect(os.environ["WB_DIRECTORY_DATABASE_URL"], autocommit=True, connect_timeout=12) as db:
         if not db.execute("select pg_try_advisory_lock(72439, 2036)").fetchone()[0]:
             print("A directory sync is already running")
+            return
+        if once_per_day and db.execute("""
+            select exists (
+              select from public.edpvz_wb_directory_runs
+              where totals is not null and finished_at >= date_trunc('day', now(), 'Europe/Moscow')
+            )
+        """).fetchone()[0]:
+            print("A directory snapshot was already published today", flush=True)
             return
         run_id = db.execute("insert into public.edpvz_wb_directory_runs default values returning id").fetchone()[0]
         try:
