@@ -152,7 +152,7 @@ def synchronize(once_per_day=False):
         if once_per_day and db.execute("""
             select exists (
               select from public.edpvz_wb_directory_runs
-              where totals is not null and finished_at >= date_trunc('day', now(), 'Europe/Moscow')
+              where totals @> '{"automatic": true}'::jsonb and finished_at >= date_trunc('day', now(), 'Europe/Moscow')
             )
         """).fetchone()[0]:
             print("A directory snapshot was already published today", flush=True)
@@ -180,7 +180,7 @@ def synchronize(once_per_day=False):
                     sources, unique, duplicates = stage(cursor, paths, prior[0] if prior else {})
                     if control_hash:
                         sources["wb_control_hash"] = control_hash
-                    totals = publish(cursor) | {"unique": unique, "duplicates": duplicates}
+                    totals = publish(cursor) | {"unique": unique, "duplicates": duplicates, "automatic": once_per_day}
                     cursor.execute("""
                         update public.edpvz_wb_directory_runs set finished_at=now(), sources=%s, totals=%s where id=%s
                     """, (Jsonb(sources), Jsonb(totals), run_id))

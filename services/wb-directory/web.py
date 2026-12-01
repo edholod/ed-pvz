@@ -14,7 +14,20 @@ def run():
     try:
         synchronize(once_per_day=True)
     except Exception as error:
-        print(f"Directory synchronization failed: {type(error).__name__}", flush=True)
+        message = str(error).lower()
+        reasons = {
+            "tenant or user not found": "pooler tenant or role not found",
+            "password authentication failed": "database rejected credentials",
+            "certificate": "TLS certificate validation failed",
+            "could not translate host name": "pooler hostname lookup failed",
+            "timeout expired": "database connection timed out",
+            "network is unreachable": "database network unreachable",
+            "permission denied": "database permission denied",
+            "connection refused": "database connection refused",
+            "invalid connection": "invalid database connection parameters",
+        }
+        diagnoses = [reason for fragment, reason in reasons.items() if fragment in message]
+        print(f"Directory synchronization failed: {type(error).__name__}; {', '.join(diagnoses)}", flush=True)
     finally:
         RUNNING.release()
 
