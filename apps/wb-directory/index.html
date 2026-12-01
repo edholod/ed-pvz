@@ -19,12 +19,18 @@ article header{display:flex;gap:10px;align-items:start}.logo{background:#8328b7;
 h2{font-size:1rem;margin:0}small{color:var(--muted)}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:7px;margin:12px 0}
 dl div{padding:7px 9px;border-radius:9px;background:var(--tint)}dt{font-size:.77rem;color:var(--muted)}dd{margin:1px 0 0;font-weight:650;white-space:pre-line}
 details summary{color:var(--accent);cursor:pointer}nav{justify-content:center;margin:20px auto}
+.catalog-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 12px;width:100%;margin:2px 0 0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:13px}.catalog-filters legend{padding:0 6px;color:var(--muted);font-size:.875rem}
 </style>
 </head>
 <body><main>
 <a href="../../">← На главную Эд ПВЗ</a>
 <h1>Пункты выдачи Wildberries</h1>
-<form id="filter"><label>Город или населённый пункт <select id="city"><option value="">Все города и населённые пункты</option></select></label><label>Адрес ПВЗ <input id="address" type="search" maxlength="160" placeholder="Например, Пресненская набережная, 4"></label><button type="submit">Найти</button><button type="button" id="reset">Все пункты</button></form>
+<form id="filter"><label>Город или населённый пункт <select id="city"><option value="">Все города и населённые пункты</option></select></label><label>Адрес ПВЗ <input id="address" type="search" maxlength="160" placeholder="Например, Пресненская набережная, 4"></label><fieldset class="catalog-filters" id="catalog-filters" disabled><legend>Характеристики ПВЗ</legend>
+<label>График работы<select id="schedule"><option value="">Любой</option></select></label>
+<label>Количество примерочных<select id="rooms"><option value="">Любое</option></select></label>
+<label>Рейтинг<select id="rating"><option value="">Любой</option></select></label>
+<label>Радиус доставки<select id="radius"><option value="">Любой</option></select></label>
+</fieldset><button type="submit">Найти</button><button type="button" id="reset">Все пункты</button></form>
 <small class="city-status" id="city-status"></small>
 <p id="status" role="status"></p><section class="cards" id="cards" aria-label="Карточки ПВЗ"></section>
 <nav aria-label="Страницы каталога"><button type="button" id="prev">← Назад</button><span id="page"></span><button type="button" id="next">Дальше →</button></nav>
@@ -34,6 +40,8 @@ const cards = byId('cards');
 const status = byId('status');
 const cityField = byId('city');
 const addressField = byId('address');
+const filterKeys = ['schedule','rooms','rating','radius'];
+let filters = {};
 let address = new URLSearchParams(location.search).get('address')?.slice(0,160) || '';
 let city = new URLSearchParams(location.search).get('city')?.slice(0,100) || '';
 let cursors = [0];
@@ -110,7 +118,7 @@ function updateNavigation() {
   byId('next').disabled = !!request || nextCursor == null;
   byId('page').textContent = 'Страница ' + cursors.length;
 }
-async function load(target, newCity, newAddress) {
+async function load(target, newCity, newAddress, newFilters) {
   request?.abort();
   const controller = new AbortController();
   request = controller;
@@ -119,7 +127,7 @@ async function load(target, newCity, newAddress) {
   try {
     const response = await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/edpvz_wb_public_catalog', {
       method:'POST', headers:{apikey:'sb_publishable_fKE2S2rAz7VMa54rgO4uvQ_vyzFPwmV','Content-Type':'application/json'},
-      body:JSON.stringify({p_city:newCity,p_after:target.at(-1),p_address:newAddress}),
+      body:JSON.stringify({p_city:newCity,p_after:target.at(-1),p_address:newAddress,p_filters:newFilters}),
       signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])
     });
     if (!response.ok) throw new Error('Catalog unavailable');
@@ -130,6 +138,7 @@ async function load(target, newCity, newAddress) {
     cursors = target;
     city = newCity;
     address = newAddress;
+    filters = newFilters;
     const url = new URL(location.href);
     if (city) url.searchParams.set('city',city); else url.searchParams.delete('city');
     if (address) url.searchParams.set('address',address); else url.searchParams.delete('address');
@@ -153,12 +162,16 @@ function search(value, query = addressField.value.trim()) {
   }
   cityField.value = value;
   addressField.value = query;
-  void load([0],value,query);
+  const selected = Object.fromEntries(filterKeys.map(key => [key,byId(key).value]).filter(([,value]) => value));
+  void load([0],value,query,selected);
 }
 byId('filter').onsubmit = event => {event.preventDefault();search(cityField.value.trim())};
-byId('reset').onclick = () => search('','');
-byId('prev').onclick = () => void load(cursors.slice(0,-1),city,address);
-byId('next').onclick = () => void load([...cursors,nextCursor],city,address);
+byId('reset').onclick = () => {
+  for (const key of filterKeys) byId(key).value = '';
+  search('','');
+};
+byId('prev').onclick = () => void load(cursors.slice(0,-1),city,address,filters);
+byId('next').onclick = () => void load([...cursors,nextCursor],city,address,filters);
 cityField.onchange = () => search(cityField.value);
 async function loadCities() {
   const hint = byId('city-status');
@@ -179,7 +192,46 @@ async function loadCities() {
     hint.textContent = 'Список городов временно недоступен. Поиск по адресу работает.';
   }
 }
+function scheduleLabel(value) {
+  try {
+    const raw = JSON.parse(value);
+    const plan = Array.isArray(raw) ? raw.find(Boolean) : raw;
+    const groups = new Map();
+    for (const [index,day] of weekdays.entries()) {
+      const row = plan?.[day];
+      const hours = row?.is_day_off ? 'выходной' : row?.open && row?.close ? row.open + '–' + row.close : '';
+      if (hours) groups.set(hours,[...(groups.get(hours) || []),labels[index]]);
+    }
+    return [...groups].map(([hours,days]) => (days.length === 7 ? 'Ежедневно' : days.join(', ')) + ' · ' + hours).join('; ');
+  } catch {
+    return '';
+  }
+}
+async function loadFilters() {
+  const box = byId('catalog-filters');
+  try {
+    const response = await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/edpvz_wb_public_filters', {
+      headers:{apikey:'sb_publishable_fKE2S2rAz7VMa54rgO4uvQ_vyzFPwmV'}, signal:AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error('Filters unavailable');
+    const values = await response.json();
+    const number = new Intl.NumberFormat('ru');
+    for (const key of filterKeys) {
+      const field = byId(key);
+      const options = key === 'schedule' ? values[key].map(value => [value,scheduleLabel(value)])
+        .filter(([,label]) => label).sort((a,b) => a[1].localeCompare(b[1],'ru',{numeric:true}))
+        : values[key].sort((a,b) => key === 'rating' ? Number(b)-Number(a) : Number(a)-Number(b))
+          .map(value => [value,key === 'rating' ? '★ ' + number.format(Number(value)) : number.format(Number(value))]);
+      for (const [value,label] of options) field.add(new Option(label,value));
+      field.onchange = () => search(cityField.value);
+    }
+    box.disabled = false;
+  } catch {
+    box.querySelector('legend').textContent = 'Характеристики ПВЗ временно недоступны';
+  }
+}
 search(city,address);
 void loadCities();
+void loadFilters();
 </script></body>
 </html>
