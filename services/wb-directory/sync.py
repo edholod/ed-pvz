@@ -133,13 +133,21 @@ def publish(cursor):
     """)
     missing = cursor.rowcount
     cursor.execute("""
+        update public.edpvz_wb_directory d set
+          country=i.country,address=i.address,latitude=i.latitude,
+          longitude=i.longitude,source=i.source,details=i.details,
+          last_seen_at=now(),missing_since=null
+        from incoming i where d.wb_id=i.wb_id and
+          (d.country,d.address,d.latitude,d.longitude,d.source,d.details,d.missing_since)
+          is distinct from (i.country,i.address,i.latitude,i.longitude,i.source,i.details,null::timestamptz)
+    """)
+    cursor.execute("""
         insert into public.edpvz_wb_directory
           (wb_id,country,address,latitude,longitude,source,details)
-        select wb_id,country,address,latitude,longitude,source,details from incoming
-        on conflict (wb_id) do update set
-          country=excluded.country,address=excluded.address,latitude=excluded.latitude,
-          longitude=excluded.longitude,source=excluded.source,details=excluded.details,
-          last_seen_at=now(),missing_since=null
+        select i.wb_id,i.country,i.address,i.latitude,i.longitude,i.source,i.details
+        from incoming i where not exists (
+          select from public.edpvz_wb_directory d where d.wb_id=i.wb_id
+        )
     """)
     return {"added": added, "changed": changed - missing, "newly_missing": missing}
 
@@ -177,9 +185,11 @@ def synchronize(once_per_day=False):
                     where totals is not null order by id desc limit 1
                 """).fetchone()
                 with db.transaction(), db.cursor() as cursor:
+                    cursor.execute("set local statement_timeout = '5min'")
                     sources, unique, duplicates = stage(cursor, paths, prior[0] if prior else {})
                     if control_hash:
                         sources["wb_control_hash"] = control_hash
+                    cursor.execute("analyze incoming")
                     totals = publish(cursor) | {"unique": unique, "duplicates": duplicates, "automatic": once_per_day}
                     cursor.execute("""
                         update public.edpvz_wb_directory_runs set finished_at=now(), sources=%s, totals=%s where id=%s
