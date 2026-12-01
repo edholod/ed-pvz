@@ -1,6 +1,60 @@
 {
-  "updated": "2026-11-30T23:39:43.807Z",
+  "updated": "2026-12-01T12:11:15.049Z",
   "items": [
+    {
+      "id": "wb-pvz-f43b39fe5e5931cf45363846",
+      "title": "Отслеживайте взаиморасчёты с Wildberries в личном кабинете WB Мой ПВЗ",
+      "content": "Акт сверки — это документ с информацией о взаиморасчётах и исполнении обязательств между сторонами за определённый период. С его помощью можно проверить операции и зафиксировать наличие или отсутствие расхождений.\n\nСегодня, 1 декабря, начнём добавлять акты в личный кабинет WB Мой ПВЗ\n\nКаждый документ можно будет скачать в формате PDF. Чтобы найти акты, зайдите в «Документы» → раздел «Акты сверки» или перейдите по ссылке на раздел: https://my-pvz.wb.ru/balance-documents.\n\nМы загружаем документы поэтапно — все акты должны появиться в разделе до конца декабря\n\nПозже мы будем добавлять новые акты каждый месяц. Помните, что подписать документ или оспорить данные можно только в последнем акте и только в течение 15 календарных дней после его публикации. Остальные документы получат статус «В архиве».\n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-12-01T08:31:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-f43b39fe5e5931cf45363846",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [
+        {
+          "text": "https://my-pvz.wb.ru/balance-documents",
+          "url": "https://my-pvz.wb.ru/balance-documents"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/83e117c0-ed61-11f1-b5a1-7ed00ba85d88.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/83e117c0-ed61-11f1-b5a1-7ed00ba85d88.webp"
+      ],
+      "origin": "my-pvz"
+    },
+    {
+      "id": "wb-pvz-82cf5b6706f6a68649edd71b",
+      "title": "Вебинар «Приёмка WB MP»",
+      "content": "Сегодня, 1 декабря, в 11:00 мск состоится вебинар для менеджеров ПВЗ Wildberries.\n\nПрисоединяйтесь по ссылке: https://lnk.wb.ru/j3nO9 \n\nВо время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут».\n\nЕсли не получается зайти по ссылке, введите код встречи: obucheniye_dlya_novykh_sotrudnikov_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events\n\nПожалуйста, подготовьте для встречи вопросы на тему вебинара и посмотрите курс: \n\n🟣про приёмку маркетплейс-коробок: https://lnk.wb.ru/e4arH \n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-12-01T07:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-82cf5b6706f6a68649edd71b",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://lnk.wb.ru/j3nO9",
+          "url": "https://lnk.wb.ru/j3nO9"
+        },
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz-events",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz-events"
+        },
+        {
+          "text": "https://lnk.wb.ru/e4arH",
+          "url": "https://lnk.wb.ru/e4arH"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/bac7eda5-ea71-11f1-8210-ba02619d6724.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/bac7eda5-ea71-11f1-8210-ba02619d6724.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-559cad8348e9f31a47713800",
       "title": "Подготовка возвратов и инвентаризация: что изменили в 40.0 версии мобильного приложения WB ПВЗ",
@@ -1559,7 +1613,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-11-30T23:39:43.835Z",
+    "checked": "2026-12-01T12:11:15.064Z",
     "intervalMinutes": 30
   }
 }
