@@ -49,7 +49,7 @@
     </form>
     <p id="line-server-status" role="status"></p>
     <ul id="line-server-cameras" aria-label="Камеры Линия"></ul>
-    <p>Импорт работает с облачными HTTPS-адресами «Линии». Эд ПВЗ сохраняет адрес, список камер и привязки к ПВЗ. Пароль используется для импорта или временного сеанса просмотра. После каждой перезагрузки страницы сеанс нужно открыть снова.</p>
+    <p>Импорт работает с облачными HTTPS-адресами «Линии». Эд ПВЗ сохраняет адрес, список камер и привязки к ПВЗ. После успешного подключения пароль сохраняется на сервере в зашифрованном виде. Эфир и архив подключаются автоматически.</p>
   </section>
     <section class="panel">
       <h2>Прямой эфир</h2>
@@ -93,7 +93,8 @@
   const controls = [save, field, login, password, importButton, watch];
   const get = id => document.getElementById('line-' + id);
   const mediaOrigin = 'https://edpvz-archive.onrender.com/archive/jobs';
-  let mediaToken, hls, archiveFetch;
+  let mediaToken, mediaOpenedAt, hls, archiveFetch;
+  let resuming;
   let playRevision = 0;
 
   function resetVideo(video) {
@@ -119,6 +120,7 @@
       method: 'POST', headers: {Authorization:'Bearer ' + previous}, keepalive: true,
     }).catch(() => {});
     mediaToken = data?.token;
+    mediaOpenedAt = mediaToken ? Date.now() : 0;
     for (const id of ['live-camera', 'record-camera']) {
       const field = get(id);
       field.replaceChildren(...(data?.cameras || []).map((camera, i) => new Option(camera.name, String(i))));
@@ -129,12 +131,37 @@
     get('record-message').textContent = mediaToken ? '' : 'Сначала открой сеанс просмотра во вкладке «Эфир».';
   }
 
+  function resumeMedia(address) {
+    return account.archiveRequest('/jobs/line-session', {resume:true, address});
+  }
+
+  async function ensureMedia(camera) {
+    if (mediaToken && Date.now() - mediaOpenedAt < 19 * 60 * 1000) return true;
+    if (!mediaToken || !loadedUser) return false;
+    const selected = camera.selectedOptions[0]?.textContent;
+    const current = revision;
+    try {
+      resuming ??= resumeMedia(configuration.address).finally(() => { resuming = undefined; });
+      const data = await resuming;
+      if (current !== revision) return false;
+      if (data.token !== mediaToken) setMediaSession(data);
+      const matches = [...camera.options].filter(option => option.textContent === selected);
+      if (matches.length === 1) { camera.value = matches[0].value; return true; }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
   function mediaUrl(camera, resource) {
     return mediaOrigin + '/line-media/' + encodeURIComponent(camera.value) + '/' + resource;
   }
 
   get('live-play').addEventListener('click', async () => {
-    if (!mediaToken) return;
+    if (!await ensureMedia(get('live-camera'))) {
+      get('live-message').textContent = 'Не удалось восстановить сеанс. Открой его снова в форме подключения.';
+      return;
+    }
     resetPlayer();
     const current = playRevision;
     const token = mediaToken;
@@ -173,7 +200,10 @@
 
   get('record-form').addEventListener('submit', async event => {
     event.preventDefault();
-    if (!mediaToken) return;
+    if (!await ensureMedia(get('record-camera'))) {
+      get('record-message').textContent = 'Не удалось восстановить сеанс. Открой его снова во вкладке «Эфир».';
+      return;
+    }
     const date = new Date(get('record-start').value);
     const seconds = Number(get('record-minutes').value) * 60;
     const message = get('record-message');
@@ -306,6 +336,18 @@
       ownedPoints = points;
       renderCameras();
       loadedUser = user;
+      try {
+        const data = await resumeMedia(configuration.address);
+        if (current !== revision) return;
+        if (!configuration.address) {
+          configuration = {address: data.address, cameras: []};
+          showAddress(data.address);
+        }
+        setMediaSession(data);
+      } catch (error) {
+        if (current !== revision) return;
+        if (error.status !== 404) status.textContent = error.message || 'Не удалось автоматически открыть сеанс Линии.';
+      }
       disable(false);
     } catch {
       if (current === revision) status.textContent = 'Не удалось прочитать сохранённый адрес. Обнови страницу.';
@@ -327,11 +369,19 @@
     const watching = event.submitter === watch;
     try {
       if (watching) {
-        const data = await account.archiveRequest('/jobs/line-session', {
-          address, login: login.value.trim(), password: password.value,
-        });
+        if (configuration.address && configuration.address !== address) {
+          status.textContent = 'Чтобы сменить сервер, нажми «Подключить камеры „Линия“».';
+          return;
+        }
+        const data = !login.value.trim() && !password.value
+          ? await resumeMedia(address)
+          : await account.archiveRequest('/jobs/line-session', {address, login: login.value.trim(), password: password.value});
         if (current !== revision) return;
         setMediaSession(data);
+        if (!configuration.address) {
+          configuration = {address, cameras: []};
+          showAddress(address);
+        }
         status.textContent = 'Сеанс открыт. Выбери камеру для эфира или записи.';
         return;
       }
@@ -361,6 +411,15 @@
         showAddress(address);
         renderCameras();
         status.textContent = 'Добавлено камер: ' + result.cameras.length + '. Выбери ПВЗ для привязки.';
+        try {
+          const data = await resumeMedia(address);
+          if (current === revision) setMediaSession(data);
+        } catch { 
+          if (current === revision) {
+            setMediaSession();
+            status.textContent += ' Подключение сохранено. Сеанс просмотра пока не открылся.';
+          }
+        }
         return;
       }
       const next = configuration.address === address ? configuration : {address, cameras: []};
@@ -370,10 +429,11 @@
       }
       await account.save(namespace, next);
       if (current !== revision) return;
+      if (configuration.address !== address) setMediaSession();
       configuration = next;
       showAddress(address);
       renderCameras();
-      status.textContent = 'Адрес сохранён. Открой веб-клиент, чтобы войти и посмотреть камеры.';
+      status.textContent = 'Адрес сохранён.';
     } catch (error) {
       if (current === revision) status.textContent = (importing || watching) ? error.message : 'Не удалось сохранить адрес. Попробуй ещё раз.';
     } finally {

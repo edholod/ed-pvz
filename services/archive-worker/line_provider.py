@@ -1,5 +1,7 @@
 """Read-only camera discovery for HTTPS Devline cloud endpoints."""
 import asyncio
+import base64
+import hashlib
 import ipaddress
 import json
 import re
@@ -10,11 +12,12 @@ from datetime import datetime
 from urllib.parse import urlencode, urljoin, urlsplit
 
 import httpx
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, SecretStr
 from starlette.responses import Response, StreamingResponse
 
-from archive_worker import auth
+from archive_worker import BASE, SIGNING_KEY, auth
 
 router = APIRouter(prefix="/archive/jobs")
 MAX_LIST_BYTES = 1024 * 1024
@@ -103,12 +106,14 @@ async def list_cameras(host, port, login, password, transport, include_media=Fal
     return result
 
 
-@router.post("/line-cameras")
-async def discover(request: Request):
-    await auth(request)
+async def connection_body(request):
     data = await request.body()
     if len(data) > 4096:
         raise HTTPException(413, "Слишком длинные данные подключения.")
+    return data
+
+
+def parse_connection(data):
     try:
         connection = Connection.model_validate_json(data)
     except ValueError:
@@ -116,6 +121,59 @@ async def discover(request: Request):
     password = connection.password.get_secret_value()
     if not connection.login or len(connection.login) > 200 or len(password) > 512:
         raise HTTPException(400, "Проверь логин и пароль.")
+    return connection
+
+
+def connection_cipher():
+    if not SIGNING_KEY:
+        raise HTTPException(503, "Хранилище подключения Линия временно недоступно.")
+    return AESGCM(hashlib.sha256(("edpvz-line-credentials:" + SIGNING_KEY).encode()).digest())
+
+
+CONNECTION_NAMESPACE = "surveillance_line_credentials"
+
+
+async def saved_connection(user, headers, connection=None):
+    url = BASE + "/rest/v1/edpvz_user_data"
+    owner = ("line:" + user).encode()
+    async with httpx.AsyncClient(timeout=12) as client:
+        if connection is not None:
+            nonce = secrets.token_bytes(12)
+            clear = json.dumps({
+                "address": connection.address, "login": connection.login,
+                "password": connection.password.get_secret_value(),
+            }).encode()
+            encrypted = base64.urlsafe_b64encode(nonce + connection_cipher().encrypt(nonce, clear, owner)).decode()
+            response = await client.post(url, params={"on_conflict": "user_id,namespace"},
+                                         headers={**headers, "Prefer": "resolution=merge-duplicates,return=minimal"},
+                                         json={"user_id": user, "namespace": CONNECTION_NAMESPACE,
+                                               "payload": {"encrypted": encrypted}})
+            if response.status_code not in (200, 201, 204):
+                raise HTTPException(502, "Не удалось сохранить подключение Линия.")
+            return connection
+        response = await client.get(url, headers=headers, params={
+            "user_id": "eq." + user, "namespace": "eq." + CONNECTION_NAMESPACE, "select": "payload",
+        })
+    if response.status_code != 200:
+        raise HTTPException(502, "Не удалось загрузить подключение Линия.")
+    rows = response.json()
+    if not rows:
+        raise HTTPException(404, "Подключение Линия ещё не сохранено.")
+    try:
+        packed = base64.urlsafe_b64decode(rows[0]["payload"]["encrypted"])
+        clear = connection_cipher().decrypt(packed[:12], packed[12:], owner)
+        return parse_connection(clear)
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(409, "Введи логин и пароль от Линии заново.") from None
+
+
+@router.post("/line-cameras")
+async def discover(request: Request):
+    user, headers = await auth(request)
+    connection = parse_connection(await connection_body(request))
+    password = connection.password.get_secret_value()
     host, port = cloud_endpoint(connection.address)
     try:
         ip = await public_ip(host, port)
@@ -123,6 +181,8 @@ async def discover(request: Request):
                                                       PinnedTransport(host, ip)), 12)
     except (TimeoutError, OSError, httpx.HTTPError, ValueError):
         raise HTTPException(502, "Не удалось получить ответ от сервера Линия. Проверь HTTPS-адрес и порт.") from None
+    if cameras:
+        await saved_connection(user, headers, connection)
     return {"cameras": cameras}
 
 
@@ -146,17 +206,17 @@ def at_session_limit(user):
 
 @router.post("/line-session")
 async def open_media_session(request: Request):
-    user, _ = await auth(request)
-    data = await request.body()
-    if len(data) > 4096:
-        raise HTTPException(413, "Слишком длинные данные подключения.")
+    user, headers = await auth(request)
+    data = await connection_body(request)
     try:
-        connection = Connection.model_validate_json(data)
+        payload = json.loads(data)
     except ValueError:
         raise HTTPException(400, "Проверь данные подключения.") from None
+    resume = isinstance(payload, dict) and payload.get("resume") is True
+    connection = await saved_connection(user, headers) if resume else parse_connection(data)
+    if resume and payload.get("address") and payload["address"] != connection.address:
+        raise HTTPException(404, "Для этого адреса подключение Линия ещё не сохранено.")
     password = connection.password.get_secret_value()
-    if not connection.login or len(connection.login) > 200 or len(password) > 512:
-        raise HTTPException(400, "Проверь логин и пароль.")
     now = time.monotonic()
     for token, state in list(MEDIA_SESSIONS.items()):
         if state["expires"] <= now:
@@ -174,11 +234,16 @@ async def open_media_session(request: Request):
         raise HTTPException(422, "Линия не предоставила камеры с поддерживаемыми видеопотоками.")
     if at_session_limit(user):
         raise HTTPException(429, "Слишком много открытых сеансов просмотра. Попробуй позже.")
+    if not resume:
+        await saved_connection(user, headers, connection)
+    if at_session_limit(user):
+        raise HTTPException(429, "Слишком много открытых сеансов просмотра. Попробуй позже.")
     token = secrets.token_urlsafe(32)
     MEDIA_SESSIONS[token] = {"user": user, "expires": time.monotonic() + SESSION_LIFETIME,
                              "host": host, "port": port, "ip": ip, "login": connection.login,
                              "password": password, "cameras": cameras}
-    return Response(json.dumps({"token": token, "cameras": [{"name": c["name"]} for c in cameras]}),
+    return Response(json.dumps({"token": token, "address": connection.address,
+                               "cameras": [{"name": c["name"]} for c in cameras]}),
                     media_type="application/json", headers={"Cache-Control": "no-store"})
 
 
