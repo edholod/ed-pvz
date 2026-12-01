@@ -441,6 +441,27 @@
       : 'Не удалось сохранить ссылку.';
   });
 
+  function playArchiveMp4(url) {
+    captureAllowed = true;
+    video.hidden = false;
+    video.onplaying = () => { archiveStatus.textContent = ''; };
+    video.onerror = () => {
+      if (captureAllowed) {
+        captureAllowed = false;
+        video.removeAttribute('crossorigin');
+        video.src = url;
+        video.play().catch(() => {});
+        return;
+      }
+      archiveStatus.textContent = 'Не удалось открыть MP4. Проверь, что ссылка ведёт прямо на доступный видеофайл.';
+    };
+    video.crossOrigin = 'anonymous';
+    video.src = url;
+    video.play().catch(error => {
+      if (error.name === 'NotAllowedError') archiveStatus.textContent = 'Нажми ▶ на видео.';
+    });
+  }
+
   get('archive-play').addEventListener('click', () => {
     const camera = selectedCamera();
     if (!owner || owner !== account.user?.id || main.hidden || !camera) return;
@@ -459,28 +480,20 @@
     captureAllowed = true;
     archiveStatus.textContent = 'Открываем запись…';
     if (['hls', 'frigate'].includes(archiveType.value)) {
+      const fallbackMp4 = archiveType.value === 'frigate' ? mediaDownload.href : '';
       stopHls = playIvideonHls(video, url, (message, result) => {
+        if (message && !result?.started && fallbackMp4) {
+          stopHls = undefined;
+          archiveStatus.textContent = 'HLS недоступен. Открываем MP4…';
+          playArchiveMp4(fallbackMp4);
+          return;
+        }
         archiveStatus.textContent = !message ? '' : result?.started ? message
           : 'Не удалось открыть HLS-запись. Проверь ссылку и разрешение доступа с edpvz.ru.';
       });
       return;
     }
-    video.onplaying = () => { archiveStatus.textContent = ''; };
-    video.onerror = () => {
-      if (captureAllowed) {
-        captureAllowed = false;
-        video.removeAttribute('crossorigin');
-        video.src = url;
-        video.play().catch(() => {});
-        return;
-      }
-      archiveStatus.textContent = 'Не удалось открыть MP4. Проверь, что ссылка ведёт прямо на доступный видеофайл.';
-    };
-    video.crossOrigin = 'anonymous';
-    video.src = url;
-    video.play().catch(error => {
-      if (error.name === 'NotAllowedError') archiveStatus.textContent = 'Нажми ▶ на видео.';
-    });
+    playArchiveMp4(url);
   });
   const archivePanel = document.getElementById('archive-view');
   new MutationObserver(() => { if (archivePanel.hidden) stopArchive(); })
