@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>RTSP — Видеонаблюдение · Эд ПВЗ</title>
+  <link rel="stylesheet" href="surveillance.css?v=camera-layout-4">
+  <script defer src="../../assets/account.js?v=ivideon-owners-1"></script>
+  <script type="module" src="../../assets/surveillance-access.mjs?v=2"></script>
+</head>
+<body>
+<section class="panel" id="surveillance-access" role="status">
+  <h1>Видеонаблюдение</h1>
+  <p id="surveillance-access-message">Проверяем доступ…</p>
+  <div class="actions">
+    <a class="secondary" href="./">К видеонаблюдению</a>
+    <a class="primary" href="../account/" id="surveillance-login" hidden>Войти в «Эд ПВЗ»</a>
+  </div>
+</section>
+<main class="camera-page" data-surveillance-private="ivideon" hidden>
+  <nav aria-label="Навигация">
+    <a href="./">← Видеонаблюдение</a>
+    <a href="../cameras/">Настройка камер</a>
+  </nav>
+  <header><div><h1>RTSP</h1><p>Камеры и регистраторы с RTSP-потоком.</p></div></header>
+  <div class="camera-tabs" role="tablist" aria-label="Камеры RTSP">
+    <button type="button" id="online-tab" role="tab" aria-controls="online-view" aria-selected="true">Эфир</button>
+    <button type="button" id="archive-tab" role="tab" aria-controls="archive-view" aria-selected="false" tabindex="-1">Архив</button>
+  </div>
+  <div id="online-view" role="tabpanel" aria-labelledby="online-tab">
+  <section class="panel" id="rtsp-cameras" aria-labelledby="rtsp-cameras-title">
+    <h2 id="rtsp-cameras-title">Камеры RTSP</h2>
+    <p><strong>Тестовая интеграция.</strong> Корректность работы с реальными RTSP-камерами пока не проверена.</p>
+    <form id="rtsp-camera-form">
+      <fieldset id="rtsp-camera-fields" disabled>
+        <label for="rtsp-camera-name">Название камеры</label>
+        <input id="rtsp-camera-name" maxlength="120" placeholder="Например, вход" required>
+        <label for="rtsp-camera-address">Адрес потока</label>
+        <input id="rtsp-camera-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="1024" placeholder="rtsp://camera.example.com:554/stream" required>
+        <label for="rtsp-camera-point">Пункт выдачи</label>
+        <select id="rtsp-camera-point"><option value="">Без привязки к ПВЗ</option></select>
+        <div class="actions">
+          <button class="primary" type="submit">Добавить RTSP-камеру</button>
+        </div>
+      </fieldset>
+    </form>
+    <p>Указывай RTSP-адрес без логина и пароля. Адрес можно скопировать и открыть в VLC или другом RTSP-плеере. Встроенный эфир пока недоступен.</p>
+    <p id="rtsp-camera-status" role="status"></p>
+    <ul id="rtsp-camera-list" aria-label="Сохранённые RTSP-камеры"></ul>
+  </section>
+  </div>
+  <section class="panel" id="archive-view" role="tabpanel" aria-labelledby="archive-tab" hidden>
+    <h2>Архив</h2>
+    <p>Эд ПВЗ пока не записывает RTSP-потоки. Если регистратор ведёт запись, архив можно открыть в его приложении или веб-интерфейсе.</p>
+  </section>
+</main>
+<script type="module">
+  const account = window.EdPVZAccount;
+  const main = document.querySelector('main.camera-page');
+  const get = id => document.getElementById('rtsp-camera-' + id);
+  const form = get('form');
+  const fields = get('fields');
+  const list = get('list');
+  const status = get('status');
+  const namespace = 'surveillance_rtsp_cameras';
+  let owner, points = [], cameras = [];
+  let revision = 0;
+  let busy = false;
+
+  function normalizeAddress(value) {
+    const input = value.trim();
+    if (!input || /[\s\\]/.test(input) || /[?#]/.test(input)) throw Error('Укажи RTSP-адрес без параметров.');
+    const url = new URL(input);
+    if (!['rtsp:', 'rtsps:'].includes(url.protocol) || !url.hostname ||
+        url.username || url.password || url.port === '0') throw Error('Укажи RTSP-адрес без логина и пароля.');
+    return url.href;
+  }
+
+  function fillPoints(select, value = '') {
+    select.replaceChildren(new Option('Без привязки к ПВЗ', ''));
+    for (const point of points) {
+      select.add(new Option('ПВЗ ' + point.point_id + (point.name ? ' · ' + point.name : ''), point.point_id));
+    }
+    select.value = [...select.options].some(option => option.value === value) ? value : '';
+  }
+
+  function render() {
+    list.replaceChildren();
+    for (const camera of cameras) {
+      const row = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = camera.name;
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', 'ПВЗ для камеры ' + camera.name);
+      fillPoints(select, camera.pointId);
+      const button = (label, action) => {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'secondary';
+        control.textContent = label;
+        control.addEventListener('click', action);
+        return control;
+      };
+      actions.append(select, button('Сохранить привязку', () =>
+        persist(cameras.map(entry => entry.id === camera.id ? {...entry, pointId: select.value} : entry), 'Привязка сохранена.')),
+      button('Скопировать адрес', async () => {
+        try {
+          await navigator.clipboard.writeText(camera.address);
+          status.textContent = 'Адрес скопирован.';
+        } catch { status.textContent = 'Не удалось скопировать адрес.'; }
+      }), button('Удалить камеру', () => {
+        if (!busy && confirm('Убрать камеру «' + camera.name + '» из списка?')) {
+          void persist(cameras.filter(entry => entry.id !== camera.id), 'Камера удалена.');
+        }
+      }));
+      row.append(name, actions);
+      list.append(row);
+    }
+  }
+
+  async function persist(next, message) {
+    if (busy || main.hidden || !owner || owner !== account.user?.id) return false;
+    const current = revision;
+    busy = fields.disabled = true;
+    try {
+      await account.save(namespace, {cameras: next});
+      if (current !== revision) return false;
+      cameras = next;
+      render();
+      status.textContent = message;
+      return true;
+    } catch {
+      if (current === revision) status.textContent = 'Не удалось сохранить камеры. Попробуй ещё раз.';
+      return false;
+    } finally {
+      if (current === revision) busy = fields.disabled = false;
+    }
+  }
+
+  async function refresh() {
+    const current = ++revision;
+    const user = account?.user?.id;
+    owner = undefined;
+    cameras = points = [];
+    busy = false;
+    fields.disabled = true;
+    form.reset();
+    fillPoints(get('point'));
+    render();
+    status.textContent = '';
+    if (!user || main.hidden) return;
+    try {
+      const [saved, entries] = await Promise.all([
+        account.load(namespace),
+        account.readTable('edpvz_points?select=point_id,name&owner_id=eq.' + encodeURIComponent(user) + '&order=name.asc'),
+      ]);
+      if (current !== revision || account.user?.id !== user || main.hidden) return;
+      cameras = Array.isArray(saved?.payload?.cameras) ? saved.payload.cameras : [];
+      points = entries;
+      fillPoints(get('point'));
+      render();
+      owner = user;
+      fields.disabled = false;
+    } catch {
+      if (current === revision) status.textContent = 'Не удалось загрузить список камер или ПВЗ. Обнови страницу.';
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = get('name').value.trim();
+    let address;
+    try { address = normalizeAddress(get('address').value); }
+    catch { status.textContent = 'Укажи адрес rtsp:// или rtsps:// без логина, пароля и параметров.'; return; }
+    if (!name) { status.textContent = 'Укажи название камеры.'; return; }
+    if (cameras.some(camera => camera.address === address)) {
+      status.textContent = 'Камера с таким адресом уже добавлена.';
+      return;
+    }
+    if (cameras.length >= 100) { status.textContent = 'В списке уже 100 RTSP-камер.'; return; }
+    if (await persist([...cameras, {id: crypto.randomUUID(), name, address, pointId: get('point').value}], 'Камера добавлена.')) {
+      form.reset();
+    }
+  });
+
+  window.addEventListener('edpvz-auth-changed', refresh);
+  new MutationObserver(refresh).observe(main, {attributes: true, attributeFilter: ['hidden']});
+  void refresh();
+</script>
+<script type="module">
+  const tabs = [...document.querySelectorAll('.camera-tabs [role="tab"]')];
+  function select(index, focus = false) {
+    for (const [position, button] of tabs.entries()) {
+      const active = position === index;
+      button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+      if (active && focus) button.focus();
+    }
+  }
+  for (const [index, button] of tabs.entries()) {
+    button.addEventListener('click', () => select(index));
+    button.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      select(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index, true);
+    });
+  }
+  if (new URLSearchParams(location.search).get('tab') === 'archive') select(1);
+</script>
+</body>
+</html>
