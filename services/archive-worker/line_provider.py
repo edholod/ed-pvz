@@ -188,13 +188,60 @@ async def close_media_session(request: Request):
     return Response(status_code=204)
 
 
-@router.get("/line-media/{camera_id}/{resource:path}")
-async def stream_media(camera_id: int, resource: str, request: Request):
+def active_media_session(request):
     token = request.headers.get("authorization", "").removeprefix("Bearer ")
     state = MEDIA_SESSIONS.get(token)
     if not state or state["expires"] <= time.monotonic():
         MEDIA_SESSIONS.pop(token, None)
         raise HTTPException(401, "Сеанс камеры истёк. Подключись к Линии снова.")
+    return state
+
+
+def archive_path(state, camera_id, start_value, seconds_value):
+    if not 0 <= camera_id < len(state["cameras"]):
+        raise HTTPException(404, "Камера не найдена.")
+    try:
+        start = datetime.fromisoformat(start_value)
+        seconds = int(seconds_value)
+        if start.tzinfo is None or seconds < 1 or start.timestamp() + seconds > time.time():
+            raise ValueError()
+    except (TypeError, ValueError, OverflowError, OSError):
+        raise HTTPException(400, "Выбери прошедший интервал записи.") from None
+    hours, remainder = divmod(seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    duration = f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+    return state["cameras"][camera_id]["stream"] + "/main.mp4?" + urlencode({
+        "time": start.isoformat(), "duration": duration,
+    })
+
+
+@router.post("/line-archive/{camera_id}")
+async def prepare_archive(camera_id: int, request: Request):
+    state = active_media_session(request)
+    start = request.query_params.get("start", "")
+    seconds = request.query_params.get("seconds", "")
+    path = archive_path(state, camera_id, start, seconds)
+    ticket = secrets.token_urlsafe(32)
+    state["archive_ticket"] = ticket
+    state["archive_path"] = path
+    return Response(json.dumps({"ticket": ticket}), media_type="application/json",
+                    headers={"Cache-Control": "no-store"})
+
+
+@router.get("/line-archive/video/{ticket}")
+async def open_archive(ticket: str, request: Request):
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{43}", ticket):
+        raise HTTPException(404, "Запись не найдена.")
+    state = next((entry for entry in MEDIA_SESSIONS.values()
+                  if entry.get("archive_ticket") == ticket and entry["expires"] > time.monotonic()), None)
+    if state is None:
+        raise HTTPException(404, "Сеанс записи истёк. Открой запись снова.")
+    return await relay_media(state, state["archive_path"], "mp4", archive=True, range_value=request.headers.get("range"))
+
+
+@router.get("/line-media/{camera_id}/{resource:path}")
+async def stream_media(camera_id: int, resource: str, request: Request):
+    state = active_media_session(request)
     if not 0 <= camera_id < len(state["cameras"]):
         raise HTTPException(404, "Камера не найдена.")
     if (not re.fullmatch(r"[a-zA-Z0-9_./-]{1,250}", resource)
@@ -207,15 +254,7 @@ async def stream_media(camera_id: int, resource: str, request: Request):
     path = prefix + resource
     archive = resource == "main.mp4" and "start" in request.query_params
     if archive:
-        try:
-            start = datetime.fromisoformat(request.query_params["start"])
-            seconds = int(request.query_params.get("seconds", "0"))
-            if start.tzinfo is None or start.timestamp() + seconds > time.time() or not 1 <= seconds <= 900:
-                raise ValueError()
-        except (ValueError, OverflowError):
-            raise HTTPException(400, "Выбери прошедший интервал до 15 минут.") from None
-        duration = f"00:{seconds // 60:02d}:{seconds % 60:02d}"
-        path += "?" + urlencode({"time": start.isoformat(), "duration": duration})
+        path = archive_path(state, camera_id, request.query_params["start"], request.query_params.get("seconds", "0"))
     elif request.query_params:
         if len(request.url.query) > 1024 or any(
             key.lower() not in {"audio", "time", "duration", "sequence", "timestamp", "index", "segment"}
@@ -223,16 +262,28 @@ async def stream_media(camera_id: int, resource: str, request: Request):
         ):
             raise HTTPException(400, "Неподдерживаемые параметры потока.")
         path += "?" + request.url.query
+    return await relay_media(state, path, suffix, prefix, camera_id, archive=archive,
+                             range_value=request.headers.get("range") if archive else None)
+
+
+async def relay_media(state, path, suffix, prefix="", camera_id=0, *, archive=False, range_value=None):
+    if range_value and not re.fullmatch(r"bytes=(?:[0-9]+-[0-9]*|-[0-9]+)", range_value):
+        raise HTTPException(416, "Неверный диапазон видео.")
+    request_headers = {"Accept-Encoding": "identity"}
+    if range_value:
+        request_headers["Range"] = range_value
     host, port = state["host"], state["port"]
     client = httpx.AsyncClient(transport=PinnedTransport(host, state["ip"]), trust_env=False,
-                               timeout=15, auth=httpx.DigestAuth(state["login"], state["password"]))
+                               timeout=httpx.Timeout(120 if archive else 15, connect=10), auth=httpx.DigestAuth(state["login"], state["password"]))
     try:
-        upstream = await client.send(client.build_request("GET", f"https://{host}:{port}{path}"), stream=True)
+        upstream = await client.send(client.build_request("GET", f"https://{host}:{port}{path}", headers=request_headers), stream=True)
     except httpx.HTTPError:
         await client.aclose()
         raise HTTPException(502, "Сервер Линия недоступен.") from None
     try:
-        if upstream.status_code != 200:
+        if upstream.status_code == 416 and range_value:
+            raise HTTPException(416, "Диапазон записи недоступен.")
+        if upstream.status_code != 200 and not (archive and range_value and upstream.status_code == 206):
             raise HTTPException(502, "Линия не отдала видео за выбранный период или поток.")
         headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
         if suffix == "m3u8":
@@ -259,15 +310,19 @@ async def stream_media(camera_id: int, resource: str, request: Request):
             await upstream.aclose()
             await client.aclose()
             return Response(playlist, media_type="application/vnd.apple.mpegurl", headers=headers)
-        limits = 128 * 1024 * 1024 if archive else 16 * 1024 * 1024
+        limit = None if archive else 16 * 1024 * 1024
         size = upstream.headers.get("content-length", "")
-        if size.isdigit() and int(size) > limits:
+        if limit is not None and size.isdigit() and int(size) > limit:
             raise HTTPException(413, "Видео слишком большое. Выбери более короткий интервал.")
         types = {"mp4": "video/mp4", "m4s": "video/iso.segment", "ts": "video/mp2t", "aac": "audio/aac"}
         if upstream.headers.get("content-type", "").split(";")[0] not in (
             types[suffix], "application/octet-stream", "video/mp4",
         ):
             raise HTTPException(502, "Линия вернула данные вместо видео.")
+        if archive and upstream.headers.get("content-encoding", "identity") == "identity":
+            for key in ("Content-Range", "Accept-Ranges", "Content-Length"):
+                if key in upstream.headers:
+                    headers[key] = upstream.headers[key]
     except (ValueError, httpx.HTTPError):
         await upstream.aclose()
         await client.aclose()
@@ -282,11 +337,11 @@ async def stream_media(camera_id: int, resource: str, request: Request):
         try:
             async for chunk in upstream.aiter_bytes(chunk_size=65536):
                 total += len(chunk)
-                if total > limits:
+                if limit is not None and total > limit:
                     raise RuntimeError("Devline video exceeded transfer limit")
                 yield chunk
         finally:
             await upstream.aclose()
             await client.aclose()
 
-    return StreamingResponse(content_chunks(), media_type=types[suffix], headers=headers)
+    return StreamingResponse(content_chunks(), media_type=types[suffix], headers=headers, status_code=upstream.status_code)

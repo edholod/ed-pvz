@@ -69,7 +69,7 @@
         <label for="line-record-start">Начало записи</label>
         <input id="line-record-start" type="datetime-local" required>
         <label for="line-record-minutes">Длительность, минут</label>
-        <input id="line-record-minutes" type="number" min="1" max="15" value="5" required>
+        <input id="line-record-minutes" type="number" min="1" step="1" value="5" required>
         <button class="primary" type="submit">Смотреть запись</button>
       </fieldset>
     </form>
@@ -93,7 +93,7 @@
   const controls = [save, field, login, password, importButton, watch];
   const get = id => document.getElementById('line-' + id);
   const mediaOrigin = 'https://edpvz-archive.onrender.com/archive/jobs';
-  let mediaToken, hls, recording, archiveFetch;
+  let mediaToken, hls, archiveFetch;
   let playRevision = 0;
 
   function resetVideo(video) {
@@ -108,8 +108,6 @@
     hls?.destroy();
     hls = undefined;
     archiveFetch?.abort();
-    if (recording) URL.revokeObjectURL(recording);
-    recording = undefined;
     resetVideo(get('live-video'));
     resetVideo(get('record-video'));
   }
@@ -179,7 +177,7 @@
     const date = new Date(get('record-start').value);
     const seconds = Number(get('record-minutes').value) * 60;
     const message = get('record-message');
-    if (!Number.isFinite(date.getTime()) || date.getTime() + seconds * 1000 > Date.now()) {
+    if (!Number.isFinite(date.getTime()) || !Number.isSafeInteger(seconds) || seconds < 1 || date.getTime() + seconds * 1000 > Date.now()) {
       message.textContent = 'Выбери прошедший интервал.';
       return;
     }
@@ -188,19 +186,21 @@
     archiveFetch = new AbortController();
     message.textContent = 'Загружаем запись…';
     try {
-      const url = mediaUrl(get('record-camera'), 'main.mp4') + '?' +
+      const url = mediaOrigin + '/line-archive/' + encodeURIComponent(get('record-camera').value) + '?' +
         new URLSearchParams({start:date.toISOString(), seconds:String(seconds)});
-      const response = await fetch(url, {headers:{Authorization:'Bearer ' + mediaToken}, signal:archiveFetch.signal});
-      if (!response.ok) throw Error((await response.json().catch(() => ({}))).detail || 'Сервер не отдал запись.');
-      const blob = await response.blob();
+      const response = await fetch(url, {method:'POST', headers:{Authorization:'Bearer ' + mediaToken}, signal:archiveFetch.signal});
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ticket) throw Error(result.detail || 'Сервер не открыл запись.');
       if (current !== playRevision) return;
-      if (!blob.size) throw Error('Сервер вернул пустую запись.');
-      recording = URL.createObjectURL(blob);
       const video = get('record-video');
-      video.src = recording;
+      video.crossOrigin = 'anonymous';
+      video.onloadeddata = () => { if (current === playRevision) message.textContent = ''; };
+      video.onerror = () => {
+        if (current === playRevision) message.textContent = 'Линия не отдала запись за этот период или сеанс просмотра истёк.';
+      };
+      video.src = mediaOrigin + '/line-archive/video/' + encodeURIComponent(result.ticket);
       video.hidden = false;
       video.play().catch(() => {});
-      message.textContent = '';
     } catch (error) {
       if (current === playRevision) message.textContent = error.message || 'Не удалось загрузить запись.';
     }
