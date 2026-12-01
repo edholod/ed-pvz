@@ -23,7 +23,7 @@
     <a href="./">← Видеонаблюдение</a>
     <a href="../cameras/">Настройка камер</a>
   </nav>
-  <header><div><h1>Линия</h1><p>Подключение сервера и просмотр в веб-клиенте «Линии».</p></div></header>
+  <header><div><h1>Линия</h1><p>Подключение камер, встроенный эфир и просмотр записей.</p></div></header>
   <div class="camera-tabs" role="tablist" aria-label="Камеры Линия">
     <button type="button" id="online-tab" role="tab" aria-controls="online-view" aria-selected="true">Эфир</button>
     <button type="button" id="archive-tab" role="tab" aria-controls="archive-view" aria-selected="false" tabindex="-1">Архив</button>
@@ -36,26 +36,45 @@
     <form id="line-server-form">
       <label for="line-server-address">Адрес веб-сервера</label>
       <input id="line-server-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="512" placeholder="Например, https://server.example.com:9786" required disabled>
-      <label for="line-server-login">Логин для импорта камер</label>
+      <label for="line-server-login">Логин сервера «Линия»</label>
       <input id="line-server-login" autocomplete="off" maxlength="200" disabled>
-      <label for="line-server-password">Пароль для импорта камер</label>
+      <label for="line-server-password">Пароль сервера «Линия»</label>
       <input id="line-server-password" type="password" autocomplete="off" maxlength="512" disabled>
       <div class="actions">
         <button id="line-server-import" class="secondary" type="submit" disabled>Подключить камеры «Линия»</button>
         <button id="line-server-save" class="primary" type="submit" disabled>Сохранить сервер</button>
+        <button id="line-server-watch" class="secondary" type="submit" disabled>Открыть сеанс просмотра</button>
         <a id="line-server-open" class="secondary" target="_blank" rel="noopener noreferrer" hidden>Открыть веб-клиент ↗</a>
       </div>
     </form>
     <p id="line-server-status" role="status"></p>
     <ul id="line-server-cameras" aria-label="Камеры Линия"></ul>
-    <p>Импорт работает с облачными HTTPS-адресами «Линии». Эд ПВЗ сохраняет адрес, список камер и привязки к ПВЗ. Пароль используется только для запроса списка. Эфир и архив открываются в веб-клиенте «Линии».</p>
+    <p>Импорт работает с облачными HTTPS-адресами «Линии». Эд ПВЗ сохраняет адрес, список камер и привязки к ПВЗ. Пароль используется для импорта или временного сеанса просмотра. После каждой перезагрузки страницы сеанс нужно открыть снова.</p>
   </section>
+    <section class="panel">
+      <h2>Прямой эфир</h2>
+      <label for="line-live-camera">Камера</label>
+      <select id="line-live-camera" disabled></select>
+      <div class="actions"><button type="button" class="primary" id="line-live-play" disabled>Смотреть эфир</button></div>
+      <video id="line-live-video" controls playsinline muted style="width:100%" hidden></video>
+      <p id="line-live-message" role="status">Открой сеанс просмотра в форме подключения.</p>
+    </section>
   </div>
   <section class="panel" id="archive-view" role="tabpanel" aria-labelledby="archive-tab" hidden>
     <h2>Архив</h2>
-    <p>Записи открываются в веб-клиенте «Линии». Доступ зависит от настройки записи и прав пользователя на сервере.</p>
-    <p id="line-archive-empty">Сначала сохрани адрес сервера во вкладке «Эфир».</p>
-    <a class="secondary" id="line-archive-open" target="_blank" rel="noopener noreferrer" hidden>Открыть архив в веб-клиенте ↗</a>
+    <form id="line-record-form">
+      <fieldset id="line-record-fields" disabled>
+        <label for="line-record-camera">Камера</label>
+        <select id="line-record-camera"></select>
+        <label for="line-record-start">Начало записи</label>
+        <input id="line-record-start" type="datetime-local" required>
+        <label for="line-record-minutes">Длительность, минут</label>
+        <input id="line-record-minutes" type="number" min="1" max="15" value="5" required>
+        <button class="primary" type="submit">Смотреть запись</button>
+      </fieldset>
+    </form>
+    <video id="line-record-video" controls playsinline style="width:100%" hidden></video>
+    <p id="line-record-message" role="status">Сначала открой сеанс просмотра во вкладке «Эфир».</p>
   </section>
 </main>
 <script type="module">
@@ -70,7 +89,125 @@
   const password = document.getElementById('line-server-password');
   const importButton = document.getElementById('line-server-import');
   const cameras = document.getElementById('line-server-cameras');
-  const controls = [save, field, login, password, importButton];
+  const watch = document.getElementById('line-server-watch');
+  const controls = [save, field, login, password, importButton, watch];
+  const get = id => document.getElementById('line-' + id);
+  const mediaOrigin = 'https://edpvz-archive.onrender.com/archive/jobs';
+  let mediaToken, hls, recording, archiveFetch;
+  let playRevision = 0;
+
+  function resetVideo(video) {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.hidden = true;
+  }
+
+  function resetPlayer() {
+    ++playRevision;
+    hls?.destroy();
+    hls = undefined;
+    archiveFetch?.abort();
+    if (recording) URL.revokeObjectURL(recording);
+    recording = undefined;
+    resetVideo(get('live-video'));
+    resetVideo(get('record-video'));
+  }
+
+  function setMediaSession(data) {
+    resetPlayer();
+    const previous = mediaToken;
+    if (previous) void fetch(mediaOrigin + '/line-session/close', {
+      method: 'POST', headers: {Authorization:'Bearer ' + previous}, keepalive: true,
+    }).catch(() => {});
+    mediaToken = data?.token;
+    for (const id of ['live-camera', 'record-camera']) {
+      const field = get(id);
+      field.replaceChildren(...(data?.cameras || []).map((camera, i) => new Option(camera.name, String(i))));
+      field.disabled = !mediaToken;
+    }
+    get('live-play').disabled = get('record-fields').disabled = !mediaToken;
+    get('live-message').textContent = mediaToken ? '' : 'Открой сеанс просмотра в форме подключения.';
+    get('record-message').textContent = mediaToken ? '' : 'Сначала открой сеанс просмотра во вкладке «Эфир».';
+  }
+
+  function mediaUrl(camera, resource) {
+    return mediaOrigin + '/line-media/' + encodeURIComponent(camera.value) + '/' + resource;
+  }
+
+  get('live-play').addEventListener('click', async () => {
+    if (!mediaToken) return;
+    resetPlayer();
+    const current = playRevision;
+    const token = mediaToken;
+    const video = get('live-video');
+    const message = get('live-message');
+    message.textContent = 'Загружаем эфир…';
+    try {
+      const {default:Hls} = await import('https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.mjs');
+      if (current !== playRevision) return;
+      if (!Hls.isSupported()) throw Error();
+      const url = mediaUrl(get('live-camera'), 'main.m3u8');
+      hls = new Hls({enableWorker:false, maxBufferLength:20, backBufferLength:20,
+        xhrSetup(xhr, target) {
+          if (!target.startsWith(mediaOrigin + '/line-media/')) throw Error('Адрес потока изменился.');
+          xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+        }
+      });
+      hls.on(Hls.Events.ERROR, (_, data) => {
+        if (data.fatal && current === playRevision) {
+          resetPlayer();
+          message.textContent = 'Не удалось воспроизвести эфир. Проверь доступ к камере или открой сеанс снова.';
+        }
+      });
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        if (current !== playRevision) return;
+        message.textContent = '';
+        video.play().catch(() => {});
+      });
+      video.hidden = false;
+      hls.loadSource(url);
+      hls.attachMedia(video);
+    } catch {
+      if (current === playRevision) message.textContent = 'Встроенный HLS-плеер недоступен в этом браузере.';
+    }
+  });
+
+  get('record-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!mediaToken) return;
+    const date = new Date(get('record-start').value);
+    const seconds = Number(get('record-minutes').value) * 60;
+    const message = get('record-message');
+    if (!Number.isFinite(date.getTime()) || date.getTime() + seconds * 1000 > Date.now()) {
+      message.textContent = 'Выбери прошедший интервал.';
+      return;
+    }
+    resetPlayer();
+    const current = playRevision;
+    archiveFetch = new AbortController();
+    message.textContent = 'Загружаем запись…';
+    try {
+      const url = mediaUrl(get('record-camera'), 'main.mp4') + '?' +
+        new URLSearchParams({start:date.toISOString(), seconds:String(seconds)});
+      const response = await fetch(url, {headers:{Authorization:'Bearer ' + mediaToken}, signal:archiveFetch.signal});
+      if (!response.ok) throw Error((await response.json().catch(() => ({}))).detail || 'Сервер не отдал запись.');
+      const blob = await response.blob();
+      if (current !== playRevision) return;
+      if (!blob.size) throw Error('Сервер вернул пустую запись.');
+      recording = URL.createObjectURL(blob);
+      const video = get('record-video');
+      video.src = recording;
+      video.hidden = false;
+      video.play().catch(() => {});
+      message.textContent = '';
+    } catch (error) {
+      if (current === playRevision) message.textContent = error.message || 'Не удалось загрузить запись.';
+    }
+  });
+
+  document.querySelectorAll('.camera-tabs button').forEach(button => button.addEventListener('click', resetPlayer));
+  window.addEventListener('pagehide', () => setMediaSession());
   const disable = value => controls.forEach(control => { control.disabled = value; });
   const namespace = 'surveillance_line_server';
   let loadedUser;
@@ -89,13 +226,7 @@
     return url.href;
   }
 
-  const archiveOpen = document.getElementById('line-archive-open');
-  const archiveEmpty = document.getElementById('line-archive-empty');
   function showAddress(address) {
-    if (address) archiveOpen.href = address;
-    else archiveOpen.removeAttribute('href');
-    archiveOpen.hidden = !address;
-    archiveEmpty.hidden = Boolean(address);
     field.value = address;
     if (address) open.href = address;
     else open.removeAttribute('href');
@@ -151,6 +282,7 @@
     const user = account?.user?.id;
     loadedUser = undefined;
     disable(true);
+    setMediaSession();
     configuration = {};
     ownedPoints = [];
     showAddress('');
@@ -192,7 +324,17 @@
     const current = revision;
     disable(true);
     const importing = event.submitter === importButton;
+    const watching = event.submitter === watch;
     try {
+      if (watching) {
+        const data = await account.archiveRequest('/jobs/line-session', {
+          address, login: login.value.trim(), password: password.value,
+        });
+        if (current !== revision) return;
+        setMediaSession(data);
+        status.textContent = 'Сеанс открыт. Выбери камеру для эфира или записи.';
+        return;
+      }
       if (importing) {
         status.textContent = 'Запрашиваем список камер…';
         const result = await account.archiveRequest('/jobs/line-cameras', {
@@ -233,10 +375,10 @@
       renderCameras();
       status.textContent = 'Адрес сохранён. Открой веб-клиент, чтобы войти и посмотреть камеры.';
     } catch (error) {
-      if (current === revision) status.textContent = importing ? error.message : 'Не удалось сохранить адрес. Попробуй ещё раз.';
+      if (current === revision) status.textContent = (importing || watching) ? error.message : 'Не удалось сохранить адрес. Попробуй ещё раз.';
     } finally {
       if (current === revision) {
-        if (importing) password.value = '';
+        if (importing || watching) password.value = '';
         disable(false);
       }
     }

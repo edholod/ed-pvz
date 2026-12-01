@@ -4,11 +4,15 @@ import ipaddress
 import json
 import re
 import socket
-from urllib.parse import urlsplit
+import secrets
+import time
+from datetime import datetime
+from urllib.parse import urlencode, urljoin, urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, SecretStr
+from starlette.responses import Response, StreamingResponse
 
 from archive_worker import auth
 
@@ -64,7 +68,7 @@ class PinnedTransport(httpx.AsyncHTTPTransport):
         ))
 
 
-async def list_cameras(host, port, login, password, transport):
+async def list_cameras(host, port, login, password, transport, include_media=False):
     async with httpx.AsyncClient(transport=transport, follow_redirects=False, trust_env=False,
                                  timeout=6, auth=httpx.DigestAuth(login, password)) as client:
         async with client.stream("GET", f"https://{host}:{port}/cameras",
@@ -84,7 +88,19 @@ async def list_cameras(host, port, login, password, transport):
         for camera in cameras
     ):
         raise HTTPException(502, "Линия вернула неизвестный формат списка камер.")
-    return [{"name": camera["name"][:200]} for camera in cameras]
+    result = []
+    for camera in cameras:
+        entry = {"name": camera["name"][:200]}
+        if include_media:
+            path = camera.get("streaming-uri")
+            if not isinstance(path, str) or "?" in path:
+                continue
+            try:
+                entry["stream"] = media_path(host, port, "/cameras", path).rstrip("/")
+            except ValueError:
+                continue
+        result.append(entry)
+    return result
 
 
 @router.post("/line-cameras")
@@ -108,3 +124,169 @@ async def discover(request: Request):
     except (TimeoutError, OSError, httpx.HTTPError, ValueError):
         raise HTTPException(502, "Не удалось получить ответ от сервера Линия. Проверь HTTPS-адрес и порт.") from None
     return {"cameras": cameras}
+
+
+def media_path(host, port, current, supplied):
+    if not supplied or re.search(r'[\x00-\x20\\%"<>]', supplied.split("?", 1)[0]):
+        raise ValueError("Invalid media path")
+    url = urlsplit(urljoin(f"https://{host}:{port}{current}", supplied))
+    if (url.scheme != "https" or url.hostname != host or (url.port or 443) != port
+            or url.username or url.password or url.fragment or not url.path.startswith("/cameras/")):
+        raise ValueError("Unexpected media location")
+    return url.path + ("?" + url.query if url.query else "")
+
+
+MEDIA_SESSIONS = {}
+SESSION_LIFETIME = 20 * 60
+
+
+def at_session_limit(user):
+    return len(MEDIA_SESSIONS) >= 64 or sum(state["user"] == user for state in MEDIA_SESSIONS.values()) >= 4
+
+
+@router.post("/line-session")
+async def open_media_session(request: Request):
+    user, _ = await auth(request)
+    data = await request.body()
+    if len(data) > 4096:
+        raise HTTPException(413, "Слишком длинные данные подключения.")
+    try:
+        connection = Connection.model_validate_json(data)
+    except ValueError:
+        raise HTTPException(400, "Проверь данные подключения.") from None
+    password = connection.password.get_secret_value()
+    if not connection.login or len(connection.login) > 200 or len(password) > 512:
+        raise HTTPException(400, "Проверь логин и пароль.")
+    now = time.monotonic()
+    for token, state in list(MEDIA_SESSIONS.items()):
+        if state["expires"] <= now:
+            del MEDIA_SESSIONS[token]
+    if at_session_limit(user):
+        raise HTTPException(429, "Слишком много открытых сеансов просмотра. Попробуй позже.")
+    host, port = cloud_endpoint(connection.address)
+    try:
+        ip = await public_ip(host, port)
+        cameras = await asyncio.wait_for(list_cameras(host, port, connection.login, password,
+                                                      PinnedTransport(host, ip), include_media=True), 12)
+    except (TimeoutError, OSError, httpx.HTTPError, ValueError):
+        raise HTTPException(502, "Не удалось открыть сервер Линия.") from None
+    if not cameras:
+        raise HTTPException(422, "Линия не предоставила камеры с поддерживаемыми видеопотоками.")
+    if at_session_limit(user):
+        raise HTTPException(429, "Слишком много открытых сеансов просмотра. Попробуй позже.")
+    token = secrets.token_urlsafe(32)
+    MEDIA_SESSIONS[token] = {"user": user, "expires": time.monotonic() + SESSION_LIFETIME,
+                             "host": host, "port": port, "ip": ip, "login": connection.login,
+                             "password": password, "cameras": cameras}
+    return Response(json.dumps({"token": token, "cameras": [{"name": c["name"]} for c in cameras]}),
+                    media_type="application/json", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/line-session/close")
+async def close_media_session(request: Request):
+    MEDIA_SESSIONS.pop(request.headers.get("authorization", "").removeprefix("Bearer "), None)
+    return Response(status_code=204)
+
+
+@router.get("/line-media/{camera_id}/{resource:path}")
+async def stream_media(camera_id: int, resource: str, request: Request):
+    token = request.headers.get("authorization", "").removeprefix("Bearer ")
+    state = MEDIA_SESSIONS.get(token)
+    if not state or state["expires"] <= time.monotonic():
+        MEDIA_SESSIONS.pop(token, None)
+        raise HTTPException(401, "Сеанс камеры истёк. Подключись к Линии снова.")
+    if not 0 <= camera_id < len(state["cameras"]):
+        raise HTTPException(404, "Камера не найдена.")
+    if (not re.fullmatch(r"[a-zA-Z0-9_./-]{1,250}", resource)
+            or any(part in ("", ".", "..") for part in resource.split("/"))):
+        raise HTTPException(400, "Неверный путь видеопотока.")
+    suffix = resource.rsplit(".", 1)[-1]
+    if suffix not in {"m3u8", "ts", "m4s", "mp4", "aac"}:
+        raise HTTPException(400, "Неподдерживаемый тип видео.")
+    prefix = state["cameras"][camera_id]["stream"] + "/"
+    path = prefix + resource
+    archive = resource == "main.mp4" and "start" in request.query_params
+    if archive:
+        try:
+            start = datetime.fromisoformat(request.query_params["start"])
+            seconds = int(request.query_params.get("seconds", "0"))
+            if start.tzinfo is None or start.timestamp() + seconds > time.time() or not 1 <= seconds <= 900:
+                raise ValueError()
+        except (ValueError, OverflowError):
+            raise HTTPException(400, "Выбери прошедший интервал до 15 минут.") from None
+        duration = f"00:{seconds // 60:02d}:{seconds % 60:02d}"
+        path += "?" + urlencode({"time": start.isoformat(), "duration": duration})
+    elif request.query_params:
+        if len(request.url.query) > 1024 or any(
+            key.lower() not in {"audio", "time", "duration", "sequence", "timestamp", "index", "segment"}
+            for key in request.query_params
+        ):
+            raise HTTPException(400, "Неподдерживаемые параметры потока.")
+        path += "?" + request.url.query
+    host, port = state["host"], state["port"]
+    client = httpx.AsyncClient(transport=PinnedTransport(host, state["ip"]), trust_env=False,
+                               timeout=15, auth=httpx.DigestAuth(state["login"], state["password"]))
+    try:
+        upstream = await client.send(client.build_request("GET", f"https://{host}:{port}{path}"), stream=True)
+    except httpx.HTTPError:
+        await client.aclose()
+        raise HTTPException(502, "Сервер Линия недоступен.") from None
+    try:
+        if upstream.status_code != 200:
+            raise HTTPException(502, "Линия не отдала видео за выбранный период или поток.")
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        if suffix == "m3u8":
+            content = bytearray()
+            async for chunk in upstream.aiter_bytes(chunk_size=16384):
+                content.extend(chunk)
+                if len(content) > MAX_LIST_BYTES:
+                    raise HTTPException(502, "Список сегментов Линии слишком большой.")
+            playlist = content.decode("utf-8")
+            if not playlist.startswith("#EXTM3U") or "#EXT-X-KEY" in playlist or "#EXT-X-SESSION-KEY" in playlist:
+                raise HTTPException(502, "Линия вернула неподдерживаемый плейлист.")
+
+            def rewrite(uri):
+                target = media_path(host, port, path, uri)
+                if not target.startswith(prefix):
+                    raise ValueError("Media escaped camera directory")
+                return f"/archive/jobs/line-media/{camera_id}/" + target[len(prefix):]
+
+            playlist = "\n".join(
+                re.sub(r'URI="([^"]+)"', lambda match: 'URI="' + rewrite(match[1]) + '"', line)
+                if line.startswith("#") else rewrite(line) if line else ""
+                for line in playlist.splitlines()
+            )
+            await upstream.aclose()
+            await client.aclose()
+            return Response(playlist, media_type="application/vnd.apple.mpegurl", headers=headers)
+        limits = 128 * 1024 * 1024 if archive else 16 * 1024 * 1024
+        size = upstream.headers.get("content-length", "")
+        if size.isdigit() and int(size) > limits:
+            raise HTTPException(413, "Видео слишком большое. Выбери более короткий интервал.")
+        types = {"mp4": "video/mp4", "m4s": "video/iso.segment", "ts": "video/mp2t", "aac": "audio/aac"}
+        if upstream.headers.get("content-type", "").split(";")[0] not in (
+            types[suffix], "application/octet-stream", "video/mp4",
+        ):
+            raise HTTPException(502, "Линия вернула данные вместо видео.")
+    except (ValueError, httpx.HTTPError):
+        await upstream.aclose()
+        await client.aclose()
+        raise HTTPException(502, "Линия вернула неподдерживаемый видеопоток.") from None
+    except BaseException:
+        await upstream.aclose()
+        await client.aclose()
+        raise
+
+    async def content_chunks():
+        total = 0
+        try:
+            async for chunk in upstream.aiter_bytes(chunk_size=65536):
+                total += len(chunk)
+                if total > limits:
+                    raise RuntimeError("Devline video exceeded transfer limit")
+                yield chunk
+        finally:
+            await upstream.aclose()
+            await client.aclose()
+
+    return StreamingResponse(content_chunks(), media_type=types[suffix], headers=headers)
