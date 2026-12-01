@@ -24,7 +24,7 @@ details summary{color:var(--accent);cursor:pointer}nav{justify-content:center;ma
 <body><main>
 <a href="../../">← На главную Эд ПВЗ</a>
 <h1>Пункты выдачи Wildberries</h1>
-<form id="filter"><label>Город или населённый пункт <input id="city" type="search" maxlength="100" placeholder="Например, Москва"></label><button type="submit">Найти</button><button type="button" id="reset">Все пункты</button></form>
+<form id="filter"><label>Город или населённый пункт <input id="city" type="search" maxlength="100" placeholder="Например, Москва"></label><label>Адрес ПВЗ <input id="address" type="search" maxlength="160" placeholder="Например, Пресненская набережная, 4"></label><button type="submit">Найти</button><button type="button" id="reset">Все пункты</button></form>
 <div class="cities" aria-label="Популярные города"></div>
 <p id="status" role="status"></p><section class="cards" id="cards" aria-label="Карточки ПВЗ"></section>
 <nav aria-label="Страницы каталога"><button type="button" id="prev">← Назад</button><span id="page"></span><button type="button" id="next">Дальше →</button></nav>
@@ -33,6 +33,8 @@ const byId = id => document.getElementById(id);
 const cards = byId('cards');
 const status = byId('status');
 const cityField = byId('city');
+const addressField = byId('address');
+let address = new URLSearchParams(location.search).get('address')?.slice(0,160) || '';
 let city = new URLSearchParams(location.search).get('city')?.slice(0,100) || '';
 let cursors = [0];
 let nextCursor;
@@ -108,7 +110,7 @@ function updateNavigation() {
   byId('next').disabled = !!request || nextCursor == null;
   byId('page').textContent = 'Страница ' + cursors.length;
 }
-async function load(target, newCity) {
+async function load(target, newCity, newAddress) {
   request?.abort();
   const controller = new AbortController();
   request = controller;
@@ -117,7 +119,7 @@ async function load(target, newCity) {
   try {
     const response = await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/edpvz_wb_public_catalog', {
       method:'POST', headers:{apikey:'sb_publishable_fKE2S2rAz7VMa54rgO4uvQ_vyzFPwmV','Content-Type':'application/json'},
-      body:JSON.stringify({p_city:newCity,p_after:target.at(-1)}),
+      body:JSON.stringify({p_city:newCity,p_after:target.at(-1),p_address:newAddress}),
       signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])
     });
     if (!response.ok) throw new Error('Catalog unavailable');
@@ -127,11 +129,13 @@ async function load(target, newCity) {
     nextCursor = rows.length > 24 ? visible.at(-1).wb_id : undefined;
     cursors = target;
     city = newCity;
+    address = newAddress;
     const url = new URL(location.href);
     if (city) url.searchParams.set('city',city); else url.searchParams.delete('city');
+    if (address) url.searchParams.set('address',address); else url.searchParams.delete('address');
     history.replaceState(null,'',url);
     cards.replaceChildren(...visible.map(card));
-    status.textContent = visible.length ? (city || 'Все пункты') : 'По этому городу пункты не найдены.';
+    status.textContent = visible.length ? ([city,address].filter(Boolean).join(' · ') || 'Все пункты') : 'По этому запросу пункты не найдены.';
     window.scrollTo(0,0);
   } catch {
     if (request === controller) status.textContent = 'Не удалось загрузить пункты. Попробуйте ещё раз.';
@@ -143,19 +147,20 @@ async function load(target, newCity) {
   }
 }
 
-function search(value) {
+function search(value, query = addressField.value.trim()) {
   cityField.value = value;
-  void load([0],value);
+  addressField.value = query;
+  void load([0],value,query);
 }
 byId('filter').onsubmit = event => {event.preventDefault();search(cityField.value.trim())};
-byId('reset').onclick = () => search('');
-byId('prev').onclick = () => void load(cursors.slice(0,-1),city);
-byId('next').onclick = () => void load([...cursors,nextCursor],city);
+byId('reset').onclick = () => search('','');
+byId('prev').onclick = () => void load(cursors.slice(0,-1),city,address);
+byId('next').onclick = () => void load([...cursors,nextCursor],city,address);
 for (const name of ['Москва','Санкт-Петербург','Казань','Екатеринбург','Новосибирск','Краснодар']) {
   const button = node('button',name);
   button.onclick = () => search(name);
   document.querySelector('.cities').append(button);
 }
-search(city);
+search(city,address);
 </script></body>
 </html>
