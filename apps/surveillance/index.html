@@ -46,12 +46,31 @@
       <div><h2>МегаФон Видеонаблюдение</h2><p>Открыть камеры в кабинете МегаФона</p></div>
       <span aria-hidden="true">↗</span>
     </a>
+    <a class="panel provider" href="#line-server">
+      <span class="provider-icon" aria-hidden="true">Л</span>
+      <div><h2>Линия</h2><p>Доступ к веб-клиенту видеосервера</p></div>
+      <span aria-hidden="true">→</span>
+    </a>
     <a class="panel provider" href="#rtsp-demo">
       <span class="provider-icon" aria-hidden="true">RTSP</span>
       <div><h2>RTSP</h2><p>Тестовая камера без оборудования</p></div>
       <span aria-hidden="true">→</span>
     </a>
   </div>
+  <section class="panel" id="line-server" aria-labelledby="line-server-title">
+    <h2 id="line-server-title">Сервер «Линия»</h2>
+    <p>Укажи адрес веб-сервера из кабинета «Линии» или адрес своего регистратора. Для адреса без протокола используется HTTPS. Если регистратор работает по HTTP, укажи <code>http://</code> явно.</p>
+    <form id="line-server-form">
+      <label for="line-server-address">Адрес веб-сервера</label>
+      <input id="line-server-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="512" placeholder="Например, https://server.example.com:9786" required disabled>
+      <div class="actions">
+        <button id="line-server-save" class="primary" type="submit" disabled>Сохранить сервер</button>
+        <a id="line-server-open" class="secondary" target="_blank" rel="noopener noreferrer" hidden>Открыть веб-клиент ↗</a>
+      </div>
+    </form>
+    <p id="line-server-status" role="status"></p>
+    <p>Логин и пароль вводятся в веб-клиенте «Линии». Эд ПВЗ сохраняет только адрес.</p>
+  </section>
   <section class="panel" id="rtsp-demo" aria-labelledby="rtsp-demo-title">
     <h2 id="rtsp-demo-title">Тестовая RTSP-камера</h2>
     <p>Поток с тестовым изображением. Можно привязать к своему ПВЗ и посмотреть эфир.</p>
@@ -391,6 +410,84 @@
   });
   document.getElementById('rtsp-demo-stop').addEventListener('click', () => { stop(); play.focus(); });
   window.addEventListener('pagehide', stop);
+  window.addEventListener('edpvz-auth-changed', refresh);
+  new MutationObserver(refresh).observe(main, {attributes: true, attributeFilter: ['hidden']});
+  void refresh();
+</script>
+<script type="module">
+  const account = window.EdPVZAccount;
+  const main = document.querySelector('main.camera-page');
+  const form = document.getElementById('line-server-form');
+  const field = document.getElementById('line-server-address');
+  const save = document.getElementById('line-server-save');
+  const open = document.getElementById('line-server-open');
+  const status = document.getElementById('line-server-status');
+  const namespace = 'surveillance_line_server';
+  let loadedUser;
+  let revision = 0;
+
+  function normalizeLineAddress(value) {
+    const raw = value.trim();
+    if (!raw || /[\s\\]/.test(raw)) throw Error('Укажи адрес веб-сервера.');
+    const url = new URL(raw.includes('://') ? raw : 'https://' + raw);
+    if (!['https:', 'http:'].includes(url.protocol) || !url.hostname ||
+        url.username || url.password || url.search || url.hash) {
+      throw Error('Укажи адрес HTTP или HTTPS без логина, пароля и параметров.');
+    }
+    return url.href;
+  }
+
+  function showAddress(address) {
+    field.value = address;
+    if (address) open.href = address;
+    else open.removeAttribute('href');
+    open.hidden = !address;
+  }
+
+  async function refresh() {
+    const current = ++revision;
+    const user = account?.user?.id;
+    loadedUser = undefined;
+    save.disabled = field.disabled = true;
+    showAddress('');
+    status.textContent = '';
+    if (main.hidden || !user) return;
+    try {
+      const row = await account.load(namespace);
+      if (current !== revision || account.user?.id !== user || main.hidden) return;
+      if (typeof row?.payload?.address === 'string') {
+        try { showAddress(normalizeLineAddress(row.payload.address)); } catch {}
+      }
+      loadedUser = user;
+      save.disabled = field.disabled = false;
+    } catch {
+      if (current === revision) status.textContent = 'Не удалось прочитать сохранённый адрес. Обнови страницу.';
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (save.disabled || !loadedUser || loadedUser !== account.user?.id) return;
+    let address;
+    try { address = normalizeLineAddress(field.value); }
+    catch {
+      status.textContent = 'Укажи адрес HTTP или HTTPS без логина, пароля и параметров.';
+      return;
+    }
+    const current = revision;
+    save.disabled = field.disabled = true;
+    try {
+      await account.save(namespace, {address});
+      if (current !== revision) return;
+      showAddress(address);
+      status.textContent = 'Адрес сохранён. Открой веб-клиент, чтобы войти и посмотреть камеры.';
+    } catch {
+      if (current === revision) status.textContent = 'Не удалось сохранить адрес. Попробуй ещё раз.';
+    } finally {
+      if (current === revision) save.disabled = field.disabled = false;
+    }
+  });
+
   window.addEventListener('edpvz-auth-changed', refresh);
   new MutationObserver(refresh).observe(main, {attributes: true, attributeFilter: ['hidden']});
   void refresh();
