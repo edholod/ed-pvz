@@ -46,7 +46,32 @@
       <div><h2>МегаФон Видеонаблюдение</h2><p>Открыть камеры в кабинете МегаФона</p></div>
       <span aria-hidden="true">↗</span>
     </a>
+    <a class="panel provider" href="#rtsp-demo">
+      <span class="provider-icon" aria-hidden="true">RTSP</span>
+      <div><h2>RTSP</h2><p>Тестовая камера без оборудования</p></div>
+      <span aria-hidden="true">→</span>
+    </a>
   </div>
+  <section class="panel" id="rtsp-demo" aria-labelledby="rtsp-demo-title">
+    <h2 id="rtsp-demo-title">Тестовая RTSP-камера</h2>
+    <p>Поток с тестовым изображением. Можно привязать к своему ПВЗ и посмотреть эфир.</p>
+    <form id="rtsp-demo-form">
+      <label for="rtsp-demo-point">Пункт выдачи</label>
+      <select id="rtsp-demo-point" disabled><option value="">Без привязки к ПВЗ</option></select>
+      <div class="actions">
+        <button id="rtsp-demo-save" class="primary" type="submit" disabled>Добавить тестовую камеру</button>
+        <button id="rtsp-demo-play" class="secondary" type="button" hidden>Смотреть эфир</button>
+      </div>
+    </form>
+    <p id="rtsp-demo-status" role="status"></p>
+    <div id="rtsp-demo-player" class="surveillance-inline-player" hidden>
+      <div id="rtsp-demo-frame"></div>
+      <div class="actions">
+        <button class="secondary" id="rtsp-demo-stop" type="button">Остановить</button>
+        <a class="secondary" href="https://edpvz-rtsp-pilot.onrender.com/demo/" target="_blank" rel="noopener noreferrer">Открыть эфир в новой вкладке ↗</a>
+      </div>
+    </div>
+  </section>
   <section class="panel" id="cloud-settings" aria-labelledby="cloud-title">
     <h2 id="cloud-title">Облачные диски</h2>
     <p>Подключи личный диск, чтобы сохранять записи камер без скачивания на устройство.</p>
@@ -279,6 +304,95 @@
   new MutationObserver(refresh).observe(main, {attributes: true, attributeFilter: ['hidden']});
   window.addEventListener('edpvz-auth-changed', refresh);
   window.addEventListener('pageshow', refresh);
+  void refresh();
+</script>
+<script type="module">
+  const main = document.querySelector('main.camera-page');
+  const account = window.EdPVZAccount;
+  const form = document.getElementById('rtsp-demo-form');
+  const point = document.getElementById('rtsp-demo-point');
+  const save = document.getElementById('rtsp-demo-save');
+  const play = document.getElementById('rtsp-demo-play');
+  const status = document.getElementById('rtsp-demo-status');
+  const player = document.getElementById('rtsp-demo-player');
+  const frame = document.getElementById('rtsp-demo-frame');
+  const namespace = 'surveillance_rtsp_demo';
+  let loadedUser;
+  let revision = 0;
+
+  function stop() {
+    frame.replaceChildren();
+    player.hidden = true;
+  }
+
+  async function refresh() {
+    const current = ++revision;
+    const user = account?.user?.id;
+    loadedUser = undefined;
+    save.disabled = point.disabled = true;
+    save.textContent = 'Добавить тестовую камеру';
+    play.hidden = true;
+    stop();
+    point.replaceChildren(new Option('Без привязки к ПВЗ', ''));
+    status.textContent = '';
+    if (main.hidden || !user) return;
+    status.textContent = 'Проверяем настройки камеры…';
+    try {
+      const [saved, points] = await Promise.all([
+        account.load(namespace),
+        account.readTable('edpvz_points?select=point_id,name&owner_id=eq.' + encodeURIComponent(user) + '&order=name.asc'),
+      ]);
+      if (current !== revision || account.user?.id !== user || main.hidden) return;
+      for (const entry of points) {
+        point.add(new Option(entry.name ? 'ПВЗ ' + entry.point_id + ' · ' + entry.name : 'ПВЗ ' + entry.point_id, entry.point_id));
+      }
+      const camera = saved?.payload;
+      if (camera?.enabled === true) {
+        point.value = [...point.options].some(option => option.value === camera.pointId) ? camera.pointId : '';
+        play.hidden = false;
+        save.textContent = 'Сохранить привязку';
+      }
+      loadedUser = user;
+      save.disabled = point.disabled = false;
+      status.textContent = '';
+    } catch {
+      if (current === revision) status.textContent = 'Не удалось загрузить настройки камеры. Обнови страницу.';
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!loadedUser || loadedUser !== account.user?.id || save.disabled) return;
+    const current = revision;
+    save.disabled = point.disabled = true;
+    status.textContent = 'Сохраняем камеру…';
+    try {
+      await account.save(namespace, {enabled: true, pointId: point.value});
+      if (current !== revision) return;
+      play.hidden = false;
+      save.textContent = 'Сохранить привязку';
+      status.textContent = point.value ? 'Камера сохранена для выбранного ПВЗ.' : 'Камера сохранена без привязки к ПВЗ.';
+    } catch {
+      if (current === revision) status.textContent = 'Не удалось сохранить камеру. Попробуй ещё раз.';
+    } finally {
+      if (current === revision) save.disabled = point.disabled = false;
+    }
+  });
+
+  play.addEventListener('click', () => {
+    if (main.hidden || loadedUser !== account.user?.id || !loadedUser || !player.hidden) return;
+    const iframe = document.createElement('iframe');
+    iframe.title = 'Эфир тестовой RTSP-камеры';
+    iframe.allow = 'autoplay; fullscreen';
+    iframe.referrerPolicy = 'no-referrer';
+    iframe.src = 'https://edpvz-rtsp-pilot.onrender.com/demo/?autoplay=true&muted=true';
+    frame.replaceChildren(iframe);
+    player.hidden = false;
+  });
+  document.getElementById('rtsp-demo-stop').addEventListener('click', () => { stop(); play.focus(); });
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('edpvz-auth-changed', refresh);
+  new MutationObserver(refresh).observe(main, {attributes: true, attributeFilter: ['hidden']});
   void refresh();
 </script>
 </body>
