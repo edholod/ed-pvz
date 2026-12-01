@@ -51,9 +51,9 @@
       <div><h2>Линия</h2><p>Доступ к веб-клиенту видеосервера</p></div>
       <span aria-hidden="true">→</span>
     </a>
-    <a class="panel provider" href="#rtsp-demo">
+    <a class="panel provider" href="#rtsp-cameras">
       <span class="provider-icon" aria-hidden="true">RTSP</span>
-      <div><h2>RTSP</h2><p>Тестовая камера без оборудования</p></div>
+      <div><h2>RTSP</h2><p>Добавление своих камер и привязка к ПВЗ</p></div>
       <span aria-hidden="true">→</span>
     </a>
   </div>
@@ -78,25 +78,25 @@
     <ul id="line-server-cameras" aria-label="Камеры Линия"></ul>
     <p>Импорт работает с облачными HTTPS-адресами «Линии». Эд ПВЗ сохраняет адрес, список камер и привязки к ПВЗ. Пароль используется только для запроса списка. Эфир и архив открываются в веб-клиенте «Линии».</p>
   </section>
-  <section class="panel" id="rtsp-demo" aria-labelledby="rtsp-demo-title">
-    <h2 id="rtsp-demo-title">Тестовая RTSP-камера</h2>
-    <p>Поток с тестовым изображением. Можно привязать к своему ПВЗ и посмотреть эфир.</p>
-    <form id="rtsp-demo-form">
-      <label for="rtsp-demo-point">Пункт выдачи</label>
-      <select id="rtsp-demo-point" disabled><option value="">Без привязки к ПВЗ</option></select>
-      <div class="actions">
-        <button id="rtsp-demo-save" class="primary" type="submit" disabled>Добавить тестовую камеру</button>
-        <button id="rtsp-demo-play" class="secondary" type="button" hidden>Смотреть эфир</button>
-      </div>
+  <section class="panel" id="rtsp-cameras" aria-labelledby="rtsp-cameras-title">
+    <h2 id="rtsp-cameras-title">Камеры RTSP</h2>
+    <p><strong>Тестовая интеграция.</strong> Корректность работы с реальными RTSP-камерами пока не проверена.</p>
+    <form id="rtsp-camera-form">
+      <fieldset id="rtsp-camera-fields" disabled>
+        <label for="rtsp-camera-name">Название камеры</label>
+        <input id="rtsp-camera-name" maxlength="120" placeholder="Например, вход" required>
+        <label for="rtsp-camera-address">Адрес потока</label>
+        <input id="rtsp-camera-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="1024" placeholder="rtsp://camera.example.com:554/stream" required>
+        <label for="rtsp-camera-point">Пункт выдачи</label>
+        <select id="rtsp-camera-point"><option value="">Без привязки к ПВЗ</option></select>
+        <div class="actions">
+          <button class="primary" type="submit">Добавить RTSP-камеру</button>
+        </div>
+      </fieldset>
     </form>
-    <p id="rtsp-demo-status" role="status"></p>
-    <div id="rtsp-demo-player" class="surveillance-inline-player" hidden>
-      <div id="rtsp-demo-frame"></div>
-      <div class="actions">
-        <button class="secondary" id="rtsp-demo-stop" type="button">Остановить</button>
-        <a class="secondary" href="https://edpvz-rtsp-pilot.onrender.com/demo/" target="_blank" rel="noopener noreferrer">Открыть эфир в новой вкладке ↗</a>
-      </div>
-    </div>
+    <p>Указывай RTSP-адрес без логина и пароля. Адрес можно скопировать и открыть в VLC или другом RTSP-плеере. Встроенный эфир пока недоступен.</p>
+    <p id="rtsp-camera-status" role="status"></p>
+    <ul id="rtsp-camera-list" aria-label="Сохранённые RTSP-камеры"></ul>
   </section>
   <section class="panel" id="cloud-settings" aria-labelledby="cloud-title">
     <h2 id="cloud-title">Облачные диски</h2>
@@ -333,90 +333,136 @@
   void refresh();
 </script>
 <script type="module">
-  const main = document.querySelector('main.camera-page');
   const account = window.EdPVZAccount;
-  const form = document.getElementById('rtsp-demo-form');
-  const point = document.getElementById('rtsp-demo-point');
-  const save = document.getElementById('rtsp-demo-save');
-  const play = document.getElementById('rtsp-demo-play');
-  const status = document.getElementById('rtsp-demo-status');
-  const player = document.getElementById('rtsp-demo-player');
-  const frame = document.getElementById('rtsp-demo-frame');
-  const namespace = 'surveillance_rtsp_demo';
-  let loadedUser;
+  const main = document.querySelector('main.camera-page');
+  const get = id => document.getElementById('rtsp-camera-' + id);
+  const form = get('form');
+  const fields = get('fields');
+  const list = get('list');
+  const status = get('status');
+  const namespace = 'surveillance_rtsp_cameras';
+  let owner, points = [], cameras = [];
   let revision = 0;
+  let busy = false;
 
-  function stop() {
-    frame.replaceChildren();
-    player.hidden = true;
+  function normalizeAddress(value) {
+    const input = value.trim();
+    if (!input || /[\s\\]/.test(input) || /[?#]/.test(input)) throw Error('Укажи RTSP-адрес без параметров.');
+    const url = new URL(input);
+    if (!['rtsp:', 'rtsps:'].includes(url.protocol) || !url.hostname ||
+        url.username || url.password || url.port === '0') throw Error('Укажи RTSP-адрес без логина и пароля.');
+    return url.href;
+  }
+
+  function fillPoints(select, value = '') {
+    select.replaceChildren(new Option('Без привязки к ПВЗ', ''));
+    for (const point of points) {
+      select.add(new Option('ПВЗ ' + point.point_id + (point.name ? ' · ' + point.name : ''), point.point_id));
+    }
+    select.value = [...select.options].some(option => option.value === value) ? value : '';
+  }
+
+  function render() {
+    list.replaceChildren();
+    for (const camera of cameras) {
+      const row = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = camera.name;
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', 'ПВЗ для камеры ' + camera.name);
+      fillPoints(select, camera.pointId);
+      const button = (label, action) => {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'secondary';
+        control.textContent = label;
+        control.addEventListener('click', action);
+        return control;
+      };
+      actions.append(select, button('Сохранить привязку', () =>
+        persist(cameras.map(entry => entry.id === camera.id ? {...entry, pointId: select.value} : entry), 'Привязка сохранена.')),
+      button('Скопировать адрес', async () => {
+        try {
+          await navigator.clipboard.writeText(camera.address);
+          status.textContent = 'Адрес скопирован.';
+        } catch { status.textContent = 'Не удалось скопировать адрес.'; }
+      }), button('Удалить камеру', () => {
+        if (!busy && confirm('Убрать камеру «' + camera.name + '» из списка?')) {
+          void persist(cameras.filter(entry => entry.id !== camera.id), 'Камера удалена.');
+        }
+      }));
+      row.append(name, actions);
+      list.append(row);
+    }
+  }
+
+  async function persist(next, message) {
+    if (busy || main.hidden || !owner || owner !== account.user?.id) return false;
+    const current = revision;
+    busy = fields.disabled = true;
+    try {
+      await account.save(namespace, {cameras: next});
+      if (current !== revision) return false;
+      cameras = next;
+      render();
+      status.textContent = message;
+      return true;
+    } catch {
+      if (current === revision) status.textContent = 'Не удалось сохранить камеры. Попробуй ещё раз.';
+      return false;
+    } finally {
+      if (current === revision) busy = fields.disabled = false;
+    }
   }
 
   async function refresh() {
     const current = ++revision;
     const user = account?.user?.id;
-    loadedUser = undefined;
-    save.disabled = point.disabled = true;
-    save.textContent = 'Добавить тестовую камеру';
-    play.hidden = true;
-    stop();
-    point.replaceChildren(new Option('Без привязки к ПВЗ', ''));
+    owner = undefined;
+    cameras = points = [];
+    busy = false;
+    fields.disabled = true;
+    form.reset();
+    fillPoints(get('point'));
+    render();
     status.textContent = '';
-    if (main.hidden || !user) return;
-    status.textContent = 'Проверяем настройки камеры…';
+    if (!user || main.hidden) return;
     try {
-      const [saved, points] = await Promise.all([
+      const [saved, entries] = await Promise.all([
         account.load(namespace),
         account.readTable('edpvz_points?select=point_id,name&owner_id=eq.' + encodeURIComponent(user) + '&order=name.asc'),
       ]);
       if (current !== revision || account.user?.id !== user || main.hidden) return;
-      for (const entry of points) {
-        point.add(new Option(entry.name ? 'ПВЗ ' + entry.point_id + ' · ' + entry.name : 'ПВЗ ' + entry.point_id, entry.point_id));
-      }
-      const camera = saved?.payload;
-      if (camera?.enabled === true) {
-        point.value = [...point.options].some(option => option.value === camera.pointId) ? camera.pointId : '';
-        play.hidden = false;
-        save.textContent = 'Сохранить привязку';
-      }
-      loadedUser = user;
-      save.disabled = point.disabled = false;
-      status.textContent = '';
+      cameras = Array.isArray(saved?.payload?.cameras) ? saved.payload.cameras : [];
+      points = entries;
+      fillPoints(get('point'));
+      render();
+      owner = user;
+      fields.disabled = false;
     } catch {
-      if (current === revision) status.textContent = 'Не удалось загрузить настройки камеры. Обнови страницу.';
+      if (current === revision) status.textContent = 'Не удалось загрузить список камер или ПВЗ. Обнови страницу.';
     }
   }
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!loadedUser || loadedUser !== account.user?.id || save.disabled) return;
-    const current = revision;
-    save.disabled = point.disabled = true;
-    status.textContent = 'Сохраняем камеру…';
-    try {
-      await account.save(namespace, {enabled: true, pointId: point.value});
-      if (current !== revision) return;
-      play.hidden = false;
-      save.textContent = 'Сохранить привязку';
-      status.textContent = point.value ? 'Камера сохранена для выбранного ПВЗ.' : 'Камера сохранена без привязки к ПВЗ.';
-    } catch {
-      if (current === revision) status.textContent = 'Не удалось сохранить камеру. Попробуй ещё раз.';
-    } finally {
-      if (current === revision) save.disabled = point.disabled = false;
+    const name = get('name').value.trim();
+    let address;
+    try { address = normalizeAddress(get('address').value); }
+    catch { status.textContent = 'Укажи адрес rtsp:// или rtsps:// без логина, пароля и параметров.'; return; }
+    if (!name) { status.textContent = 'Укажи название камеры.'; return; }
+    if (cameras.some(camera => camera.address === address)) {
+      status.textContent = 'Камера с таким адресом уже добавлена.';
+      return;
+    }
+    if (cameras.length >= 100) { status.textContent = 'В списке уже 100 RTSP-камер.'; return; }
+    if (await persist([...cameras, {id: crypto.randomUUID(), name, address, pointId: get('point').value}], 'Камера добавлена.')) {
+      form.reset();
     }
   });
 
-  play.addEventListener('click', () => {
-    if (main.hidden || loadedUser !== account.user?.id || !loadedUser || !player.hidden) return;
-    const iframe = document.createElement('iframe');
-    iframe.title = 'Эфир тестовой RTSP-камеры';
-    iframe.allow = 'autoplay; fullscreen';
-    iframe.referrerPolicy = 'no-referrer';
-    iframe.src = 'https://edpvz-rtsp-pilot.onrender.com/demo/?autoplay=true&muted=true';
-    frame.replaceChildren(iframe);
-    player.hidden = false;
-  });
-  document.getElementById('rtsp-demo-stop').addEventListener('click', () => { stop(); play.focus(); });
-  window.addEventListener('pagehide', stop);
   window.addEventListener('edpvz-auth-changed', refresh);
   new MutationObserver(refresh).observe(main, {attributes: true, attributeFilter: ['hidden']});
   void refresh();
