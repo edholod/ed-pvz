@@ -17,6 +17,7 @@
   <div class="actions">
     <a class="secondary" href="../../">На главную</a>
     <a class="secondary" href="./shared.html">Камеры, доступные мне</a>
+    <a class="secondary" href="#line-demo">Попробовать демо «Линии»</a>
     <a class="primary" href="../account/" id="surveillance-login" hidden>Войти в «Эд ПВЗ»</a>
   </div>
 </section>
@@ -59,6 +60,7 @@
   </div>
   <section class="panel" id="line-server" aria-labelledby="line-server-title">
     <h2 id="line-server-title">Сервер «Линия»</h2>
+    <p><a class="secondary" href="#line-demo">Попробовать демо без оборудования</a></p>
     <p>Укажи адрес веб-сервера из кабинета «Линии» или адрес своего регистратора. Для адреса без протокола используется HTTPS. Если регистратор работает по HTTP, укажи <code>http://</code> явно.</p>
     <form id="line-server-form">
       <label for="line-server-address">Адрес веб-сервера</label>
@@ -109,6 +111,22 @@
     <div id="all-cameras-list" class="surveillance-camera-grid"></div>
   </section>
 </main>
+<section class="panel camera-page" id="line-demo" aria-labelledby="line-demo-title">
+  <h2 id="line-demo-title">Линия · демо</h2>
+  <p>Открой тестовую камеру и посмотри синтетический эфир. Для демо не нужны аккаунт, сервер «Линии» или оборудование.</p>
+  <details>
+    <summary>Показать тестовую камеру</summary>
+    <p><strong>Тестовая камера</strong> · учебный источник</p>
+    <button class="primary" id="line-demo-play" type="button">Смотреть тестовый эфир</button>
+    <div class="surveillance-inline-player" id="line-demo-player" hidden>
+      <div id="line-demo-frame"></div>
+      <div class="actions">
+        <button class="secondary" id="line-demo-stop" type="button">Остановить тестовый эфир</button>
+        <a class="secondary" href="https://edpvz-rtsp-pilot.onrender.com/demo/" target="_blank" rel="noopener noreferrer">Открыть эфир в новой вкладке ↗</a>
+      </div>
+    </div>
+  </details>
+</section>
 <script type="module">
   import {playIvideon,playIvideonHls} from './ivideon-live.mjs?v=9';
   const account=window.EdPVZAccount;
@@ -526,6 +544,31 @@
   window.addEventListener('edpvz-auth-changed', refresh);
   new MutationObserver(refresh).observe(main, {attributes: true, attributeFilter: ['hidden']});
   void refresh();
+</script>
+<script type="module">
+  const demo = document.querySelector('#line-demo details');
+  const play = document.getElementById('line-demo-play');
+  const player = document.getElementById('line-demo-player');
+  const frame = document.getElementById('line-demo-frame');
+  function stop() {
+    frame.replaceChildren();
+    player.hidden = true;
+    play.disabled = false;
+  }
+  play.addEventListener('click', () => {
+    const iframe = document.createElement('iframe');
+    iframe.title = 'Синтетический эфир демо «Линия»';
+    iframe.allow = 'autoplay; fullscreen';
+    iframe.referrerPolicy = 'no-referrer';
+    iframe.src = 'https://edpvz-rtsp-pilot.onrender.com/demo/?autoplay=true&muted=true';
+    frame.replaceChildren(iframe);
+    player.hidden = false;
+    play.disabled = true;
+    document.getElementById('line-demo-stop').focus();
+  });
+  document.getElementById('line-demo-stop').addEventListener('click', () => { stop(); play.focus(); });
+  demo.addEventListener('toggle', () => { if (!demo.open) stop(); });
+  window.addEventListener('pagehide', stop);
 </script>
 </body>
 </html>
