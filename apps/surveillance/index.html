@@ -17,7 +17,6 @@
   <div class="actions">
     <a class="secondary" href="../../">На главную</a>
     <a class="secondary" href="./shared.html">Камеры, доступные мне</a>
-    <a class="secondary" href="#line-demo">Попробовать демо «Линии»</a>
     <a class="primary" href="../account/" id="surveillance-login" hidden>Войти в «Эд ПВЗ»</a>
   </div>
 </section>
@@ -59,8 +58,8 @@
     </a>
   </div>
   <section class="panel" id="line-server" aria-labelledby="line-server-title">
-    <h2 id="line-server-title">Сервер «Линия»</h2>
-    <p><a class="secondary" href="#line-demo">Попробовать демо без оборудования</a></p>
+    <h2 id="line-server-title">Камеры «Линия»</h2>
+    <p><strong>Тестовая интеграция.</strong> Корректность работы с реальными серверами и камерами «Линии» пока не проверена.</p>
     <p>Укажи адрес веб-сервера из кабинета «Линии» или адрес своего регистратора. Для адреса без протокола используется HTTPS. Если регистратор работает по HTTP, укажи <code>http://</code> явно.</p>
     <form id="line-server-form">
       <label for="line-server-address">Адрес веб-сервера</label>
@@ -70,14 +69,14 @@
       <label for="line-server-password">Пароль для импорта камер</label>
       <input id="line-server-password" type="password" autocomplete="off" maxlength="512" disabled>
       <div class="actions">
-        <button id="line-server-import" class="secondary" type="submit" disabled>Загрузить список камер</button>
+        <button id="line-server-import" class="secondary" type="submit" disabled>Подключить камеры «Линия»</button>
         <button id="line-server-save" class="primary" type="submit" disabled>Сохранить сервер</button>
         <a id="line-server-open" class="secondary" target="_blank" rel="noopener noreferrer" hidden>Открыть веб-клиент ↗</a>
       </div>
     </form>
     <p id="line-server-status" role="status"></p>
     <ul id="line-server-cameras" aria-label="Камеры Линия"></ul>
-    <p>Импорт работает с облачными HTTPS-адресами «Линии». Эд ПВЗ сохраняет адрес, учётные данные используются только для запроса списка камер.</p>
+    <p>Импорт работает с облачными HTTPS-адресами «Линии». Эд ПВЗ сохраняет адрес, список камер и привязки к ПВЗ. Пароль используется только для запроса списка. Эфир и архив открываются в веб-клиенте «Линии».</p>
   </section>
   <section class="panel" id="rtsp-demo" aria-labelledby="rtsp-demo-title">
     <h2 id="rtsp-demo-title">Тестовая RTSP-камера</h2>
@@ -111,22 +110,6 @@
     <div id="all-cameras-list" class="surveillance-camera-grid"></div>
   </section>
 </main>
-<section class="panel camera-page" id="line-demo" aria-labelledby="line-demo-title">
-  <h2 id="line-demo-title">Линия · демо</h2>
-  <p>Открой тестовую камеру и посмотри синтетический эфир. Для демо не нужны аккаунт, сервер «Линии» или оборудование.</p>
-  <details>
-    <summary>Показать тестовую камеру</summary>
-    <p><strong>Тестовая камера</strong> · учебный источник</p>
-    <button class="primary" id="line-demo-play" type="button">Смотреть тестовый эфир</button>
-    <div class="surveillance-inline-player" id="line-demo-player" hidden>
-      <div id="line-demo-frame"></div>
-      <div class="actions">
-        <button class="secondary" id="line-demo-stop" type="button">Остановить тестовый эфир</button>
-        <a class="secondary" href="https://edpvz-rtsp-pilot.onrender.com/demo/" target="_blank" rel="noopener noreferrer">Открыть эфир в новой вкладке ↗</a>
-      </div>
-    </div>
-  </details>
-</section>
 <script type="module">
   import {playIvideon,playIvideonHls} from './ivideon-live.mjs?v=9';
   const account=window.EdPVZAccount;
@@ -455,6 +438,8 @@
   const namespace = 'surveillance_line_server';
   let loadedUser;
   let revision = 0;
+  let configuration = {};
+  let ownedPoints = [];
 
   function normalizeLineAddress(value) {
     const raw = value.trim();
@@ -474,22 +459,77 @@
     open.hidden = !address;
   }
 
+  function renderCameras() {
+    cameras.replaceChildren();
+    for (const [index, camera] of (configuration.cameras || []).entries()) {
+      const row = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = camera.name || 'Камера без названия';
+      const selector = document.createElement('select');
+      selector.setAttribute('aria-label', 'ПВЗ для камеры ' + name.textContent);
+      selector.add(new Option('Без привязки к ПВЗ', ''));
+      for (const point of ownedPoints) {
+        selector.add(new Option('ПВЗ ' + point.point_id + (point.name ? ' · ' + point.name : ''), point.point_id));
+      }
+      selector.value = camera.pointId || '';
+      if (selector.selectedIndex < 0) selector.selectedIndex = 0;
+      const bind = document.createElement('button');
+      bind.type = 'button';
+      bind.className = 'secondary';
+      bind.textContent = 'Сохранить привязку';
+      bind.addEventListener('click', async () => {
+        if (save.disabled || !loadedUser || loadedUser !== account.user?.id) return;
+        const current = revision;
+        const next = {...configuration, cameras: configuration.cameras.map((entry, position) =>
+          position === index ? {...entry, pointId: selector.value} : entry)};
+        disable(true);
+        bind.disabled = true;
+        try {
+          await account.save(namespace, next);
+          if (current !== revision) return;
+          configuration = next;
+          status.textContent = 'Привязка сохранена.';
+        } catch {
+          if (current === revision) status.textContent = 'Не удалось сохранить привязку.';
+        } finally {
+          if (current === revision) { disable(false); bind.disabled = false; }
+        }
+      });
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      actions.append(selector, bind);
+      row.append(name, actions);
+      cameras.append(row);
+    }
+  }
+
   async function refresh() {
     const current = ++revision;
     const user = account?.user?.id;
     loadedUser = undefined;
     disable(true);
+    configuration = {};
+    ownedPoints = [];
     showAddress('');
     login.value = password.value = '';
     cameras.replaceChildren();
     status.textContent = '';
     if (main.hidden || !user) return;
     try {
-      const row = await account.load(namespace);
+      const [row, points] = await Promise.all([
+        account.load(namespace),
+        account.readTable('edpvz_points?select=point_id,name&owner_id=eq.' + encodeURIComponent(user) + '&order=name.asc').catch(() => []),
+      ]);
       if (current !== revision || account.user?.id !== user || main.hidden) return;
       if (typeof row?.payload?.address === 'string') {
-        try { showAddress(normalizeLineAddress(row.payload.address)); } catch {}
+        try {
+          const address = normalizeLineAddress(row.payload.address);
+          configuration = {address, cameras: Array.isArray(row.payload.cameras) ? row.payload.cameras : []};
+          showAddress(address);
+        } catch {}
       }
+      ownedPoints = points;
+      renderCameras();
       loadedUser = user;
       disable(false);
     } catch {
@@ -511,25 +551,43 @@
     const importing = event.submitter === importButton;
     try {
       if (importing) {
-        cameras.replaceChildren();
         status.textContent = 'Запрашиваем список камер…';
         const result = await account.archiveRequest('/jobs/line-cameras', {
           address, login: login.value.trim(), password: password.value,
         });
         if (current !== revision) return;
-        cameras.replaceChildren(...result.cameras.map(camera => {
-          const item = document.createElement('li');
-          item.textContent = camera.name || 'Камера без названия';
-          return item;
-        }));
-        status.textContent = result.cameras.length
-          ? 'Найдено камер: ' + result.cameras.length
-          : 'Сервер подтвердил доступ, но не вернул камер.';
+        if (!result.cameras.length) {
+          status.textContent = 'Сервер подтвердил доступ, но не вернул камер. Сохранённый список остался прежним.';
+          return;
+        }
+        const names = new Map();
+        if (configuration.address === address) {
+          for (const camera of configuration.cameras || []) {
+            if (!names.has(camera.name)) names.set(camera.name, []);
+            names.get(camera.name).push(camera.pointId || '');
+          }
+        }
+        const next = {address, cameras: result.cameras.map(camera => ({
+          name: camera.name, pointId: names.get(camera.name)?.shift() || '',
+        }))};
+        await account.save(namespace, next);
+        if (current !== revision) return;
+        configuration = next;
+        showAddress(address);
+        renderCameras();
+        status.textContent = 'Добавлено камер: ' + result.cameras.length + '. Выбери ПВЗ для привязки.';
         return;
       }
-      await account.save(namespace, {address});
+      const next = configuration.address === address ? configuration : {address, cameras: []};
+      if (configuration.address && configuration.address !== address && configuration.cameras?.length) {
+        status.textContent = 'Для смены сервера нажми «Подключить камеры». Список обновится после успешного подключения.';
+        return;
+      }
+      await account.save(namespace, next);
       if (current !== revision) return;
+      configuration = next;
       showAddress(address);
+      renderCameras();
       status.textContent = 'Адрес сохранён. Открой веб-клиент, чтобы войти и посмотреть камеры.';
     } catch (error) {
       if (current === revision) status.textContent = importing ? error.message : 'Не удалось сохранить адрес. Попробуй ещё раз.';
@@ -544,31 +602,6 @@
   window.addEventListener('edpvz-auth-changed', refresh);
   new MutationObserver(refresh).observe(main, {attributes: true, attributeFilter: ['hidden']});
   void refresh();
-</script>
-<script type="module">
-  const demo = document.querySelector('#line-demo details');
-  const play = document.getElementById('line-demo-play');
-  const player = document.getElementById('line-demo-player');
-  const frame = document.getElementById('line-demo-frame');
-  function stop() {
-    frame.replaceChildren();
-    player.hidden = true;
-    play.disabled = false;
-  }
-  play.addEventListener('click', () => {
-    const iframe = document.createElement('iframe');
-    iframe.title = 'Синтетический эфир демо «Линия»';
-    iframe.allow = 'autoplay; fullscreen';
-    iframe.referrerPolicy = 'no-referrer';
-    iframe.src = 'https://edpvz-rtsp-pilot.onrender.com/demo/?autoplay=true&muted=true';
-    frame.replaceChildren(iframe);
-    player.hidden = false;
-    play.disabled = true;
-    document.getElementById('line-demo-stop').focus();
-  });
-  document.getElementById('line-demo-stop').addEventListener('click', () => { stop(); play.focus(); });
-  demo.addEventListener('toggle', () => { if (!demo.open) stop(); });
-  window.addEventListener('pagehide', stop);
 </script>
 </body>
 </html>
