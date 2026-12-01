@@ -124,6 +124,9 @@
     for (const id of ['live-camera', 'record-camera']) {
       const field = get(id);
       field.replaceChildren(...(data?.cameras || []).map((camera, i) => new Option(camera.name, String(i))));
+      const requested = new URLSearchParams(location.hash.slice(1)).get('camera');
+      const matches = [...field.options].filter(option => option.textContent === requested);
+      if (matches.length === 1) field.value = matches[0].value;
       field.disabled = !mediaToken;
     }
     get('live-play').disabled = get('record-fields').disabled = !mediaToken;

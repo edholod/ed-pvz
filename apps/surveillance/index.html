@@ -100,9 +100,21 @@
     liveButton.type='button';liveButton.className='primary';liveButton.textContent='Смотреть онлайн';
     const archiveButton=document.createElement('button');
     archiveButton.type='button';archiveButton.className='secondary';archiveButton.textContent='Архив';
-    actions.append(liveButton,archiveButton);
     tile.append(icon,info,actions);
     list.append(tile);
+    if(provider==='Линия'||provider==='RTSP'){
+      const path=provider==='Линия'?'line.html':'rtsp.html';
+      const selection=provider==='Линия'?'#camera='+encodeURIComponent(camera.name):'#rtsp-camera-'+encodeURIComponent(camera.id);
+      const link=(text,url,className)=>{
+        const anchor=document.createElement('a');
+        anchor.textContent=text;anchor.href=url;anchor.className=className;
+        return anchor;
+      };
+      actions.append(link(provider==='Линия'?'Эфир':'Открыть камеру',path+selection,'primary'));
+      if(provider==='Линия')actions.append(link('Архив',path+'?tab=archive'+selection,'secondary'));
+      return;
+    }
+    actions.append(liveButton,archiveButton);
     if(provider==='Ivideon'){
       liveButton.addEventListener('click',async()=>{
         stopCurrent();
@@ -162,11 +174,13 @@
     list.replaceChildren();
     if(panel.hidden||!user)return;
     status.textContent='Загружаем камеры из подключённых сервисов…';
-    const [directory,ipeye,primary,settings]=await Promise.allSettled([
+    const [directory,ipeye,primary,settings,line,rtsp]=await Promise.allSettled([
       account.checkIvideon(undefined,undefined,undefined,'accounts'),
       account.checkIpeye({action:'list'}),
       account.checkIvideon(undefined,undefined,undefined,'load'),
-      account.readTable('edpvz_ivideon_camera_settings?select=camera_id,display_name,point_id&user_id=eq.'+encodeURIComponent(user))
+      account.readTable('edpvz_ivideon_camera_settings?select=camera_id,display_name,point_id&user_id=eq.'+encodeURIComponent(user)),
+      account.load('surveillance_line_server'),
+      account.load('surveillance_rtsp_cameras')
     ]);
     if(current!==revision||account.user?.id!==user||panel.hidden)return;
     const extras=directory.status==='fulfilled'?(directory.value.accounts||[]):[];
@@ -176,7 +190,16 @@
     const settingsMap=new Map((settings.status==='fulfilled'?settings.value:[]).map(c=>[c.camera_id,c]));
     const seen=new Set();
     let total=0;
-    for(const entry of [{label:'Основной аккаунт',result:primary},...extras.map((entry,i)=>({label:entry.label||'Аккаунт Ivideon',result:extraResults[i]}))]){
+    for(const [provider,result] of [['Линия',line],['RTSP',rtsp]]){
+      const cameras=result.status==='fulfilled'?result.value?.payload?.cameras:null;
+      if(!Array.isArray(cameras))continue;
+      for(const camera of cameras){
+        if(typeof camera?.name!=='string'||(provider==='RTSP'&&typeof camera.id!=='string'))continue;
+        addCamera(provider,camera,null,camera.pointId?'ПВЗ '+camera.pointId:'');
+        total++;
+      }
+    }
+    for(const entry of [{label:'Основной аккаунт',result:primary},...extras.map((entry,i)=>({id:entry.id,label:entry.label||'Аккаунт Ivideon',result:extraResults[i]}))]){
       if(entry.result.status!=='fulfilled')continue;
       for(const camera of entry.result.value.cameras||[]){
         if(!camera.id||seen.has(camera.id))continue;
@@ -208,7 +231,7 @@
         }
       });
     }catch{}
-    const partial=ipeye.status==='rejected'||ipeyeResults.some(r=>r.status==='rejected')||directory.status==='rejected'||primary.status==='rejected'||extraResults.some(r=>r.status==='rejected');
+    const partial=line.status==='rejected'||rtsp.status==='rejected'||ipeye.status==='rejected'||ipeyeResults.some(r=>r.status==='rejected')||directory.status==='rejected'||primary.status==='rejected'||extraResults.some(r=>r.status==='rejected');
     status.textContent=total?'Доступно камер: '+total+(partial?' · Часть подключений не загрузилась':''):
       partial?'Не удалось загрузить часть подключений. Попробуй обновить страницу.':'Пока нет подключённых камер.';
   }

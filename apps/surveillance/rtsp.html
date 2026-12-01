@@ -89,6 +89,8 @@
     list.replaceChildren();
     for (const camera of cameras) {
       const row = document.createElement('li');
+      row.id = 'rtsp-camera-' + camera.id;
+      row.tabIndex = -1;
       const name = document.createElement('strong');
       name.textContent = camera.name;
       const actions = document.createElement('div');
@@ -164,6 +166,9 @@
       render();
       owner = user;
       fields.disabled = false;
+      const link = location.hash.slice(1);
+      const requested = link.startsWith('rtsp-camera-') && document.getElementById(link);
+      if (requested && list.contains(requested)) requested.focus();
     } catch {
       if (current === revision) status.textContent = 'Не удалось загрузить список камер или ПВЗ. Обнови страницу.';
     }
