@@ -69,6 +69,22 @@
     </form>
     <p id="rtsp-camera-archive-status" role="status"></p>
     <video id="rtsp-camera-archive-video" controls playsinline preload="none" style="width:100%" hidden></video>
+    <form id="rtsp-camera-clip-form" hidden>
+      <fieldset>
+        <legend>Вырезать фрагмент</legend>
+        <label for="rtsp-camera-clip-start">Начало, секунд от начала записи</label>
+        <input id="rtsp-camera-clip-start" type="number" min="0" step="0.1" value="0" required>
+        <label for="rtsp-camera-clip-end">Конец, секунд от начала записи</label>
+        <input id="rtsp-camera-clip-end" type="number" min="0.1" step="0.1" required>
+        <div class="actions">
+          <button type="button" class="secondary" id="rtsp-camera-clip-mark-start">Отметить начало по плееру</button>
+          <button type="button" class="secondary" id="rtsp-camera-clip-mark-end">Отметить конец по плееру</button>
+          <button type="submit" class="primary" id="rtsp-camera-clip-save">Скачать фрагмент</button>
+          <button type="button" class="secondary" id="rtsp-camera-clip-cancel" hidden>Отменить нарезку</button>
+        </div>
+      </fieldset>
+    </form>
+    <p id="rtsp-camera-clip-status" role="status"></p>
   </section>
 </main>
 <script type="module">
@@ -91,8 +107,143 @@
   const archiveStatus = get('archive-status');
   const video = get('archive-video');
   let stopHls;
+  let cancelClip;
+  let captureAllowed = true;
+  const clipForm = get('clip-form');
+  const clipStatus = get('clip-status');
+  const clipStart = get('clip-start');
+  const clipEnd = get('clip-end');
+  const clipSave = get('clip-save');
+  const clipCancel = get('clip-cancel');
+  const capture = video.captureStream || video.mozCaptureStream;
+
+  video.addEventListener('loadedmetadata', () => {
+    clipForm.hidden = !Number.isFinite(video.duration) || video.duration <= 0;
+    clipStart.value = '0';
+    clipEnd.value = String(Math.floor(video.duration * 10) / 10);
+    clipSave.disabled = !captureAllowed || !capture || typeof MediaRecorder !== 'function';
+    clipStatus.textContent = !captureAllowed ? 'Для нарезки регистратор должен разрешить доступ к записи с edpvz.ru.'
+      : !capture || typeof MediaRecorder !== 'function' ? 'Этот браузер не поддерживает сохранение фрагментов.'
+      : clipForm.hidden ? 'Для нарезки нужна запись с известной длительностью.' : '';
+  });
+
+  for (const [id, input] of [['start', clipStart], ['end', clipEnd]]) {
+    get('clip-mark-' + id).addEventListener('click', () => {
+      if (!cancelClip) input.value = video.currentTime.toFixed(1);
+    });
+  }
+
+  clipCancel.addEventListener('click', () => cancelClip?.('Нарезка отменена.'));
+  clipForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (cancelClip || clipSave.disabled) return;
+    const start = clipStart.valueAsNumber, end = clipEnd.valueAsNumber;
+    if (!(start >= 0 && end > start && end <= video.duration)) {
+      clipStatus.textContent = 'Укажи начало и конец в пределах записи.';
+      return;
+    }
+
+    const chunks = [];
+    let recorder, stream, timer, boundaryTimer, aborted = false, size = 0;
+    const rate = video.playbackRate;
+    const controls = video.controls;
+    const cancel = message => {
+      aborted = true;
+      if (recorder?.state === 'recording') recorder.stop();
+      finish();
+      clipStatus.textContent = message;
+    };
+    function finish() {
+      clearTimeout(timer);
+      clearInterval(boundaryTimer);
+      video.removeEventListener('seeked', record);
+      video.removeEventListener('timeupdate', checkEnd);
+      video.removeEventListener('ended', finishRecording);
+      video.removeEventListener('waiting', waitForData);
+      video.removeEventListener('playing', clearWait);
+      video.removeEventListener('error', sourceError);
+      stream?.getTracks().forEach(track => track.stop());
+      video.pause();
+      video.controls = controls;
+      video.playbackRate = rate;
+      clipSave.disabled = false;
+      clipCancel.hidden = true;
+      cancelClip = undefined;
+    }
+    function finishRecording() {
+      clearInterval(boundaryTimer);
+      if (recorder?.state === 'recording') recorder.stop();
+      video.pause();
+    }
+    function checkEnd() {
+      if (video.currentTime >= end) finishRecording();
+    }
+    function clearWait() { clearTimeout(timer); }
+    function waitForData() {
+      clearWait();
+      timer = setTimeout(() => cancel('Запись перестала загружаться.'), 20000);
+    }
+    function sourceError() { cancel('Не удалось прочитать фрагмент записи.'); }
+    function record() {
+      clearWait();
+      try {
+        stream = capture.call(video);
+        if (!stream.getVideoTracks().some(track => track.readyState === 'live' && !track.muted)) throw Error();
+        const mimeType = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm']
+          .find(type => MediaRecorder.isTypeSupported(type));
+        recorder = new MediaRecorder(stream, mimeType ? {mimeType} : undefined);
+        recorder.ondataavailable = ({data}) => {
+          if (aborted || !data.size) return;
+          size += data.size;
+          if (size > 256 * 1024 * 1024) { cancel('Фрагмент слишком большой для браузера. Выбери меньший интервал.'); return; }
+          chunks.push(data);
+        };
+        recorder.onerror = () => cancel('Браузер не смог сохранить фрагмент.');
+        recorder.onstop = () => {
+          if (aborted) return;
+          finish();
+          if (!chunks.length) { clipStatus.textContent = 'Браузер не получил данные фрагмента.'; return; }
+          const type = recorder.mimeType || chunks[0].type || 'video/webm';
+          const url = URL.createObjectURL(new Blob(chunks, {type}));
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'rtsp-archive-' + start + '-' + end + (type.startsWith('video/mp4') ? '.mp4' : '.webm');
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          clipStatus.textContent = 'Фрагмент готов. Скачивание запущено.';
+        };
+        video.addEventListener('timeupdate', checkEnd);
+        video.addEventListener('ended', finishRecording);
+        video.addEventListener('waiting', waitForData);
+        video.addEventListener('playing', clearWait);
+        recorder.start(1000);
+        boundaryTimer = setInterval(checkEnd, 20);
+        waitForData();
+        video.play().catch(sourceError);
+      } catch {
+        cancel('Не удалось захватить видео. Проверь доступ к записи с edpvz.ru и поддержку браузера.');
+      }
+    }
+    cancelClip = cancel;
+    clipSave.disabled = true;
+    clipCancel.hidden = false;
+    clipStatus.textContent = 'Сохраняем фрагмент по мере воспроизведения…';
+    video.pause();
+    video.controls = false;
+    video.playbackRate = 1;
+    video.addEventListener('error', sourceError);
+    if (Math.abs(video.currentTime - start) < 0.001) record();
+    else {
+      video.addEventListener('seeked', record, {once:true});
+      waitForData();
+      video.currentTime = start;
+    }
+  });
 
   function stopArchive() {
+    cancelClip?.('Нарезка отменена.');
+    clipForm.hidden = true;
+    clipStatus.textContent = '';
     stopHls?.();
     stopHls = undefined;
     video.onplaying = video.onerror = null;
@@ -167,6 +318,7 @@
       return;
     }
     video.hidden = false;
+    captureAllowed = true;
     archiveStatus.textContent = 'Открываем запись…';
     if (archiveType.value === 'hls') {
       stopHls = playIvideonHls(video, url, (message, result) => {
@@ -176,7 +328,17 @@
       return;
     }
     video.onplaying = () => { archiveStatus.textContent = ''; };
-    video.onerror = () => { archiveStatus.textContent = 'Не удалось открыть MP4. Проверь, что ссылка ведёт прямо на доступный видеофайл.'; };
+    video.onerror = () => {
+      if (captureAllowed) {
+        captureAllowed = false;
+        video.removeAttribute('crossorigin');
+        video.src = url;
+        video.play().catch(() => {});
+        return;
+      }
+      archiveStatus.textContent = 'Не удалось открыть MP4. Проверь, что ссылка ведёт прямо на доступный видеофайл.';
+    };
+    video.crossOrigin = 'anonymous';
     video.src = url;
     video.play().catch(error => {
       if (error.name === 'NotAllowedError') archiveStatus.textContent = 'Нажми ▶ на видео.';
