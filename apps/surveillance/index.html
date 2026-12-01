@@ -63,13 +63,19 @@
     <form id="line-server-form">
       <label for="line-server-address">Адрес веб-сервера</label>
       <input id="line-server-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="512" placeholder="Например, https://server.example.com:9786" required disabled>
+      <label for="line-server-login">Логин для импорта камер</label>
+      <input id="line-server-login" autocomplete="off" maxlength="200" disabled>
+      <label for="line-server-password">Пароль для импорта камер</label>
+      <input id="line-server-password" type="password" autocomplete="off" maxlength="512" disabled>
       <div class="actions">
+        <button id="line-server-import" class="secondary" type="submit" disabled>Загрузить список камер</button>
         <button id="line-server-save" class="primary" type="submit" disabled>Сохранить сервер</button>
         <a id="line-server-open" class="secondary" target="_blank" rel="noopener noreferrer" hidden>Открыть веб-клиент ↗</a>
       </div>
     </form>
     <p id="line-server-status" role="status"></p>
-    <p>Логин и пароль вводятся в веб-клиенте «Линии». Эд ПВЗ сохраняет только адрес.</p>
+    <ul id="line-server-cameras" aria-label="Камеры Линия"></ul>
+    <p>Импорт работает с облачными HTTPS-адресами «Линии». Эд ПВЗ сохраняет адрес, учётные данные используются только для запроса списка камер.</p>
   </section>
   <section class="panel" id="rtsp-demo" aria-labelledby="rtsp-demo-title">
     <h2 id="rtsp-demo-title">Тестовая RTSP-камера</h2>
@@ -422,6 +428,12 @@
   const save = document.getElementById('line-server-save');
   const open = document.getElementById('line-server-open');
   const status = document.getElementById('line-server-status');
+  const login = document.getElementById('line-server-login');
+  const password = document.getElementById('line-server-password');
+  const importButton = document.getElementById('line-server-import');
+  const cameras = document.getElementById('line-server-cameras');
+  const controls = [save, field, login, password, importButton];
+  const disable = value => controls.forEach(control => { control.disabled = value; });
   const namespace = 'surveillance_line_server';
   let loadedUser;
   let revision = 0;
@@ -448,8 +460,10 @@
     const current = ++revision;
     const user = account?.user?.id;
     loadedUser = undefined;
-    save.disabled = field.disabled = true;
+    disable(true);
     showAddress('');
+    login.value = password.value = '';
+    cameras.replaceChildren();
     status.textContent = '';
     if (main.hidden || !user) return;
     try {
@@ -459,7 +473,7 @@
         try { showAddress(normalizeLineAddress(row.payload.address)); } catch {}
       }
       loadedUser = user;
-      save.disabled = field.disabled = false;
+      disable(false);
     } catch {
       if (current === revision) status.textContent = 'Не удалось прочитать сохранённый адрес. Обнови страницу.';
     }
@@ -475,16 +489,37 @@
       return;
     }
     const current = revision;
-    save.disabled = field.disabled = true;
+    disable(true);
+    const importing = event.submitter === importButton;
     try {
+      if (importing) {
+        cameras.replaceChildren();
+        status.textContent = 'Запрашиваем список камер…';
+        const result = await account.archiveRequest('/jobs/line-cameras', {
+          address, login: login.value.trim(), password: password.value,
+        });
+        if (current !== revision) return;
+        cameras.replaceChildren(...result.cameras.map(camera => {
+          const item = document.createElement('li');
+          item.textContent = camera.name || 'Камера без названия';
+          return item;
+        }));
+        status.textContent = result.cameras.length
+          ? 'Найдено камер: ' + result.cameras.length
+          : 'Сервер подтвердил доступ, но не вернул камер.';
+        return;
+      }
       await account.save(namespace, {address});
       if (current !== revision) return;
       showAddress(address);
       status.textContent = 'Адрес сохранён. Открой веб-клиент, чтобы войти и посмотреть камеры.';
-    } catch {
-      if (current === revision) status.textContent = 'Не удалось сохранить адрес. Попробуй ещё раз.';
+    } catch (error) {
+      if (current === revision) status.textContent = importing ? error.message : 'Не удалось сохранить адрес. Попробуй ещё раз.';
     } finally {
-      if (current === revision) save.disabled = field.disabled = false;
+      if (current === revision) {
+        if (importing) password.value = '';
+        disable(false);
+      }
     }
   });
 
