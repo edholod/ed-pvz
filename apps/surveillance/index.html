@@ -92,7 +92,7 @@
   const status=document.getElementById('all-cameras-status');
   let revision=0;
   let stopStream;
-  function stopCurrent(){stopStream?.();stopStream=undefined;document.querySelectorAll('.surveillance-inline-player').forEach(el=>el.remove());}
+  function stopCurrent(){stopStream?.();stopStream=undefined;list.querySelectorAll('.surveillance-inline-player').forEach(el=>el.remove());}
   function addCamera(provider,camera,href,subtitle) {
     const tile=document.createElement('article');
     tile.className='surveillance-camera-tile';
