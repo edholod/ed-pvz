@@ -30,6 +30,10 @@ def demo_configs(port):
     camera = CameraAddress("127.0.0.1", DEMO_PORT, source)
     relay = relay_config(camera, (camera.host, camera.port), "demo",
                          "edpvz-synthetic-demo-only", port)
+    relay["paths"]["demo"] = dict(relay["paths"]["camera"])
+    relay["authInternalUsers"].append({
+        "user": "any", "permissions": [{"action": "read", "path": "demo"}],
+    })
     return origin, relay
 
 
