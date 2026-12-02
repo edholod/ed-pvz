@@ -209,7 +209,7 @@ window.customerTraining = (() => {
   let boxNoticeDismissed=false; let warningDismissed=false; let mode='Товары',category='Все товары',filter='Все товары',sort='От новых к старым',hideExtra=false,selected=null;
   const sidebar=document.createElement('div');sidebar.className='return-sidebar';sidebar.hidden=true;
   home.querySelector('aside').append(sidebar);
-  const glyphs=['stack.svg','box.svg','mp_box.svg','cardboard.svg','trash.svg'];
+  const glyphs=['accept.svg','box-delivery.svg','mp_box.svg','cardboard.svg','trash.svg'];
   const modes=['Товары','Коробки','WB MP','Картон','Утиль'];
   sidebar.innerHTML=modes.map((x,i)=>'<button type="button" data-mode="'+x+'"><span class="rw-side-icon"><img src="'+glyphs[i]+'" alt="">'+(i===0?'<span class="rw-side-count"></span>':'')+'</span><span>'+x+'</span></button>').join('');
   const pending=()=>catalog.filter(p=>!boxes.some(b=>b.items.includes(p.shk)));
