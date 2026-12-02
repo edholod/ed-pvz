@@ -1,10 +1,10 @@
 // Private authenticated transport. Financial data never enters public feeds.
 export const syncConfigured=()=>Boolean(process.env.SUPABASE_URL&&process.env.EDPVZ_INGEST_TOKEN);
-export async function ingest(body){
+export async function ingest(body, {timeoutMs = 45000} = {}){
  if(!syncConfigured())throw Error('credentials_not_configured');
  const response=await fetch(new URL('/functions/v1/edpvz-disputes-ingest',process.env.SUPABASE_URL),{
   method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','x-edpvz-ingest-token':process.env.EDPVZ_INGEST_TOKEN},
-  ...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(45000)});
+  ...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(timeoutMs)});
  if(!response.ok)throw Error('ingest_'+response.status);return response.json();
 }
 export const sessionEnvelope=(method,envelope)=>ingest(method==='GET'?undefined:{kind:'encrypted_session',envelope});

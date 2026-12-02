@@ -167,9 +167,11 @@ export class Collector {
     } finally { this.running = false; }
   }
   async inspectDisputes({force=false}={}) {
-    if(this.running||this.disputeRunning||this.controlUntil>Date.now()||!this.page||!syncConfigured())return;
+    if(this.closing||this.running||this.disputeRunning||this.controlUntil>Date.now()||!this.page||!syncConfigured())return;
     this.disputeRunning=true;
-    let claim,heartbeat;
+    let claim, heartbeat, sessionBackup;
+    const cancellation = new AbortController();
+    this.disputeCancellation = cancellation;
     try{
       claim=await ingest({kind:'claim',worker:this.workerId,force});
       if(!claim.claimed){
@@ -178,37 +180,72 @@ export class Collector {
       }
       const lease={worker:this.workerId,run_id:claim.run_id};
       this.disputeInspection={state:'running',lastAttempt:new Date().toISOString(),sections:[],rows:0,tickets:0};
-      let heartbeatBusy=false;
+      let heartbeatBusy = false;
+      let backupBusy = false;
+      let confirmedAt = Date.now();
+      const checkpointSession = async () => {
+        if (backupBusy || cancellation.signal.aborted) return;
+        backupBusy = true;
+        try { await this.backupSession(); }
+        catch { console.error('disputes_session_backup_failed'); }
+        finally { backupBusy = false; }
+      };
+      sessionBackup = setInterval(checkpointSession, 300000);
+      sessionBackup.unref?.();
       heartbeat=setInterval(async()=>{
         if(heartbeatBusy)return;heartbeatBusy=true;
-        try{await ingest({kind:'heartbeat',...lease,report:this.disputeInspection});if(Date.now()-(this.sessionBackedUpAt||0)>300000)await this.backupSession().catch(()=>{})}
-        catch{console.error('disputes_heartbeat_failed')}
+        const startedAt = Date.now();
+        try {
+          await ingest({kind:'heartbeat',...lease,report:this.disputeInspection},{timeoutMs:10000});
+          confirmedAt = startedAt;
+        } catch {
+          console.error('disputes_heartbeat_failed');
+          if (Date.now() - confirmedAt >= 120000) {
+            cancellation.abort(Object.assign(new Error('lease_unconfirmed'), {code:'lease_unconfirmed'}));
+          }
+        }
         finally{heartbeatBusy=false}
       },30000);heartbeat.unref?.();
       const config=await ingest();
       if(!config.registry?.length)throw Error('registry_not_configured');
-      await this.backupSession().catch(()=>{});
+      cancellation.signal.throwIfAborted();
       const result=await syncWBDisputes(this.page,{
         registry:config.registry,tickets:config.tickets||[],includeFinancial:claim.include_financial===true,movementSkip:claim.movement_skip||{},financialOrder:claim.financial_order||[],
         renewPage:async()=>this.restartBrowser(),
-        saveScope:batch=>saveScope(batch,lease),
+        signal:cancellation.signal,
+        saveScope:batch=>{
+          cancellation.signal.throwIfAborted();
+          return saveScope(batch,lease);
+        },
         onProgress:report=>{this.disputeInspection={...report,lastAttempt:report.started_at}}
       });
       this.disputeInspection={...result,lastAttempt:result.started_at};
       await ingest({kind:'finish',...lease,state:result.state,report:result});
       if(['ok','partial'].includes(result.state))await this.backupSession().catch(()=>{});
     }catch(e){
-      const state=e.code||'unavailable';
+      const state=cancellation.signal.reason?.code||e.code||'unavailable';
       this.disputeInspection={...this.disputeInspection,state,error:state,...(e.diagnostic?{diagnostic:e.diagnostic}:{})};
-      if(claim?.claimed)await ingest({kind:'finish',worker:this.workerId,run_id:claim.run_id,state,report:this.disputeInspection,error:state}).catch(()=>{});
+      if(claim?.claimed)await ingest({kind:'finish',worker:this.workerId,run_id:claim.run_id,state:state==='shutdown'?'interrupted':state,report:this.disputeInspection,error:state},{timeoutMs:8000}).catch(()=>{});
       // Do not keep a heavy WB login application running while waiting for the owner.
       if(state==='authentication_required'&&this.controlUntil<=Date.now())await this.page.goto('about:blank',{waitUntil:'domcontentloaded',timeout:10000}).catch(()=>{});
-    }finally{clearInterval(heartbeat);this.disputeRunning=false;}
+    }finally{
+      cancellation.abort();
+      clearInterval(heartbeat);
+      clearInterval(sessionBackup);
+      this.disputeCancellation = null;
+      this.disputeRunning = false;
+    }
   }
   async close() {
+    this.closing = true;
+    this.disputeCancellation?.abort(Object.assign(new Error('shutdown'), {code:'shutdown'}));
     clearInterval(this.timer);
     clearInterval(this.disputeTimer);
     await this.context?.close();
+    const deadline = Date.now() + 10000;
+    while (this.disputeRunning && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
   }
 }
 

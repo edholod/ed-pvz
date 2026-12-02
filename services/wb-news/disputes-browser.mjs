@@ -275,9 +275,18 @@ async function collectPoint(page,point,section,alreadyChecked,runDeadline){
   const opened=page.getByRole('dialog').filter({visible:true}).last();
   await opened.waitFor({state:'visible',timeout:12000});
   await waitGoodsDrawer(page,{groups:section.key==='hanging'});
+  if (/Раздел недоступен/.test(await opened.innerText())) throw new WBReadError('access_denied');
   return opened;
  };
- let dialog=await openPointDrawer();
+ let dialog;
+ try {
+  dialog=await openPointDrawer();
+ } catch (error) {
+  if (error.name!=='TimeoutError' || Date.now() >= runDeadline) throw error;
+  await closeDrawers(page).catch(()=>{});
+  await page.keyboard.press('Escape');
+  dialog=await openPointDrawer();
+ }
  const direct=await dialog.evaluate(extractGoods);
  let goods={rows:direct,complete:false};
  if(section.key==='hanging'&&!direct.length){
@@ -532,10 +541,11 @@ export async function selectCollectionPeriod(page,heading){
  }catch(error){await page.keyboard.press('Escape').catch(()=>{});return {verified:false,error:String(error.message).slice(0,120)}}
 }
 
-export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgress=()=>{},renewPage=async current=>current,categories=['hanging','brak','podmena','tickets'],includeFinancial=false,movementSkip={},financialOrder=[],budgetMs=100*60000}={}){
+export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgress=()=>{},renewPage=async current=>current,categories=['hanging','brak','podmena','tickets'],includeFinancial=false,movementSkip={},financialOrder=[],signal,budgetMs=100*60000}={}){
  const started=Date.now(),report={started_at:stamp(),state:'running',checked_points:0,rows:0,tickets:0,sections:[]};
  const checkedPoints=new Set(),detailQueue=[];
  const openScope=async(url,heading,org)=>{
+  signal?.throwIfAborted();
   page=await renewPage(page);
   await releaseBrowserMemory(page);
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
@@ -570,11 +580,12 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
  const currentEvidence=await page.locator('body').evaluate(readOrganizationEvidence).catch(()=>null);
  const active=currentEvidence&&registry.find(org=>verifyOrganization(currentEvidence,org.name_exact,{pointIds:org.points.map(p=>p.wb_point_id),allPointIds:registry.flatMap(o=>o.points.map(p=>p.wb_point_id))}));
  const ordered=active?[active,...registry.filter(org=>org!==active)]:registry;
- // Persist retention scopes and ticket lists before opening individual replies.
- const phases=[...(includeFinancial?['secondary']:[]),'inventory',...(categories.includes('tickets')?['tickets','details']:[])];
+ // Refresh ticket statuses and replies before spending the budget on goods.
+ const phases=[...(categories.includes('tickets')?['tickets','details']:[]),'inventory',...(includeFinancial?['secondary']:[])];
  const financialRank=new Map(financialOrder.map((id,index)=>[id,index]));
  const financialRegistry=[...registry].sort((a,b)=>(financialRank.get(a.research_id)??Infinity)-(financialRank.get(b.research_id)??Infinity));
  for(const phase of phases)for(const org of (phase==='secondary'?financialRegistry:ordered)){
+  signal?.throwIfAborted();
   report.phase=phase;
   if(phase==='details'&&!detailQueue.some(task=>task.organization===org.research_id))continue;
   if(Date.now()-started>budgetMs){report.sections.push({key:'budget',state:'partial'});break}
@@ -613,6 +624,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
      let sectionComplete=groupScan.complete;
      for(const point of org.points){
       if(Date.now()-started>budgetMs){sectionComplete=false;break}
+      signal?.throwIfAborted();
       report.current={organization:org.research_id,point:point.wb_point_id,section:section.key,state:section.state,step:'reading_point'};onProgress(report);
       const group=groups.find(x=>x.point===point.wb_point_id);
       const scope={organization:org.research_id,point:point.wb_point_id,category:section.category,state:section.state,key:section.key};
@@ -638,11 +650,12 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
         result=await collectPoint(page,point.wb_point_id,section,new Set(movementSkip[key]||[]),started+budgetMs);
        }
        catch(error){
-        if(error.name!=='TimeoutError')throw error;
+        if(error.name!=='TimeoutError'&&error.code!=='access_denied')throw error;
+        const state=error.code||'drawer_timeout';
         await closeDrawers(page).catch(()=>{});
         const pointScope=`wb:${org.research_id}:${point.wb_point_id}:${section.key}:${section.state}`;
-        await saveScope({...scope,scope:pointScope,rows:[],complete:false,status:'drawer_timeout',finished_at:stamp()});
-        report.sections.push({key:pointScope,state:'drawer_timeout'});
+        await saveScope({...scope,scope:pointScope,rows:[],complete:false,status:state,finished_at:stamp()});
+        report.sections.push({key:pointScope,state});
         onProgress(report);
         sectionComplete=false;
         continue;
@@ -670,6 +683,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
    }
   }
   if(phase==='tickets')for(const namespace of ['legacy','new'])for(const point of org.points){
+   signal?.throwIfAborted();
    report.current={organization:org.research_id,point:point.wb_point_id,section:'tickets',namespace,step:'reading_tickets'};onProgress(report);
    if(Date.now()-started>budgetMs){report.sections.push({key:'budget:tickets',state:'partial'});break}
    const scope=`wb:${org.research_id}:${point.wb_point_id}:tickets:${namespace}`;
@@ -733,6 +747,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
     let detailsOnPage=0;
     for(const task of pending){
      if(Date.now()-started>budgetMs){complete=false;break}
+     signal?.throwIfAborted();
      const ticket={...task.ticket};
      try{
       if(detailsOnPage>=10){await openScope(ORIGIN+(namespace==='legacy'?'/tickets':'/tickets/new-tickets'),'Тикеты',org);await chooseTicketPoint(page,point.wb_point_id);detailsOnPage=0;}
@@ -768,6 +783,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
   }
 
  }
+ signal?.throwIfAborted();
  const hasFailures=report.sections.some(section=>section.state!=='ok');
  const savedScopes=report.sections.some(section=>section.state==='ok');
  report.state=hasFailures?(savedScopes?'partial':'unavailable'):'ok';

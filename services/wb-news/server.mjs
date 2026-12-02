@@ -226,8 +226,15 @@ async function main() {
   const server = createServer({collector, adminToken, sessionStorePath:(process.env.DATA_DIR||'/var/lib/ed-pvz')+'/admin-sessions.json', publish: process.env.PUBLISH_APPROVED === 'true'});
   server.listen(Number(process.env.PORT) || 3000, '0.0.0.0');
   collector.start({paused: process.env.START_PAUSED === 'true'}).catch(() => { collector.state = 'browser_failed'; console.error('browser_start_failed'); });
+  let stopping = false;
   for (const signal of ['SIGTERM','SIGINT']) process.on(signal, async () => {
-    server.close(); await collector.close(); process.exit(0);
+    if (stopping) return;
+    stopping = true;
+    const timeout = setTimeout(() => process.exit(1), 15000);
+    timeout.unref();
+    server.close();
+    try { await collector.close(); process.exit(0); }
+    catch { process.exit(1); }
   });
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch(() => {console.error('startup_failed'); process.exit(1);});
