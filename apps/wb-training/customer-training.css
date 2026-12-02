@@ -280,3 +280,78 @@
 #wb-home .ho-clients button { display: flex; justify-content: center; align-items: baseline; gap: 3px; white-space: nowrap; }
 #wb-home .ho-clients .ho-add-client { align-items: center; }
 .ho-courier .ho-workspace { flex: 1; }
+
+/* Handover controls have separate hover treatments for each action. */
+#wb-home .handover-training button:not(:disabled),
+#wb-home:has(.handover-training:not([hidden])) > nav button:not(:disabled),
+.ho-modal button:not(:disabled) {
+  transition: background-color .14s, color .14s, border-color .14s, scale .14s, filter .14s;
+}
+@media (hover: hover) {
+  #wb-home .handover-training button:hover:not(:disabled),
+  #wb-home:has(.handover-training:not([hidden])) > nav button:hover:not(:disabled),
+  .ho-modal button:hover:not(:disabled),
+  body:has(.handover-training:not([hidden])) #virtual-scanner:hover {
+    scale: 1.035;
+    filter: brightness(.94);
+  }
+  #wb-home .handover-training .ho-card-actions button.ho-item-menu:hover,
+  #wb-home .handover-training .ho-card-actions [data-handover^="detail:"]:hover,
+  #wb-home .handover-training .ho-data .ho-copy:hover,
+  .ho-modal .ho-copy:hover, .ho-modal .ho-close:hover {
+    background: #e9e9ee;
+  }
+  #wb-home .handover-training .ho-card-actions button.ho-hide:hover { background: #393939; }
+  #wb-home .handover-training .ho-card-actions button.ho-danger:hover { background: #ce7889; border-color: #ce7889; color: #fff; }
+  #wb-home .handover-training .ho-card-actions button.ho-found:hover { background: #14964d; border-color: #14964d; color: #fff; }
+  #wb-home .handover-training .ho-card-actions button.ho-danger:hover,
+  #wb-home .handover-training .ho-card-actions button.ho-found:hover { filter: none; }
+  .ho-modal button.ho-soft:hover { background: #e5c4fa; }
+}
+#wb-home .ho-refusing .ho-image::before { z-index: 4; }
+.ho-image.ho-menu-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0006;
+  pointer-events: none;
+}
+.ho-image.ho-menu-open > .ho-product-photo { filter: none; }
+.ho-image.ho-menu-open .ho-decisions { z-index: 1; }
+.ho-image.ho-menu-open .ho-card-actions { z-index: 3; }
+#wb-home .ho-card-actions button.ho-found,
+#wb-home .ho-card-actions button.ho-danger {
+  width: 100%;
+  min-height: clamp(32px, 2.8vw, 52px);
+}
+#wb-home .ho-card-actions button.ho-found { border-color: #14964d; }
+#wb-home .ho-card-actions button.ho-hide { min-width: 37%; }
+.ho-missing .ho-stamp {
+  z-index: 1;
+  width: max-content;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-29deg);
+  color: #a90c2b;
+  background: #f4f4f4ed;
+  border-block-width: 2px;
+  padding: .05em 0;
+  font-size: clamp(20px, 2.4vw, 42px);
+  font-weight: 400;
+  line-height: 1.12;
+  pointer-events: none;
+}
+.ho-missing .ho-refusal, .ho-missing .ho-unpaid { z-index: 2; }
+#wb-home .ho-missing .ho-decisions button:disabled {
+  opacity: 1;
+  color: #9c9da4;
+}
+#wb-home .ho-missing .ho-decisions button.ho-red:disabled { color: #fff; }
+.ho-refusal:has(img) { display: flex; align-items: center; gap: 5px; background: #fff; color: #cb112d; }
+.ho-refusal img { width: 18px; }
+.ho-modal.ho-defect-dialog { width: min(508px, 94vw); padding: 21px; }
+.ho-defect-dialog h2 { font-size: 22px; line-height: 1.25; max-width: 390px; margin: 0; }
+.ho-defect-dialog .ho-close { display: none; }
+.ho-defect-dialog footer { margin-top: 20px; }
+.ho-defect-dialog footer button, .ho-missing-dialog footer button { border-radius: 22px; }

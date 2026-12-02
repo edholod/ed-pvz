@@ -145,14 +145,14 @@ window.customerTraining = (() => {
         const refusing = ['refuse', 'missing', 'defect'].includes(status);
         const locked = (!status && !courier) || status === 'missing' || status === 'defect';
         const opened = handoverMenu === p.shk;
-        return '<article class="ho-card ' + (refusing ? 'ho-refusing' : '') + '"><div class="ho-image ' + (opened ? 'ho-menu-open' : '') + '">' + issuePicture(p) +
+        return '<article class="ho-card ' + (refusing ? 'ho-refusing' : '') + (status === 'missing' ? ' ho-missing' : '') + '"><div class="ho-image ' + (opened ? 'ho-menu-open' : '') + '">' + issuePicture(p) +
           '<div class="ho-decisions">' + button('issue:' + p.shk, 'Выдать', refusing ? '' : 'ho-green', locked) +
           button('refuse:' + p.shk, 'Отменить', refusing ? 'ho-red' : '', locked) + '</div>' +
           '<div class="ho-badges">' + '<span class="ho-badge ' + (p.returnable ? 'ho-returnable' : 'ho-nonreturnable') + '">' +
           icon(p.returnable ? 'return-arrow.svg' : 'no-return.svg', p.returnable ? 'Возвратный товар' : 'Невозвратный товар') + '</span>' +
           (courier ? '' : '<span class="ho-badge ' + (p.check ? 'ho-must-check' : 'ho-can-skip') + '">' + icon('customer-package-box.svg', p.check ? 'Проверьте товар перед примеркой' : 'Не требует проверки') + '</span>') + '</div>' +
-          (!courier ? '<span class="ho-unpaid">Не оплачен</span>' : '') + (refusing ? '<span class="ho-refusal">' + (status === 'defect' ? 'Брак' : 'Отказ') + '</span>' : '') +
-          (status === 'missing' ? '<strong class="ho-stamp">НАДО НАЙТИ</strong>' : '') +
+          (!courier ? '<span class="ho-unpaid">Не оплачен</span>' : '') + (refusing ? '<span class="ho-refusal">' + (status === 'defect' ? icon('defect.svg', '') + 'Брак' : 'Отказ') + '</span>' : '') +
+          (status === 'missing' ? '<span class="ho-stamp"><span aria-hidden="true">НАДО НАЙТИ　</span>НАДО НАЙТИ<span aria-hidden="true">　НАДО НАЙТИ</span></span>' : '') +
           '<div class="ho-card-actions">' + (opened ? (status === 'missing' ? button('found:' + p.shk, 'Получилось найти', 'ho-found') : button('missing:' + p.shk, 'Не могу найти', 'ho-danger') + (status === 'refuse' ? button('defect:' + p.shk, 'Отметить брак', 'ho-danger') : '')) : '') +
           '<div>' + (courier ? '' : button('menu:' + p.shk, opened ? '×　Скрыть' : '⋮　Действия с товаром', opened ? 'ho-hide' : 'ho-item-menu')) + button('detail:' + p.shk, icon('zoom.svg', 'Увеличить')) + '</div></div></div>' +
           '<div class="ho-data"><div class="ho-code"><strong><span>' + p.shk.slice(0, -4) + '</span> ' + p.shk.slice(-4) + '</strong>' + button('copy:' + p.shk, icon('copy.svg', 'Скопировать ШК'), 'ho-copy') + '</div>' +
@@ -185,7 +185,10 @@ window.customerTraining = (() => {
       dialog.querySelector('.ho-close').onclick = () => dialog.close();
       if (confirm) {
         const cancel = dialog.querySelector('footer .ho-soft');
-        if (confirm === 'Да, найду его позже') cancel.textContent = 'Не надо';
+        if (confirm === 'Да, найду его позже') {
+          cancel.textContent = 'Не надо';
+          dialog.classList.add('ho-missing-dialog');
+        }
         cancel.onclick = () => dialog.close();
         dialog.querySelector('footer .ho-primary').onclick = () => { dialog.close(); action(); };
       }
@@ -220,7 +223,11 @@ window.customerTraining = (() => {
           modal('Отметить товар как утерянный?', '<p>У вас будет 48 часов на поиск. Клиента можно отпустить.</p><p>Если найдёте товар, отсканируйте его в разделе «Приёмка». Мы отправим уведомление покупателю о том, что его можно забрать.</p><details><summary>Как быть, если у товара истекает срок хранения</summary><p>Если осталось меньше 2 дней, отметьте товар как утерянный. Тогда срок продлится ещё на 48 часов.</p></details>', 'Да, найду его позже', () => {states.set(id, 'missing'); renderOrder();});
           return;
         case 'defect':
-          modal('Отметить товар ' + id + ' как бракованный?', '', 'Подтвердить', () => { states.set(id, 'defect'); handoverMenu = ''; renderOrder(); });
+          modal('Отметить товар ' + id + ' как бракованный?', '', 'Подтвердить', () => {
+            states.set(id, 'defect');
+            handoverMenu = '';
+            renderOrder();
+          }).classList.add('ho-defect-dialog');
           return;
         case 'detail': showIssueDetail(p); return;
         case 'payment':
