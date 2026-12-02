@@ -340,6 +340,11 @@ window.customerTraining = (() => {
 #wb-home .rw-dropdown-menu button:last-child{border-bottom:0}
 #wb-home .rw-dropdown-menu button.selected{color:#a832f5}
 #wb-home .rw-dropdown-menu button:hover,#wb-home .rw-dropdown-menu button:focus-visible{background:#ead5fa}
+  #wb-home .rw-toolbar label{display:flex;align-items:center;gap:16px;font-size:16px;line-height:24px;color:#222;cursor:pointer}
+#wb-home .rw-toolbar input[data-extra]{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:32px!important;height:32px;min-width:32px;flex:0 0 32px;margin:0;padding:0;border:2px solid #b9b9bd;border-radius:4px;background:#fff;cursor:pointer;position:relative}
+#wb-home .rw-toolbar input[data-extra]:checked{background:#a832ff;border-color:#a832ff}
+#wb-home .rw-toolbar input[data-extra]:checked:after{content:'';position:absolute;left:9px;top:5px;width:8px;height:14px;border:solid white;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#wb-home .rw-toolbar input[data-extra]:focus-visible{outline:2px solid #a832ff;outline-offset:3px}
   `;document.head.append(style);
   function open(label) {
     activeTab = label;
