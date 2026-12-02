@@ -197,10 +197,10 @@ window.customerTraining = (() => {
   const modes=['Товары','Коробки','WB MP','Картон','Утиль'];
   sidebar.innerHTML=modes.map((x,i)=>'<button type="button" data-mode="'+x+'"><img src="'+glyphs[i]+'" alt="">'+x+'</button>').join('');
   const pending=()=>catalog.filter(p=>!boxes.some(b=>b.items.includes(p.shk)));
-  const date=d=>d.toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+  const date=d=>d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const badge=document.createElement('b');badge.className='nav-badge';nav.querySelector('[aria-label="Возврат"] .nav-icon').append(badge);
   const picture=p=>'<svg viewBox="0 0 220 180" aria-hidden="true"><rect width="220" height="180" rx="8" fill="#eef0f3"/><g fill="#c6bfd1" stroke="#82768e" stroke-width="2">'+(p.name==='Чайник'?'<path d="M75 65h70l12 85H63zM145 75q65 0 35 55h-25M75 80 38 60l20 55"/>' : p.name==='Кроссовки'?'<path d="M30 110q40 0 65-45l30 28 65 24v28H30z"/>' : '<path d="M78 40 45 60 22 110l35 18 18-34v62h70V94l18 34 35-18-23-50-33-20q-32 30-64 0z"/>')+'</g></svg>';
-  function cards(items){return '<div class="rw-grid">'+items.map(p=>'<div class="rw-card"><div class="rw-cell"><small>Ячейка</small><strong>'+p.cell+'</strong></div>'+picture(p)+'<b>'+p.name+'</b><button type="button" data-copy="'+p.shk+'" title="Скопировать ШК">'+p.shk.slice(0,-4)+' <strong>'+p.shk.slice(-4)+'</strong> ▢</button><small>'+p.kind+'</small></div>').join('')+'</div>'}
+  function cards(items){return '<div class="rw-grid">'+items.map(p=>'<div class="rw-card '+(mode==='Товары'?'':'packed')+'"><div class="rw-cell"><small>Ячейка</small><strong>'+p.cell+'</strong></div>'+picture(p)+(mode==='Товары'?'<div class="rw-actions"><button data-action="'+p.shk+'">⋮ Действия с товаром</button><button data-zoom="'+p.shk+'" title="Увеличить"><img src="zoom.svg" alt="Увеличить"></button></div>':'')+'<b title="'+p.name+'">'+p.name+'</b><button type="button" data-copy="'+p.shk+'" title="Скопировать ШК">'+p.shk.slice(0,-4)+' <strong>'+p.shk.slice(-4)+'</strong> <img src="copy.svg" alt="Копировать"></button><small>Баркод: '+(200000000000+Number(p.shk))+' <button data-copy="'+(200000000000+Number(p.shk))+'" title="Копировать баркод"><img src="copy.svg" alt="Копировать"></button></small></div>').join('')+'</div>'}
   function renderWorkspace(message=''){
     badge.textContent=String(pending().length);
     sidebar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
@@ -213,28 +213,28 @@ window.customerTraining = (() => {
     }else if(mode==='Коробки'||mode==='WB MP'){
       const shown=boxes.filter(b=>category==='Все товары'||b.kind===category);
       const box=shown.find(b=>b.id===selected);
-      workspace.innerHTML='<div class="rw-tabs">'+['Все товары','Для брака','Для МП-товаров'].map(x=>'<button data-category="'+x+'" class="'+(category===x?'active':'')+'">'+x+'</button>').join('')+'</div><div class="rw-boxes"><button data-new title="Создать коробку">⌂</button>'+shown.map(b=>'<button data-box="'+b.id+'" class="'+(b.closed?'closed':'opened')+' '+(b.id===selected?'chosen':'')+'">Коробка<br>'+b.id+'</button>').join('')+'</div>'+(box?'<div class="rw-layout"><div class="rw-summary"><small>Коробка</small><h2>'+box.id+'</h2><button data-copy="'+box.id+'" title="Скопировать номер">▢</button><button data-label title="Скачать наклейку">↓</button><p>🟢 '+date(box.created)+'</p>'+(box.closed?'<p>🔴 '+date(box.closed)+'</p>':'')+'<div class="rw-count">Количество товаров<strong>'+box.items.length+'</strong></div>'+(!box.closed?'<button data-close class="rw-primary" '+(!box.items.length?'disabled':'')+'>Закрыть коробку</button>':'')+'</div><div>'+(box.items.length?cards(catalog.filter(p=>box.items.includes(p.shk))):'<div class="rw-empty"><img src="scan_client_qr.png" alt=""><p>Сканируйте только стикеры на товарах.<br>Упакуйте товары продавца в одну или несколько коробок TRBX</p></div>')+'</div></div>':'<div class="rw-empty"><img src="scanner.png" alt=""><p>Создайте коробку, чтобы принимать товары поставщиков.<br>Отсканируйте стикер формата TRBX или нажмите на кнопку «Нет наклейки».</p><button class="rw-primary" data-new>Нет наклейки</button></div>');
+      workspace.innerHTML='<div class="rw-tabs">'+['Все товары','Для брака','Для МП-товаров'].map(x=>'<button data-category="'+x+'" class="'+(category===x?'active':'')+'">'+x+'</button>').join('')+'</div><div class="rw-boxes"><button data-new title="Создать коробку" class="'+(!selected?'home-chosen':'')+'"><img src="home.svg" alt="Домой"></button>'+shown.map(b=>'<button data-box="'+b.id+'" class="'+(b.closed?'closed':'opened')+' '+(b.id===selected?'chosen':'')+'">Коробка<br>'+b.id+' <img src="copy.svg" data-box-copy="'+b.id+'" title="Копировать штрихкод" alt="Копировать"></button>').join('')+'</div>'+(box?'<div class="rw-layout"><div class="rw-summary"><small>Коробка</small><h2>'+box.id+'</h2><button data-copy="'+box.id+'" title="Скопировать номер">▢</button><button data-label title="Скачать наклейку"><img src="download.svg" alt="Скачать наклейку"></button><p>🟢 '+date(box.created)+'</p>'+(box.closed?'<p>🔴 '+date(box.closed)+'</p>':'')+'<div class="rw-count">Количество товаров<strong>'+box.items.length+'</strong></div>'+(!box.closed?'<button data-close class="rw-primary" '+(!box.items.length?'disabled':'')+'>Закрыть коробку</button>':'')+'</div><div>'+(box.items.length?cards(catalog.filter(p=>box.items.includes(p.shk))):'<div class="rw-empty"><img src="scan_sticker.png" alt=""><p>Сканируйте только стикеры на товарах.<br>Упакуйте товары продавца в одну или несколько коробок TRBX</p></div>')+'</div></div>':'<div class="rw-empty"><img src="fbo_scan_box.png" alt=""><p>Создайте коробку, чтобы принимать товары поставщиков.<br>Отсканируйте стикер формата TRBX или нажмите на кнопку «Нет наклейки».</p><button class="rw-primary" data-create>Нет наклейки</button></div>');
     }else workspace.innerHTML='<div class="rw-empty"><p>Учебный сценарий этого раздела пока не добавлен.</p></div>';
     const status=document.createElement('p');status.setAttribute('role','status');status.textContent=message;workspace.prepend(status);
   }
   function showWorkspace(){returns.hidden=true;workspace.hidden=false;sidebar.hidden=false;renderWorkspace()}
   sidebar.onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;showWorkspace()};
   workspace.onchange=e=>{if(e.target.matches('[data-filter]'))filter=e.target.value;if(e.target.matches('[data-sort]'))sort=e.target.value;if(e.target.matches('[data-extra]'))hideExtra=e.target.checked;renderWorkspace()};
-  workspace.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  workspace.onclick=e=>{const copy=e.target.closest('[data-box-copy]');if(copy){navigator.clipboard?.writeText(copy.dataset.boxCopy).catch(()=>{});return}const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-dismiss-warning')){warningDismissed=true;b.closest('.rw-warning').hidden=true;return} if(b.hasAttribute('data-client')){workspace.hidden=true;returns.hidden=false;return}
-    if(b.dataset.category){category=b.dataset.category;selected=null}
+    if(b.dataset.zoom||b.dataset.action){const p=catalog.find(x=>x.shk===(b.dataset.zoom||b.dataset.action));const d=document.createElement('dialog');d.innerHTML='<h2>'+p.name+'</h2>'+(b.dataset.zoom?picture(p):'<p>ШК: '+p.shk+'</p><p>'+p.status+'</p>')+'<button>Закрыть</button>';d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();return}if(b.dataset.category){category=b.dataset.category;selected=null}
     if(b.dataset.box)selected=b.dataset.box;
-    if(b.hasAttribute('data-new')){const kind=category==='Для брака'?'Для брака':'Для МП-товаров';const id=kind==='Для брака'?'TRBX1000':'WB-MP-1000';selected=id}
-    const box=boxes.find(x=>x.id===selected);
-    if(b.hasAttribute('data-close')&&box&&!box.closed&&box.items.length){box.closed=new Date();trainingAudio.play('success_sound')}
+    if(b.hasAttribute('data-new')){const kind=category==='Для брака'?'Для брака':'Для МП-товаров';selected=null}
+    if(b.hasAttribute("data-create")){createBox();return} const box=boxes.find(x=>x.id===selected);
+    if(b.hasAttribute('data-close')&&box&&!box.closed&&box.items.length){box.closed=new Date();selected=null;trainingAudio.play('success_sound')}
     if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).catch(()=>{});renderWorkspace('Номер: '+b.dataset.copy);return}
     if(b.hasAttribute('data-label')&&box){const blob=new Blob(['Учебная коробка '+box.id],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='training-box-'+box.id+'.txt';a.click();URL.revokeObjectURL(url)}
     renderWorkspace();
   };
-  function scanWorkspace(code){
+  function createBox(code){const kind=category==="Для брака"?"Для брака":"Для МП-товаров";let id=code||String(1000+boxes.length);if(boxes.some(b=>b.id===id))return;boxes.push({id,kind,items:[],created:new Date(),closed:null});selected=id;mode="Коробки";renderWorkspace()} function scanWorkspace(code){
     const scannedBox=boxes.find(b=>b.id===code);if(scannedBox){mode='Коробки';category='Все товары';selected=scannedBox.id;renderWorkspace();return}
     const box=boxes.find(b=>b.id===selected);
-    const p=catalog.find(p=>p.shk===code);
+    if(mode==="Коробки"&&!selected&&/^TRBX\d+$/i.test(code)){createBox(code);return} const p=catalog.find(p=>p.shk===code);
     if(!box||box.closed||!p||!pending().includes(p)||p.kind!==box.kind){renderWorkspace('Товар не подходит для выбранной открытой коробки или уже собран');trainingAudio.play('error_sound');return}
     box.items.push(code);renderWorkspace('Товар добавлен в коробку');trainingAudio.play('success_sound');
   }
@@ -272,6 +272,15 @@ window.customerTraining = (() => {
   #wb-home .return-workspace .rw-empty .rw-primary{width:auto;padding:16px 24px;background:#edd6fa;color:#a832ff}
   #wb-home .return-workspace .rw-primary:disabled{opacity:.45}
   @media(max-width:700px){#wb-home .return-workspace .rw-layout{grid-template-columns:1fr}#wb-home .return-workspace .rw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+   
+  .rw-boxes img,.rw-card button img,.rw-summary button img{width:20px;height:20px;vertical-align:middle}
+  .rw-boxes .chosen img{filter:brightness(0) invert(1)}
+  .rw-boxes .home-chosen{background:#edd6fa;border-color:transparent!important}
+  .rw-boxes button:hover{color:#a832ff}
+  .rw-card.packed{background:white!important;padding:0!important}.rw-card.packed .rw-cell,.rw-card.packed>b,.rw-card.packed>small{display:none}
+  .rw-actions{display:flex;gap:8px}.rw-actions button{border:1px solid #444;border-radius:24px;font-size:15px!important;color:#222!important;padding:10px!important}.rw-actions button:first-child{flex:1}
+  .rw-card>small button{display:inline;padding:0!important}
+  .rw-summary h2{font-size:26px;margin:6px 0}.rw-summary [data-label]{display:block;margin-left:auto;background:white}
   `;document.head.append(style);
   function open(label) {
     activeTab = label;
@@ -293,7 +302,7 @@ window.customerTraining = (() => {
   open('Выдача');
 
   function scanContext() {
-    if (!workspace.hidden) return {panel:workspace,options:[...boxes.map(b=>[b.id,'Учебная коробка']),...pending().map(p=>[p.shk,p.name])],scan:scanWorkspace};
+    if (!workspace.hidden) return {panel:workspace,options:[['TRBX1001','Новая учебная коробка'],...boxes.map(b=>[b.id,'Учебная коробка']),...pending().map(p=>[p.shk,p.name])],scan:scanWorkspace};
     if (!returns.hidden) return { panel: returns, options: products.map(({shk, name}) => [shk, name]), scan: checkReturn };
     if (activeTab !== 'Выдача') return null;
     if (!identified || completed) {
