@@ -365,6 +365,7 @@ window.customerTraining = (() => {
 #wb-home .return-workspace .rw-create-plus:before,#wb-home .return-workspace .rw-create-plus:after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:currentColor;border-radius:1px}
 #wb-home .return-workspace .rw-create-plus:before{width:18px;height:1.5px}
 #wb-home .return-workspace .rw-create-plus:after{width:1.5px;height:18px}
+  @media(hover:hover){#wb-home .return-workspace .rw-boxes [data-new]:has(.rw-create-plus):hover{color:#a832ff!important;border-color:#c879ff!important;background:#fff!important}}
   `;document.head.append(style);
   function open(label) {
     activeTab = label;
