@@ -70,6 +70,44 @@ window.customerTraining = (() => {
     panel.querySelector('[role=status]').textContent = text;
   }
 
+  const handoverColors = ['графитовый', 'белый', 'серый', 'синий', 'чёрный', 'чёрный', 'серебристый', 'лиловый', 'чёрный'];
+  const handoverSizes = ['48', 'M', '42', '32', '0', '0', '0', 'M', '0'];
+
+  function issuePicture(product) {
+    const index = issueCatalog.indexOf(product);
+    return '<span class="ho-product-photo" role="img" style="--photo-x:' + (index % 3) * 50 + '%;--photo-y:' + Math.floor(index / 3) * 50 + '%" aria-label="' + product.name + '"></span>';
+  }
+
+  function showIssueDetail(product) {
+    const index = issueCatalog.indexOf(product);
+    const barcode = 200000000000 + Number(product.shk);
+    const price = new Intl.NumberFormat('ru-RU').format(product.price) + ' ₽';
+    const received = new Date(Date.now() - 86400000).toLocaleString('ru-RU').replace(',', ' в');
+    const copy = code => '<button class="ho-copy" type="button" data-detail-copy="' + code + '" aria-label="Скопировать"><img src="copy.svg" alt=""></button>';
+    const dialog = document.createElement('dialog');
+    dialog.className = 'ho-modal ho-detail-modal';
+    dialog.innerHTML = '<div class="ho-detail-photo">' + issuePicture(product) + '<span class="ho-badge ' + (product.returnable ? 'ho-returnable' : 'ho-nonreturnable') + '"><img src="' + (product.returnable ? 'return-arrow.svg' : 'no-return.svg') + '" alt="' + (product.returnable ? 'Возвратный товар' : 'Невозвратный товар') + '"></span><span class="ho-photo-counter">1/1</span></div>' +
+      '<section class="ho-detail-data"><button class="ho-close" aria-label="Закрыть">×</button><span class="ho-detail-status">Не оплачен</span>' +
+      '<p><label>Время приёмки:</label> ' + received + '</p><p><label>Ячейка:</label> ' + customer.cell + '　<label>Штрихкод:</label> ' + product.shk + ' ' + copy(product.shk) + '</p>' +
+      '<p class="ho-detail-price"><img src="wallet.svg" alt=""> ' + price + '</p><p>' + product.name + '</p><p><label>Размер:</label> ' + handoverSizes[index] + '</p>' +
+      '<p><label>Цвет:</label> ' + handoverColors[index] + '</p><p><label>Баркод:</label> ' + barcode + ' ' + copy(barcode) + '</p><p><label>Комплектация:</label> 1 шт.</p></section>';
+    dialog.querySelector('.ho-close').onclick = () => dialog.close();
+    dialog.querySelectorAll('[data-detail-copy]').forEach(button => {
+      button.onclick = () => navigator.clipboard?.writeText(button.dataset.detailCopy).catch(() => {});
+    });
+    dialog.addEventListener('close', () => dialog.remove(), {once: true});
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function issueRail() {
+    return '<div class="ho-clients" role="navigation" aria-label="Учебные заказы">' +
+      '<button data-handover="next" class="ho-add-client"><img src="add-user.svg" alt="Добавить клиента"></button>' +
+      customers.map(c => '<button data-handover="order:' + c.phone + '" class="' + (c === customer ? 'active' : '') + '">' +
+        (c.courier ? '<img src="courier-backpack.svg" alt="Курьер">' : c.star ? '<span class="ho-rail-star"><img src="vip.png" alt="Клиент со звёздочкой"></span>' : '') +
+        c.cell + '<sup>' + c.items.length + '</sup></button>').join('') + '</div>';
+  }
+
   function renderOrder() {
     order.hidden = !identified;
     const remaining=products.filter(p=>!states.has(p.shk));
@@ -79,9 +117,9 @@ window.customerTraining = (() => {
       return;
     }
     const done=products.length-remaining.length;
-    const card=(p,actions)=>`<article class="it-card"><div class="it-photo">${picture(p)}<button data-detail="${p.shk}" aria-label="Увеличить"><span class="it-zoom"></span></button></div><div><strong>${p.shk.slice(0,-4)} <b>${p.shk.slice(-4)}</b></strong> <button data-copy-it="${p.shk}"><img src="copy.svg"></button><p>${p.name}</p><p>Размер: 0</p><p>Баркод: ${200000000000+Number(p.shk)} <button data-copy-it="${200000000000+Number(p.shk)}"><img src="copy.svg"></button></p><p>Комплектация: -</p><span class="it-tag">${p.check ? "Проверьте до примерки" : "Не требует проверки"}</span>${actions?'<div class="it-actions"><button data-skip="'+p.shk+'" '+(p.check?'disabled':'')+'>Не сканировать</button><button data-missing="'+p.shk+'">Не могу найти</button></div>':''}</div></article>`;
-    order.innerHTML=`<div class="it-grid"><section><div class="it-heading">Отсканируйте товары перед примеркой: <b>${done} из ${products.length}</b></div>${special && !products.some(p => p.check)?'<div class="it-info"><button data-dismiss-it>×</button><b><i class="it-info-icon">i</i> Особые условия проверки товаров</b><p>Товары в этом заказе не надо проверять до примерки</p></div>':''}<div class="it-cell">Ячейка: <strong>${customer.cell}</strong></div>${scanNotice?'<div class="it-notice '+(scanError?'error':'')+'">'+scanNotice+'</div>':''}<div class="it-list">${scannedOrder.length?scannedOrder.slice().reverse().map(p=>card(p,false)).join(''):'<div class="it-qr-area"><div class="rw-prep-qr"><img src="good_qr.svg"><span></span></div></div>'}</div></section><section><h2>Список товаров для сканирования:</h2><div class="it-unpaid">Есть неоплаченные товары</div><div class="it-tabs"><button data-filter-it="all" class="${!unpaidOnly?'selected':''}">Все товары (${remaining.length})</button><button data-filter-it="unpaid" class="${unpaidOnly?'selected':''}">Неоплаченные (${remaining.length})</button></div><div class="it-list">${remaining.map(p=>card(p,true)).join('')}</div><button data-skip-all class="it-next" ${remaining.every(p => p.check) ? "disabled" : ""}>${remaining.length?'Пропустить все':'Продолжить'}</button></section></div>`;
-    order.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.dismissIt!==undefined){special=false;renderOrder()}else if(d.filterIt){unpaidOnly=d.filterIt==='unpaid';renderOrder()}else if(d.copyIt){navigator.clipboard?.writeText(d.copyIt)}else if(d.skip||d.missing){const p=products.find(p=>p.shk===(d.skip||d.missing));states.set(p.shk,d.skip?'checked':'missing');if(d.skip)scannedOrder.push(p);renderOrder()}else if(d.skipAll!==undefined){remaining.filter(p=>!p.check).forEach(p=>states.set(p.shk,'checked'));renderOrder()}else if(d.detail){const p=products.find(p=>p.shk===d.detail);const dlg=document.createElement('dialog');dlg.className='it-detail';const meta=[p.price,p.price,'—'];const barcode=200000000000+Number(p.shk);const received=new Date(Date.now()-86400000).toLocaleString('ru-RU').replace(',',' в');dlg.innerHTML='<button data-close aria-label="Закрыть">×</button><div class="it-detail-photo">'+picture(p)+'<span class="it-detail-return '+(p.returnable?'':'no-return')+'" title="'+(p.returnable?'Возвратный товар':'Невозвратный товар')+'">'+(p.returnable?'↶':'×')+'</span><span class="it-detail-count">1/1</span></div><section><div class="it-detail-body"><span class="it-detail-status">Не оплачен</span><p><label>Время приемки:</label> '+received+'</p><p><label>Ячейка:</label> '+customer.cell+'　<label>Штрихкод:</label> '+p.shk+' <button class="it-detail-copy" data-detail-copy="'+p.shk+'" title="Скопировать"><img src="copy.svg" alt="Скопировать"></button></p><div class="it-detail-price">'+meta[0]+' ₽ <del>'+meta[1]+' ₽</del></div><h2>'+p.name+'</h2><p><label>Баркод:</label> '+barcode+' <button class="it-detail-copy" data-detail-copy="'+barcode+'" title="Скопировать"><img src="copy.svg" alt="Скопировать"></button></p><p><label>Габариты:</label> '+meta[2]+'</p><p><label>Комплектация:</label> -</p></div><div class="it-detail-site">Посмотреть информацию о товаре на сайте</div></section>';dlg.querySelectorAll('[data-detail-copy]').forEach(btn=>btn.onclick=()=>navigator.clipboard?.writeText(btn.dataset.detailCopy));document.body.append(dlg);dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();dlg.showModal()}};
+    const card=(p,actions)=>`<article class="it-card"><div class="it-photo">${issuePicture(p)}<button data-detail="${p.shk}" aria-label="Увеличить"><span class="it-zoom"></span></button></div><div><strong>${p.shk.slice(0,-4)} <b>${p.shk.slice(-4)}</b></strong> <button data-copy-it="${p.shk}"><img src="copy.svg"></button><p>${p.name}</p><p>Размер: 0</p><p>Баркод: ${200000000000+Number(p.shk)} <button data-copy-it="${200000000000+Number(p.shk)}"><img src="copy.svg"></button></p><p>Комплектация: -</p><span class="it-tag">${p.check ? "Проверьте до примерки" : "Не требует проверки"}</span>${actions?'<div class="it-actions"><button data-skip="'+p.shk+'" '+(p.check?'disabled':'')+'>Не сканировать</button><button data-missing="'+p.shk+'">Не могу найти</button></div>':''}</div></article>`;
+    order.innerHTML=`${issueRail()}<div class="it-grid"><section><div class="it-heading">Отсканируйте товары перед примеркой: <b>${done} из ${products.length}</b></div>${special && !products.some(p => p.check)?'<div class="it-info"><button data-dismiss-it>×</button><b><i class="it-info-icon">i</i> Особые условия проверки товаров</b><p>Товары в этом заказе не надо проверять до примерки</p></div>':''}<div class="it-cell">Ячейка: <strong>${customer.cell}</strong></div>${scanNotice?'<div class="it-notice '+(scanError?'error':'')+'">'+scanNotice+'</div>':''}<div class="it-list">${scannedOrder.length?scannedOrder.slice().reverse().map(p=>card(p,false)).join(''):'<div class="it-qr-area"><div class="rw-prep-qr"><img src="good_qr.svg"><span></span></div></div>'}</div></section><section><h2>Список товаров для сканирования:</h2><div class="it-unpaid">Есть неоплаченные товары</div><div class="it-tabs"><button data-filter-it="all" class="${!unpaidOnly?'selected':''}">Все товары (${remaining.length})</button><button data-filter-it="unpaid" class="${unpaidOnly?'selected':''}">Неоплаченные (${remaining.length})</button></div><div class="it-list">${remaining.map(p=>card(p,true)).join('')}</div><button data-skip-all class="it-next" ${remaining.every(p => p.check) ? "disabled" : ""}>${remaining.length?'Пропустить все':'Продолжить'}</button></section></div>`;
+    order.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.handover==='next'){identified=false;open(activeTab)}else if(d.handover?.startsWith('order:')){identify(d.handover.slice(6))}else if(d.dismissIt!==undefined){special=false;renderOrder()}else if(d.filterIt){unpaidOnly=d.filterIt==='unpaid';renderOrder()}else if(d.copyIt){navigator.clipboard?.writeText(d.copyIt)}else if(d.skip||d.missing){const p=products.find(p=>p.shk===(d.skip||d.missing));states.set(p.shk,d.skip?'checked':'missing');if(d.missing)handoverMenu=p.shk;if(d.skip)scannedOrder.push(p);renderOrder()}else if(d.skipAll!==undefined){remaining.filter(p=>!p.check).forEach(p=>states.set(p.shk,'checked'));renderOrder()}else if(d.detail){showIssueDetail(products.find(p=>p.shk===d.detail));}};
   }
 
   function renderHandover() {
@@ -91,43 +129,52 @@ window.customerTraining = (() => {
     const money = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
     const icon = (src, label) => '<img src="' + src + '" alt="' + label + '" title="' + label + '">';
     const button = (action, label, cls = '', disabled = false) => '<button type="button" class="' + cls + '" data-handover="' + action + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
-    const side = () => '<div class="ho-clients" role="navigation" aria-label="Учебные заказы">' + customers.map(c => button('order:' + c.phone, (c.courier ? icon('courier-backpack.svg', 'Курьер') : '') + c.cell, c === customer ? 'active' : '')).join('') + '</div>';
+
     order.onclick = null;
     if (completed) {
-      order.innerHTML = '<div class="ho-shell">' + side() + '<div class="ho-summary"><h2>Итоги работы с заказом</h2><dl>' +
+      order.innerHTML = '<div class="ho-shell">' + issueRail() + '<div class="ho-summary"><h2>Итоги работы с заказом</h2><dl>' +
         (courier ? '<div><dt>ID курьера</dt><dd>' + customer.qr + '</dd></div><div><dt>Ячейка</dt><dd>' + customer.cell + '</dd></div>' : '<div><dt>Оплачено</dt><dd>' + money(completedAmount) + '</dd></div>') +
         '<div><dt>Выдано</dt><dd>' + products.filter(p => states.get(p.shk) === 'issued').length + '</dd></div>' +
         (courier ? '' : '<div><dt>Отменено</dt><dd>' + products.filter(p => ['refused', 'defect'].includes(states.get(p.shk))).length + '</dd></div>') +
         '<div><dt>' + (courier ? 'Не найдено' : 'Надо найти') + '</dt><dd>' + products.filter(p => states.get(p.shk) === 'missing').length + '</dd></div></dl>' +
+        (!courier ? '<div class="ho-info ho-summary-note"><img src="info_circle.svg" alt=""><div>Не торопитесь сразу после выдачи сканировать отменённые товары в возвратную коробку. Клиент может передумать и забрать товар до его добавления в коробку.</div></div>' + button('returns', 'Перейти к возврату', 'ho-soft') : '') +
         (courier && !ratingDone ? '<h3>Оцените курьера</h3><div class="ho-rating">' + [1, 2, 3, 4, 5].map(n => button('rate:' + n, icon(n <= rating ? 'star-filled.svg' : 'star-empty.svg', n + ' из 5'))).join('') + '</div><textarea aria-label="Комментарий к оценке"></textarea><div>' + button('skip-rating', 'Пропустить', 'ho-soft') + button('submit-rating', 'Отправить', 'ho-primary', !rating) + '</div>' : button('next', 'Следующий клиент', 'ho-primary')) + '</div></div>';
     } else {
       const cards = products.map(p => {
         const status = states.get(p.shk);
         const refusing = ['refuse', 'missing', 'defect'].includes(status);
-        const locked = !status && !courier || status === 'missing' || status === 'defect';
+        const locked = (!status && !courier) || status === 'missing' || status === 'defect';
         const opened = handoverMenu === p.shk;
-        return '<article class="ho-card ' + (refusing ? 'ho-refusing' : '') + '"><div class="ho-image">' + picture(p) +
+        return '<article class="ho-card ' + (refusing ? 'ho-refusing' : '') + '"><div class="ho-image ' + (opened ? 'ho-menu-open' : '') + '">' + issuePicture(p) +
           '<div class="ho-decisions">' + button('issue:' + p.shk, 'Выдать', refusing ? '' : 'ho-green', locked) +
           button('refuse:' + p.shk, 'Отменить', refusing ? 'ho-red' : '', locked) + '</div>' +
-          '<div class="ho-badges">' + icon(p.returnable ? 'return-arrow.svg' : 'no-return.svg', p.returnable ? 'Возвратный товар' : 'Невозвратный товар') +
-          icon(p.check ? 'checkInfoPurple.png' : 'check_list.png', p.check ? 'Проверьте товар перед примеркой' : 'Не требует проверки') + '</div>' +
+          '<div class="ho-badges">' + '<span class="ho-badge ' + (p.returnable ? 'ho-returnable' : 'ho-nonreturnable') + '">' +
+          icon(p.returnable ? 'return-arrow.svg' : 'no-return.svg', p.returnable ? 'Возвратный товар' : 'Невозвратный товар') + '</span>' +
+          (courier ? '' : '<span class="ho-badge ' + (p.check ? 'ho-must-check' : 'ho-can-skip') + '">' + icon('customer-package-box.svg', p.check ? 'Проверьте товар перед примеркой' : 'Не требует проверки') + '</span>') + '</div>' +
           (!courier ? '<span class="ho-unpaid">Не оплачен</span>' : '') + (refusing ? '<span class="ho-refusal">' + (status === 'defect' ? 'Брак' : 'Отказ') + '</span>' : '') +
           (status === 'missing' ? '<strong class="ho-stamp">НАДО НАЙТИ</strong>' : '') +
           '<div class="ho-card-actions">' + (opened ? (status === 'missing' ? button('found:' + p.shk, 'Получилось найти', 'ho-found') : button('missing:' + p.shk, 'Не могу найти', 'ho-danger') + (status === 'refuse' ? button('defect:' + p.shk, 'Отметить брак', 'ho-danger') : '')) : '') +
-          '<div>' + button('menu:' + p.shk, opened ? '×　Скрыть' : '⋮　Действия с товаром', opened ? 'ho-hide' : '') + button('detail:' + p.shk, icon('zoom.svg', 'Увеличить')) + '</div></div></div>' +
-          '<div class="ho-data"><strong>' + p.shk.slice(0, -4) + ' ' + p.shk.slice(-4) + '</strong> ' + button('copy:' + p.shk, icon('copy.svg', 'Скопировать ШК')) +
-          '<p>' + p.name + '</p><b>' + money(p.price) + '</b><p>Баркод: ' + (200000000000 + Number(p.shk)) + '</p><p>Комплектация: 1 шт.</p></div></article>';
+          '<div>' + (courier ? '' : button('menu:' + p.shk, opened ? '×　Скрыть' : '⋮　Действия с товаром', opened ? 'ho-hide' : 'ho-item-menu')) + button('detail:' + p.shk, icon('zoom.svg', 'Увеличить')) + '</div></div></div>' +
+          '<div class="ho-data"><div class="ho-code"><strong><span>' + p.shk.slice(0, -4) + '</span> ' + p.shk.slice(-4) + '</strong>' + button('copy:' + p.shk, icon('copy.svg', 'Скопировать ШК'), 'ho-copy') + '</div>' +
+          '<p>' + p.name + '</p><b class="ho-price">' + (customer.star || courier ? icon('wallet.svg', '') : '') + money(p.price) + '</b><p><label>Размер:</label> ' + handoverSizes[issueCatalog.indexOf(p)] + '　<label>Цвет:</label> ' + handoverColors[issueCatalog.indexOf(p)] +
+          '</p><p><label>Баркод:</label> ' + (200000000000 + Number(p.shk)) + button('copy:' + (200000000000 + Number(p.shk)), icon('copy.svg', 'Скопировать баркод'), 'ho-copy') + '</p><p><label>Комплектация:</label> 1 шт.</p></div></article>';
       }).join('');
-      order.innerHTML = '<div class="ho-shell">' + side() + '<div class="ho-order" role="complementary">' +
-        (courier ? '<div>ID курьера<br><b>' + customer.qr + '</b></div>' : '<div>Клиент ' + (customer.star ? icon('vip.png', 'Клиент со звёздочкой') : '') + '</div>') +
+      const controls = '<div class="ho-controls">' +
+        button('finish', courier ? 'Выдать' : available.length ? 'Оплатить и выдать' : 'Провести отмену', available.length ? 'ho-primary' : 'ho-outline') +
+        button('pause', 'Снять с примерки', 'ho-outline') + '</div>';
+      const needsCheck = products.some(p => p.check);
+      order.innerHTML = '<div class="ho-shell ' + (courier ? 'ho-courier' : '') + '">' + issueRail() + '<div class="ho-main">' +
+        (courier ? '<div class="ho-courier-header"><div>' + icon('courier-backpack.svg', '') + ' ID курьера<br><strong>' + customer.qr + '</strong></div>' + controls + '</div>' : '') +
+        '<div class="ho-workspace"><div class="ho-order" role="complementary">' +
+        (courier ? '' : '<div class="ho-client"><div>Клиент<br><strong>+7 (***) ••• ' + customer.phone.slice(0, 2) + ' ' + customer.phone.slice(2) + '</strong></div>' + (customer.star ? '<span>' + icon('vip.png', 'Клиент со звёздочкой') + '</span>' : '') + '</div>') +
         '<div class="ho-cell"><small>Ячейка</small><strong>' + customer.cell + '</strong></div>' +
-        '<p>Товаров<strong>' + available.length + ' из ' + products.length + '</strong></p><p>Пакетов<strong>' + bags.length + '</strong></p>' +
-        (courier ? '<div class="ho-info">Рекомендуемое количество пакетов для выдачи: средний пакет — 1</div>' :
-          button('bags', '+', 'ho-plus') + '<p>К оплате<strong>' + money(amount) + '</strong>' + button('payment', 'Детали оплаты ›', 'ho-link') + '</p>') +
-        '<div class="ho-controls">' + button('finish', courier ? 'Выдать' : available.length ? 'Оплатить и выдать' : 'Провести отмену', available.length ? 'ho-primary' : 'ho-outline') + button('pause', 'Снять с примерки', 'ho-outline') + '</div></div>' +
-        '<section class="ho-work">' + (!courier && !bannerHidden ? '<div class="ho-info ' + (products.some(p => p.check) ? 'ho-warm' : '') + '">' + button('dismiss', '×') + '<b>Особые условия проверки товаров</b><br>' + (products.some(p => p.check) ? 'Некоторые товары нужно проверить до примерки' : 'Товары в этом заказе не надо проверять до примерки') + '</div>' : '') +
-        (!courier ? '<div class="ho-bulk">' + button('all-issue', 'Выдать все', 'ho-soft') + button('all-refuse', 'Отменить все') + '</div>' : '') +
-        '<div class="ho-grid">' + cards + '</div></section></div>';
+        '<p>Товаров<strong>' + available.length + ' из ' + products.length + '</strong></p><p class="ho-packets">Пакетов<strong>' + bags.length + '</strong>' +
+        (courier ? '' : button('bags', '+', 'ho-plus')) + '</p>' +
+        (courier ? '<div class="ho-info"><b>Рекомендуемое количество пакетов для выдачи:</b><br>Средний пакет: 1</div>' :
+          '<p>К оплате<strong class="' + (customer.star ? 'ho-wallet' : '') + '">' + (customer.star ? icon('wallet.svg', '') : '') + money(amount) + '</strong>' + button('payment', 'Детали оплаты ›', 'ho-link') + (customer.star ? icon('wallet.svg', '') : '') + '</p>' + controls) + '</div>' +
+        '<section class="ho-work">' + (!courier && !bannerHidden ? '<div class="ho-info ' + (needsCheck ? 'ho-warm' : '') + '">' + icon(needsCheck ? 'notification_bell.svg' : 'info_circle.svg', '') + button('dismiss', '×') + '<div><b>Особые условия проверки товаров</b><br>' + (needsCheck ? 'Не все товары из этого заказа надо проверять до примерки' : 'Товары в этом заказе не надо проверять до примерки') + '</div></div>' : '') +
+        (!courier ? '<div class="ho-bulk">' + button('all-issue', 'Выдать все', products.every(p => available.includes(p)) ? 'ho-soft' : '') + button('all-refuse', 'Отменить все') + '</div>' : '') +
+        '<div class="ho-grid">' + cards + '</div></section></div></div></div>';
     }
 
     const modal = (title, body, confirm, action) => {
@@ -137,7 +184,9 @@ window.customerTraining = (() => {
         (confirm ? '<footer><button class="ho-soft">Отменить</button><button class="ho-primary">' + confirm + '</button></footer>' : '');
       dialog.querySelector('.ho-close').onclick = () => dialog.close();
       if (confirm) {
-        dialog.querySelector('footer .ho-soft').onclick = () => dialog.close();
+        const cancel = dialog.querySelector('footer .ho-soft');
+        if (confirm === 'Да, найду его позже') cancel.textContent = 'Не надо';
+        cancel.onclick = () => dialog.close();
         dialog.querySelector('footer .ho-primary').onclick = () => { dialog.close(); action(); };
       }
       dialog.addEventListener('close', () => dialog.remove(), {once: true});
@@ -168,14 +217,12 @@ window.customerTraining = (() => {
           break;
         case 'found': states.set(id, 'refuse'); handoverMenu = ''; break;
         case 'missing':
-          modal('Отметить товар как утерянный?', '<p>У вас будет 48 часов на поиск. Клиента можно отпустить.</p><p>Если найдёте товар, отсканируйте его в разделе «Приёмка».</p><details><summary>Как быть, если у товара истекает срок хранения</summary><p>Если осталось меньше 2 дней, отметьте товар как утерянный. Тогда срок продлится ещё на 48 часов.</p></details>', 'Да, найду его позже', () => {states.set(id, 'missing'); renderOrder();});
+          modal('Отметить товар как утерянный?', '<p>У вас будет 48 часов на поиск. Клиента можно отпустить.</p><p>Если найдёте товар, отсканируйте его в разделе «Приёмка». Мы отправим уведомление покупателю о том, что его можно забрать.</p><details><summary>Как быть, если у товара истекает срок хранения</summary><p>Если осталось меньше 2 дней, отметьте товар как утерянный. Тогда срок продлится ещё на 48 часов.</p></details>', 'Да, найду его позже', () => {states.set(id, 'missing'); renderOrder();});
           return;
         case 'defect':
           modal('Отметить товар ' + id + ' как бракованный?', '', 'Подтвердить', () => { states.set(id, 'defect'); handoverMenu = ''; renderOrder(); });
           return;
-        case 'detail':
-          modal(p.name, '<div class="ho-detail">' + picture(p) + '<div><p>Ячейка: ' + customer.cell + '</p><p>Штрихкод: ' + id + '</p><strong>' + money(p.price) + '</strong><p>Баркод: ' + (200000000000 + Number(id)) + '</p><p>' + (p.returnable ? 'Возвратный товар' : 'Невозвратный товар') + '</p></div></div>');
-          return;
+        case 'detail': showIssueDetail(p); return;
         case 'payment':
           modal('Детали оплаты', '<dl class="ho-payment"><div><dt>WB кошелёк</dt><dd>' + (customer.star ? money(amount) : '0 ₽') + '</dd></div><div><dt>Другие способы</dt><dd>' + (customer.star ? '0 ₽' : money(amount)) + '</dd></div><div><dt>Итого</dt><dd>' + money(amount) + '</dd></div></dl>');
           return;
@@ -199,6 +246,7 @@ window.customerTraining = (() => {
           completed = true;
           if (available.length) trainingAudio.play('woman/thanks_for_order_rate_pickpoint', {setting: 'phrase-0'});
           break;
+        case 'returns': nav.querySelector('[aria-label="Возврат"]').click(); return;
         case 'pause':
         case 'next':
           identified = false;
