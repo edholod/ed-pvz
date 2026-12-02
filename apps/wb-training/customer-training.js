@@ -229,7 +229,7 @@ window.customerTraining = (() => {
   function renderWorkspace(message=''){
     badge.textContent=String(pending().length);const sideCount=sidebar.querySelector(".rw-side-count");if(sideCount){sideCount.textContent=pending().length;sideCount.hidden=!pending().length;}
     sidebar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
-    if(mode==='Картон'){renderCarton();return} if(mode==='Товары'){
+    if(mode==='Утиль'){workspace.innerHTML='<div class="rw-util-layout"><div class="rw-summary"><div class="rw-count">Количество товаров<strong>0</strong></div><button class="rw-primary" disabled>Утилизировать</button></div><div class="rw-util-empty"><img src="utilization.png" alt=""><span>Товаров к утилизации нет</span></div></div>';return} if(mode==='Картон'){renderCarton();return} if(mode==='Товары'){
       let items=pending().filter(p=>(filter==='Все товары'||p.status===filter)&&(!hideExtra||!p.extra));
       if(sort==='По возрастанию ячейки')items.sort((a,b)=>a.cell-b.cell);
       if(sort==='По убыванию ячейки')items.sort((a,b)=>b.cell-a.cell);
@@ -506,6 +506,14 @@ window.customerTraining = (() => {
 .rw-carton-buttons .rw-carton-back{background:#edd7fb;color:#a832ff}
 .rw-carton-buttons .rw-changes-close{margin:0}
 .rw-carton-buttons .rw-changes-close:disabled{opacity:.45;cursor:default}
+
+#wb-home .rw-util-layout{background:#fff;border-radius:12px;min-height:calc(100vh - 67px);box-sizing:border-box;padding:16px 12px;display:grid;grid-template-columns:195px minmax(0,1fr);gap:24px}
+#wb-home .rw-util-layout .rw-count{height:96px;box-sizing:border-box;padding:14px 12px;border-radius:12px;font-size:16px}
+#wb-home .rw-util-layout .rw-count strong{font-size:40px;line-height:1.2}
+#wb-home .rw-util-layout .rw-primary{width:100%;height:48px;margin:16px 0 0;border:0;border-radius:28px;background:#d7a4fa;color:#f4e3ff;font-weight:600;cursor:default;opacity:1;pointer-events:none}
+#wb-home .rw-util-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 0 12px;font-size:18px;color:#222}
+#wb-home .rw-util-empty img{width:200px;height:200px;object-fit:contain}
+@media(max-width:700px){#wb-home .rw-util-layout{grid-template-columns:1fr;min-height:70vh}#wb-home .rw-util-empty{min-height:300px}}
 `;document.head.append(style);
   function open(label) {
     activeTab = label;
