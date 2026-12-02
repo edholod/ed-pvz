@@ -236,12 +236,54 @@ window.customerTraining = (() => {
     }else workspace.innerHTML='<div class="rw-empty"><p>Учебный сценарий этого раздела пока не добавлен.</p></div>';
     const status=document.createElement('p');status.setAttribute('role','status');status.textContent=message;workspace.prepend(status);
   }
+
+  let crStep=1,crProduct=null,crNotice='',crAdded=0;
+  const crDone=new Set();
+  const cr=document.createElement('div');cr.className='cr-flow';returns.append(cr);
+  returns.classList.add('cr-return');
+  function crStart(){workspace.hidden=true;returns.hidden=false;crStep=1;crProduct=null;crNotice='';crAdded=0;crRender()}
+  function crScan(code){
+    if(crStep===1){if(code!==customer.qr){crNotice='QR-код клиента не найден';crRender();return}crStep=2;crNotice='';crRender();return}
+    if(crStep!==2)return;
+    const p=products.find(p=>p.shk===code||String(200000000000+Number(p.shk))===code);
+    if(!p||crDone.has(p.shk)||states.get(p.shk)==='returned'){crNotice='Товар не найден или уже возвращён';crRender();return}
+    crProduct=p;crStep=3;crNotice='';crRender();
+  }
+  function crAllowed(){return crProduct?.returnable&&states.get(crProduct.shk)==='issued'}
+  function crRender(){
+    const p=crProduct,allowed=crAllowed();
+    const qr='<div class="rw-prep-qr"><img src="good_qr.svg" alt="Учебный QR"><span></span></div>';
+    cr.innerHTML='<button data-cr="list" class="cr-back">← Вернуться к списку возвратов</button><main><div class="cr-steps">'+[1,2,3].map(n=>'<i class="'+(n<crStep?'done':n===crStep?'current':'')+'">'+(n<crStep?'✓':n)+'</i>').join('')+'</div><h2>'+(crStep===1?'Отсканируйте QR из клиентского приложения':crStep===2?(crAdded?'Отсканируйте следующий товар':'Отсканируйте товар'):'Проверьте и добавьте товар к списку возвратов')+'</h2>'+
+    (crNotice?'<div class="cr-info '+(crNotice.startsWith('Товар добавлен')?'ok':'bad')+'">'+crNotice+'</div>':'')+
+    (crStep===1?'<div class="cr-info">ⓘ　Отсканируйте QR-код из "Доставок" или из раздела "Возврат товара" в клиентском приложении</div><div class="cr-phone"><div>Wildberries</div><section>QR-код для доставок<img src="good_qr.svg"><small>Покажите код сотруднику пункта выдачи</small><b>Закрыть</b></section></div>':crStep===2?(!crAdded?'<div class="cr-info">ⓘ　Отсканируйте стикер на упаковке либо QR-код товара из клиентского приложения.</div>':'')+qr+'<button class="cr-soft" data-cr="manual">На товаре нет штрихкода</button>':'<div class="cr-info"><b>ⓘ　Особые условия проверки товаров</b><p>При возврате проверить только на подмену</p></div><div class="cr-info '+(allowed?'ok':'bad')+'"><b>Статус товара '+p.shk+'</b><p>'+(allowed?'Товар можно вернуть':!p.returnable?'Товар не подлежит возврату':'Товар не был выдан клиенту')+'</p></div><article class="cr-card"><div>'+picture(p)+'<button data-cr="detail" aria-label="Увеличить">⊕</button></div><section><strong>'+p.shk.slice(0,-4)+' <b>'+p.shk.slice(-4)+'</b></strong> <button data-cr="copy">▢</button><p>'+p.name+'</p><p>Размер: 0</p><p>Баркод: '+(200000000000+Number(p.shk))+'</p></section></article>')+'</main>'+(crStep===3?'<footer><button class="cr-soft" data-cr="cancel">Отменить</button><button class="cr-primary" data-cr="add" '+(allowed?'':'disabled')+'>Добавить товар</button></footer>':'');
+  }
+  cr.onclick=e=>{const b=e.target.closest('[data-cr]');if(!b)return;switch(b.dataset.cr){
+    case 'list':showWorkspace();break;
+    case 'cancel':crStep=2;crProduct=null;crNotice='';crRender();break;
+    case 'manual':{const d=document.createElement('dialog');d.innerHTML='<form method="dialog"><h2>На товаре нет штрихкода</h2><input name="code" placeholder="Введите учебный штрихкод или баркод" required><button value="ok">Найти товар</button><button value="cancel" formnovalidate>Отменить</button></form>';document.body.append(d);d.onclose=()=>{if(d.returnValue==='ok')crScan(d.querySelector('input').value.trim());d.remove()};d.showModal();break}
+    case 'copy':navigator.clipboard?.writeText(crProduct.shk);break;
+    case 'detail':{const p=crProduct,d=document.createElement('dialog');d.className='it-detail';d.innerHTML='<button data-close>×</button><div class="it-detail-photo">'+picture(p)+'<span class="it-detail-return">↶</span><span class="it-detail-count">1/1</span></div><section><div class="it-detail-body"><p><label>Последнее изменение:</label> '+new Date().toLocaleString('ru-RU')+'</p><p><label>Ячейка:</label> '+customer.cell+'　<label>Штрихкод:</label> '+p.shk+'</p><h2>'+p.name+'</h2><p>Размер: 0</p><p>Баркод: '+(200000000000+Number(p.shk))+'</p><p>Комплектация: -</p></div></section>';document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();break}
+    case 'add':if(!crAllowed())return;states.set(crProduct.shk,'returned');crDone.add(crProduct.shk);{const existing=catalog.find(p=>p.shk===crProduct.shk);if(existing){existing.status='Возврат из дома';existing.kind='Все товары';for(const box of boxes)box.items=box.items.filter(x=>x!==existing.shk)}else catalog.push({...crProduct,cell:customer.cell,status:'Возврат из дома',kind:'Все товары'})}crAdded++;badge.textContent=String(pending().length);sidebar.querySelector('.rw-side-count').textContent=String(pending().length);crStep=2;crProduct=null;crNotice='Товар добавлен к списку возвратов. Отсканируйте следующий товар или вернитесь к списку возвратов';crRender();trainingAudio.play('woman/return_accepted',{setting:'phrase-2-3'});break;
+  }};
+  const crStyle=document.createElement('style');crStyle.textContent=`
+#wb-home .cr-return{width:100%;max-width:none;box-sizing:border-box;padding:0;background:white;text-align:left;border-radius:12px;min-height:calc(100vh - 90px)}
+#wb-home .cr-return>:not(.cr-flow){display:none!important}
+#wb-home .cr-flow{position:relative;min-height:calc(100vh - 90px);display:flex;flex-direction:column;padding:24px 28px 0;box-sizing:border-box;color:#222}
+#wb-home .cr-back{align-self:flex-start;border:0;background:none;color:#222;font:inherit;cursor:pointer}
+#wb-home .cr-flow main{width:min(630px,100%);margin:36px auto 24px;text-align:center;flex:1}
+.cr-steps{display:flex;justify-content:center;gap:25px;margin-bottom:20px}.cr-steps i{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#efdafa;color:#c58af1;font-style:normal;font-weight:600;box-sizing:border-box}.cr-steps i:not(:last-child):after{content:'';position:absolute;left:100%;width:25px;height:2px;background:#d9b4f7}.cr-steps .current{border:2px solid #a832ff;color:#a832ff}.cr-steps .done{background:#a832ff;color:white}
+#wb-home .cr-flow h2{font-size:24px;line-height:30px;margin:0 0 16px;font-weight:600}.cr-info{background:#dfeafa;border:1px solid #3986dd;border-radius:16px;padding:13px 18px;text-align:left;font-size:17px;line-height:26px;margin:8px 0}.cr-info p{margin:4px 0 0}.cr-info.ok{background:#eaffef;border-color:#159657}.cr-info.bad{background:#ffe9ed;border-color:#c90032}.cr-phone{width:170px;height:350px;border:6px solid #222;border-radius:30px;background:#371052;margin:16px auto;box-sizing:border-box;padding:20px 8px;color:white}.cr-phone section{background:white;color:#222;margin-top:55px;padding:12px 6px;border-radius:5px;font-size:12px}.cr-phone img{width:80px;display:block;margin:10px auto}.cr-phone b{display:block;background:#a832ff;color:white;margin-top:10px;padding:5px}.cr-phone small{display:block}
+#wb-home .cr-flow .rw-prep-qr{width:225px;height:240px;margin:24px auto 40px}.cr-flow .rw-prep-qr img{width:160px;height:160px;filter:brightness(0)}
+#wb-home .cr-flow button.cr-soft,#wb-home .cr-flow button.cr-primary{border:0;border-radius:24px;padding:14px 28px;font:inherit;font-weight:600;cursor:pointer;background:#efdafa;color:#a832ff}#wb-home .cr-flow button.cr-primary{background:#a832ff;color:white}#wb-home .cr-flow button:disabled{opacity:.45;cursor:default}
+.cr-card{display:grid;grid-template-columns:26% 1fr;gap:24px;text-align:left;border-radius:12px;box-shadow:0 4px 20px #0001;overflow:hidden;margin-top:16px}.cr-card>div{position:relative;background:#eef0f3;aspect-ratio:3/4;display:grid;place-items:center}.cr-card svg{width:100%}.cr-card>div button{position:absolute;bottom:12px;right:12px;border:0;border-radius:50%;background:white;font-size:24px}.cr-card section{padding:16px 8px}.cr-card strong{font-size:24px;color:#777}.cr-card strong b{color:#222}.cr-card p{margin:8px 0}.cr-card section button{border:0;background:none}.cr-flow footer{display:flex;justify-content:center;gap:16px;padding:12px 0 20px;border-top:1px solid #f5f5f5}.cr-flow footer button{width:min(292px,45%)}
+`;document.head.append(crStyle);
+
   function showWorkspace(){returns.hidden=true;workspace.hidden=false;sidebar.hidden=false;renderWorkspace()}
   sidebar.onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;showWorkspace();if(mode==='WB MP')showMpGuide()};
   workspace.onchange=e=>{if(e.target.name==='rw-package'&&preparation){preparation.size=e.target.value;return}if(e.target.matches('[data-filter]'))filter=e.target.value;if(e.target.matches('[data-sort]'))sort=e.target.value;if(e.target.matches('[data-extra]'))hideExtra=e.target.checked;renderWorkspace()};
   workspace.onclick=e=>{if(e.target.closest('[data-prep-back]')){preparation=null;renderWorkspace();return}const trigger=e.target.closest('[data-dropdown]');if(trigger){const menu=trigger.nextElementSibling,open=menu.hidden;closeReturnMenus();menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));return}const choice=e.target.closest('[data-choice]');if(choice){if(choice.dataset.choice==='filter')filter=choice.dataset.value;else sort=choice.dataset.value;renderWorkspace();return}const copy=e.target.closest('[data-box-copy]');if(copy){navigator.clipboard?.writeText(copy.dataset.boxCopy).catch(()=>{});return}const b=e.target.closest('button');if(!b)return;
     if(mode==='Картон'){if(b.hasAttribute('data-carton-create')&&cartonAvailable>0)createCarton();if(b.dataset.cartonId){cartonSelected=b.dataset.cartonId;renderWorkspace()}if(b.hasAttribute('data-carton-label')){const a=document.createElement('a');const u=URL.createObjectURL(new Blob(['Учебная коробка картона '+cartonSelected],{type:'text/plain'}));a.href=u;a.download='training-carton-'+cartonSelected+'.txt';a.click();URL.revokeObjectURL(u)}return}
-    if(b.hasAttribute('data-dismiss-warning')){warningDismissed=true;b.closest('.rw-warning').hidden=true;return} if(b.hasAttribute('data-client')){workspace.hidden=true;returns.hidden=false;return}
+    if(b.hasAttribute('data-dismiss-warning')){warningDismissed=true;b.closest('.rw-warning').hidden=true;return} if(b.hasAttribute('data-client')){crStart();return}
     if(b.dataset.zoom||b.dataset.action){const p=catalog.find(x=>x.shk===(b.dataset.zoom||b.dataset.action));const d=document.createElement('dialog');d.innerHTML='<h2>'+p.name+'</h2>'+(b.dataset.zoom?picture(p):'<p>ШК: '+p.shk+'</p><p>'+p.status+'</p>')+'<button>Закрыть</button>';d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();return}if(b.dataset.category){category=b.dataset.category;selected=null}
     if(b.dataset.box)selected=b.dataset.box;
     if(b.hasAttribute('data-new')){selected=null;renderWorkspace('Отсканируйте наклейку TRBX для создания коробки');return}
@@ -551,7 +593,7 @@ window.customerTraining = (() => {
   function scanContext() {
     if (!workspace.hidden&&preparation) return {panel:workspace,options:[['99000000001','Новый учебный стикер']],scan:scanWorkspace};
     if (!workspace.hidden) return {panel:workspace,options:[['TRBX'+String(Math.max(999,...boxes.map(b=>Number(b.id)||999))+1),'Новая учебная коробка'],...boxes.map(b=>[b.id,'Учебная коробка']),...pending().map(p=>[p.shk,p.name])],scan:scanWorkspace};
-    if (!returns.hidden) return { panel: returns, options: products.map(({shk, name}) => [shk, name]), scan: checkReturn };
+    if (!returns.hidden) return {panel:returns,options:crStep===1?[[customer.qr,'QR учебного клиента']]:products.map(({shk,name})=>[shk,name]),scan:crScan};
     if (activeTab !== 'Выдача') return null;
     if (!identified || completed) {
       return { panel: identified ? issue : landing, options: [[customer.qr, 'QR учебного клиента']], scan: identify };
