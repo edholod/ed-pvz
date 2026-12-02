@@ -281,6 +281,7 @@ window.customerTraining = (() => {
   .rw-actions{display:flex;gap:8px}.rw-actions button{border:1px solid #444;border-radius:24px;font-size:15px!important;color:#222!important;padding:10px!important}.rw-actions button:first-child{flex:1}
   .rw-card>small button{display:inline;padding:0!important}
   .rw-summary h2{font-size:26px;margin:6px 0}.rw-summary [data-label]{display:block;margin-left:auto;background:white}
+  @media(hover:hover){#wb-home .return-workspace .rw-primary[data-client]:hover{background:#b451f5;color:#fff}}#wb-home .return-workspace .rw-primary[data-client]{transition:background-color .12s ease}
   `;document.head.append(style);
   function open(label) {
     activeTab = label;
