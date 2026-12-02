@@ -106,8 +106,8 @@ window.customerTraining = (() => {
     const state = states.get(code);
     if (!product) return message(returns, 'Товар не найден в учебном заказе.');
     if (state === 'returned') return message(returns, 'Возврат этого товара уже принят.');
-    if (state !== 'issued') return message(returns, 'Товар не был выдан клиенту.');
-    if (!product.returnable) return message(returns, 'Возврат из дома недоступен для этого учебного товара.');
+    if (state === 'returned') return message(returns, 'Товар уже добавлен к списку возвратов.');
+
     candidate = product;
     message(returns, product.name + ' · можно принять возврат.');
     accept.hidden = false;
