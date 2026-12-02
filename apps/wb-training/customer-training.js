@@ -182,10 +182,74 @@ window.customerTraining = (() => {
     renderOrder();
   };
 
+
+  // Return workspace uses only synthetic training inventory.
+  const workspace=document.createElement('section');
+  workspace.className='customer-training return-workspace';
+  workspace.hidden=true;
+  home.append(workspace);
+  const catalog=['Куртка','Футболка','Кроссовки','Джинсы','Рюкзак','Наушники','Чайник','Толстовка','Часы'].map((name,i)=>({name,shk:String((i+1)*10000000000),cell:[156,0,17,82,305,1,24,51,12][i],kind:i%3===0?'Для брака':'Для МП-товаров',extra:i===1}));
+  const boxes=[{id:'1000',kind:'Для МП-товаров',items:[],created:new Date(),closed:null}];
+  let mode='Товары',category='Все товары',filter='Все товары',sort='От новых к старым',hideExtra=false,selected=null;
+  const sidebar=document.createElement('div');sidebar.className='return-sidebar';sidebar.hidden=true;
+  home.querySelector('aside').append(sidebar);
+  const glyphs=['returns.svg','package-box-rotate.svg','accept.svg','grid-cards.svg','delivery.svg'];
+  const modes=['Товары','Коробки','WB MP','Картон','Утиль'];
+  sidebar.innerHTML=modes.map((x,i)=>'<button type="button" data-mode="'+x+'"><img src="'+glyphs[i]+'" alt="">'+x+'</button>').join('');
+  const pending=()=>catalog.filter(p=>!boxes.some(b=>b.items.includes(p.shk)));
+  const date=d=>d.toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+  const badge=document.createElement('b');badge.className='nav-badge';nav.querySelector('[aria-label="Возврат"] .nav-icon').append(badge);
+  const picture=p=>'<svg viewBox="0 0 220 180" aria-hidden="true"><rect width="220" height="180" rx="8" fill="#eef0f3"/><g fill="#c6bfd1" stroke="#82768e" stroke-width="2">'+(p.name==='Чайник'?'<path d="M75 65h70l12 85H63zM145 75q65 0 35 55h-25M75 80 38 60l20 55"/>' : p.name==='Кроссовки'?'<path d="M30 110q40 0 65-45l30 28 65 24v28H30z"/>' : '<path d="M78 40 45 60 22 110l35 18 18-34v62h70V94l18 34 35-18-23-50-33-20q-32 30-64 0z"/>')+'</g></svg>';
+  function cards(items){return '<div class="rw-grid">'+items.map(p=>'<div class="rw-card"><div class="rw-cell"><small>Ячейка</small><strong>'+p.cell+'</strong></div>'+picture(p)+'<b>'+p.name+'</b><button type="button" data-copy="'+p.shk+'" title="Скопировать ШК">'+p.shk+' ▢</button><small>'+p.kind+'</small></div>').join('')+'</div>'}
+  function renderWorkspace(message=''){
+    badge.textContent=String(pending().length);
+    sidebar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+    if(mode==='Товары'){
+      let items=pending().filter(p=>(filter==='Все товары'||p.kind===filter)&&(!hideExtra||!p.extra));
+      if(sort==='По возрастанию ячейки')items.sort((a,b)=>a.cell-b.cell);
+      if(sort==='По убыванию ячейки')items.sort((a,b)=>b.cell-a.cell);
+      if(sort==='От старых к новым')items.reverse();
+      workspace.innerHTML='<div class="rw-layout"><div class="rw-summary"><div class="rw-count">Количество товаров<strong>'+pending().length+'</strong></div><button data-client class="rw-primary">Возврат от клиента</button><p class="rw-warning">Добавьте товары из этого раздела в возвратную коробку. Используйте учебный сканер.</p></div><div><div class="rw-toolbar"><select data-filter>'+['Все товары','Для брака','Для МП-товаров'].map(x=>'<option '+(x===filter?'selected':'')+'>'+x+'</option>').join('')+'</select><select data-sort>'+['От новых к старым','По возрастанию ячейки','По убыванию ячейки','От старых к новым'].map(x=>'<option '+(x===sort?'selected':'')+'>'+x+'</option>').join('')+'</select><label><input type="checkbox" data-extra '+(hideExtra?'checked':'')+'> Скрыть излишки ('+pending().filter(p=>p.extra).length+')</label></div>'+cards(items)+'</div></div>';
+    }else if(mode==='Коробки'||mode==='WB MP'){
+      const shown=boxes.filter(b=>category==='Все товары'||b.kind===category);
+      const box=shown.find(b=>b.id===selected);
+      workspace.innerHTML='<div class="rw-tabs">'+['Все товары','Для брака','Для МП-товаров'].map(x=>'<button data-category="'+x+'" class="'+(category===x?'active':'')+'">'+x+'</button>').join('')+'</div><div class="rw-boxes"><button data-new title="Создать коробку">⌂</button>'+shown.map(b=>'<button data-box="'+b.id+'" class="'+(b.closed?'closed':'opened')+' '+(b.id===selected?'chosen':'')+'">Коробка<br>'+b.id+'</button>').join('')+'</div>'+(box?'<div class="rw-layout"><div class="rw-summary"><small>Коробка</small><h2>'+box.id+'</h2><button data-copy="'+box.id+'" title="Скопировать номер">▢</button><button data-label title="Скачать наклейку">↓</button><p>🟢 '+date(box.created)+'</p>'+(box.closed?'<p>🔴 '+date(box.closed)+'</p>':'')+'<div class="rw-count">Количество товаров<strong>'+box.items.length+'</strong></div>'+(!box.closed?'<button data-close class="rw-primary" '+(!box.items.length?'disabled':'')+'>Закрыть коробку</button>':'')+'</div><div>'+(box.items.length?cards(catalog.filter(p=>box.items.includes(p.shk))):'<div class="rw-empty"><img src="scan_client_qr.png" alt=""><p>Отсканируйте штрихкод товара</p></div>')+'</div></div>':'<div class="rw-empty"><img src="scan_client_qr.png" alt=""><p>Создайте коробку, чтобы продолжить сбор товаров</p><button class="rw-primary" data-new>Создать коробку</button></div>');
+    }else workspace.innerHTML='<div class="rw-empty"><p>Учебный сценарий этого раздела пока не добавлен.</p></div>';
+    const status=document.createElement('p');status.setAttribute('role','status');status.textContent=message;workspace.prepend(status);
+  }
+  function showWorkspace(){returns.hidden=true;workspace.hidden=false;sidebar.hidden=false;renderWorkspace()}
+  sidebar.onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;showWorkspace()};
+  workspace.onchange=e=>{if(e.target.matches('[data-filter]'))filter=e.target.value;if(e.target.matches('[data-sort]'))sort=e.target.value;if(e.target.matches('[data-extra]'))hideExtra=e.target.checked;renderWorkspace()};
+  workspace.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-client')){workspace.hidden=true;returns.hidden=false;return}
+    if(b.dataset.category){category=b.dataset.category;selected=null}
+    if(b.dataset.box)selected=b.dataset.box;
+    if(b.hasAttribute('data-new')){const kind=category==='Для брака'?'Для брака':'Для МП-товаров';const id=String(1000+boxes.length);boxes.push({id,kind,items:[],created:new Date(),closed:null});selected=id}
+    const box=boxes.find(x=>x.id===selected);
+    if(b.hasAttribute('data-close')&&box&&!box.closed&&box.items.length){box.closed=new Date();trainingAudio.play('success_sound')}
+    if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).catch(()=>{});renderWorkspace('Номер: '+b.dataset.copy);return}
+    if(b.hasAttribute('data-label')&&box){const blob=new Blob(['Учебная коробка '+box.id],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='training-box-'+box.id+'.txt';a.click();URL.revokeObjectURL(url)}
+    renderWorkspace();
+  };
+  function scanWorkspace(code){
+    const box=boxes.find(b=>b.id===selected);
+    const p=catalog.find(p=>p.shk===code);
+    if(!box||box.closed||!p||!pending().includes(p)||p.kind!==box.kind){renderWorkspace('Товар не подходит для выбранной открытой коробки или уже собран');trainingAudio.play('error_sound');return}
+    box.items.push(code);renderWorkspace('Товар добавлен в коробку');trainingAudio.play('success_sound');
+  }
+  returns.insertAdjacentHTML('afterbegin','<button type="button" data-back-return>← К товарам</button>');
+  returns.querySelector('[data-back-return]').onclick=showWorkspace;
+  const style=document.createElement('style');style.textContent=`
+  #wb-home .return-workspace{padding:10px 12px 90px;border-radius:8px;font:inherit}
+  #wb-home .return-sidebar[hidden]{display:none}#wb-home .return-sidebar{display:grid;gap:12px}#wb-home .return-sidebar button{display:grid;justify-items:center;gap:5px;font-size:12px;padding:8px 0}#wb-home .return-sidebar img{width:24px;height:24px}#wb-home .return-sidebar .active{color:#a832ff;background:#f4eaff}
+  .rw-layout{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px}.rw-summary{text-align:center}.rw-count{background:#eef0f3;border-radius:9px;padding:12px;text-align:right;font-size:13px}.rw-count strong{display:block;font-size:32px;font-weight:400}.rw-warning{background:#fff0e8;border:1px solid #e9b9a2;padding:12px;border-radius:8px;font-size:13px;text-align:left}.rw-toolbar,.rw-tabs,.rw-boxes{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.rw-toolbar select{padding:10px;border:1px solid #ccc;border-radius:8px;background:white}.rw-toolbar label{display:flex;align-items:center;gap:6px;font-size:13px}#wb-home .rw-toolbar input{width:auto}.rw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.rw-card{background:#f1f2f4;border-radius:8px;padding:8px;display:grid;gap:6px;min-width:0}.rw-card svg{width:100%;height:auto}.rw-card small{font-size:12px}.rw-cell{text-align:right}.rw-cell strong{display:block;font-size:30px;font-weight:400}.rw-card button{text-align:left;padding:4px;font-size:13px}.rw-tabs .active{color:#a832ff;border-bottom:3px solid #a832ff}.rw-boxes button{border:1px solid #b9b9b9;border-radius:8px;text-align:left;padding:10px}.rw-boxes .opened{border-color:#15934c;color:#15934c}.rw-boxes .closed{border-color:#dc2448;color:#dc2448}.rw-boxes .chosen.opened{background:#15934c;color:white}.rw-boxes .chosen.closed{background:#dc2448;color:white}#wb-home .rw-primary{background:#a832f5;color:white;border-radius:22px;padding:10px 14px;margin:10px 0}.rw-empty{text-align:center;padding:80px 10px}.rw-empty img{width:140px}.return-workspace [role=status]:empty{display:none}@media(max-width:700px){.rw-layout{grid-template-columns:1fr}.rw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;document.head.append(style);
   function open(label) {
     activeTab = label;
     issue.hidden = label !== 'Выдача' || !identified;
-    returns.hidden = label !== 'Возврат';
+    returns.hidden = true;
+    workspace.hidden = label !== 'Возврат'; sidebar.hidden = workspace.hidden;
+    if(label==='Возврат')showWorkspace();
   }
 
   nav.addEventListener('click', event => {
@@ -196,10 +260,11 @@ window.customerTraining = (() => {
       nav.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
     }
   });
-  nav.querySelector('[aria-label="Возврат"] .nav-badge')?.remove();
+  nav.querySelectorAll('[aria-label="Возврат"] .nav-badge').forEach(b=>{if(b!==badge)b.remove()});renderWorkspace();
   open('Выдача');
 
   function scanContext() {
+    if (!workspace.hidden) return {panel:workspace,options:pending().map(p=>[p.shk,p.name]),scan:scanWorkspace};
     if (!returns.hidden) return { panel: returns, options: products.map(({shk, name}) => [shk, name]), scan: checkReturn };
     if (activeTab !== 'Выдача') return null;
     if (!identified || completed) {
