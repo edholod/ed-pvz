@@ -193,16 +193,16 @@ window.customerTraining = (() => {
   let warningDismissed=false; let mode='Товары',category='Все товары',filter='Все товары',sort='От новых к старым',hideExtra=false,selected=null;
   const sidebar=document.createElement('div');sidebar.className='return-sidebar';sidebar.hidden=true;
   home.querySelector('aside').append(sidebar);
-  const glyphs=['returns.svg','package-box-rotate.svg','accept.svg','grid-cards.svg','delivery.svg'];
+  const glyphs=['stack.svg','box.svg','mp_box.svg','cardboard.svg','trash.svg'];
   const modes=['Товары','Коробки','WB MP','Картон','Утиль'];
-  sidebar.innerHTML=modes.map((x,i)=>'<button type="button" data-mode="'+x+'"><img src="'+glyphs[i]+'" alt="">'+x+'</button>').join('');
+  sidebar.innerHTML=modes.map((x,i)=>'<button type="button" data-mode="'+x+'"><span class="rw-side-icon"><img src="'+glyphs[i]+'" alt="">'+(i===0?'<span class="rw-side-count"></span>':'')+'</span><span>'+x+'</span></button>').join('');
   const pending=()=>catalog.filter(p=>!boxes.some(b=>b.items.includes(p.shk)));
   const date=d=>d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const badge=document.createElement('b');badge.className='nav-badge';nav.querySelector('[aria-label="Возврат"] .nav-icon').append(badge);
   const picture=p=>'<svg viewBox="0 0 220 180" aria-hidden="true"><rect width="220" height="180" rx="8" fill="#eef0f3"/><g fill="#c6bfd1" stroke="#82768e" stroke-width="2">'+(p.name==='Чайник'?'<path d="M75 65h70l12 85H63zM145 75q65 0 35 55h-25M75 80 38 60l20 55"/>' : p.name==='Кроссовки'?'<path d="M30 110q40 0 65-45l30 28 65 24v28H30z"/>' : '<path d="M78 40 45 60 22 110l35 18 18-34v62h70V94l18 34 35-18-23-50-33-20q-32 30-64 0z"/>')+'</g></svg>';
   function cards(items){return '<div class="rw-grid">'+items.map(p=>'<div class="rw-card '+(mode==='Товары'?'':'packed')+'"><div class="rw-cell"><small>Ячейка</small><strong>'+p.cell+'</strong></div>'+picture(p)+(mode==='Товары'?'<div class="rw-actions"><button data-action="'+p.shk+'"><svg class="rw-dots" viewBox="0 0 16 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="1.6"/><circle cx="8" cy="12" r="1.6"/><circle cx="8" cy="19" r="1.6"/></svg><span>Действия с товаром</span></button><button data-zoom="'+p.shk+'" aria-label="Увеличить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></svg></button></div>':'')+'<div class="rw-product-info"><button type="button" data-copy="'+p.shk+'" >'+p.shk.slice(0,-4)+' <strong>'+p.shk.slice(-4)+'</strong> <span class="rw-copy-icon"><img src="copy.svg" alt="Копировать"><span class="rw-copy-tip">Копировать штрихкод</span></span></button><b class="rw-product-name" tabindex="0"><span class="rw-name-text">'+p.name+'</span><span class="rw-name-tip">'+p.name+'</span></b><small>Баркод: '+(200000000000+Number(p.shk))+' <button data-copy="'+(200000000000+Number(p.shk))+'" aria-label="Скопировать баркод"><span class="rw-copy-icon"><img src="copy.svg" alt="Копировать"><span class="rw-copy-tip">Скопировать</span></span></button></small></div></div>').join('')+'</div>'}
   function renderWorkspace(message=''){
-    badge.textContent=String(pending().length);
+    badge.textContent=String(pending().length);const sideCount=sidebar.querySelector(".rw-side-count");if(sideCount){sideCount.textContent=pending().length;sideCount.hidden=!pending().length;}
     sidebar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
     if(mode==='Товары'){
       let items=pending().filter(p=>(filter==='Все товары'||p.status===filter)&&(!hideExtra||!p.extra));
@@ -316,6 +316,14 @@ window.customerTraining = (() => {
 #wb-home .return-workspace .rw-product-info>small button{padding:0!important;border:0;background:transparent;font-size:16px;line-height:1}
 #wb-home .return-workspace .rw-product-info .rw-copy-icon img{width:20px;height:20px}
 #wb-home .return-workspace .rw-card.packed .rw-product-info>.rw-product-name,#wb-home .return-workspace .rw-card.packed .rw-product-info>small{display:none}
+  #wb-home .return-sidebar{width:100px;gap:0;margin:16px 0 0;padding:0;background:#fff}
+#wb-home .return-sidebar button{box-sizing:border-box;width:100%;height:84px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:0;border:0;border-left:3px solid transparent;border-radius:0;background:#fff;color:#222;font-size:15px;font-weight:400;line-height:20px}
+#wb-home .return-sidebar .active{border-left-color:#a832ff;background:#eef0f3;color:#a832ff}
+#wb-home .return-sidebar .rw-side-icon{position:relative;display:block;width:24px;height:24px}
+#wb-home .return-sidebar img{width:24px;height:24px;display:block}
+#wb-home .return-sidebar .active img{filter:brightness(0) saturate(100%) invert(34%) sepia(98%) saturate(3200%) hue-rotate(260deg)}
+#wb-home .return-sidebar .rw-side-count{position:absolute;top:-5px;left:13px;background:#ff855f;color:white;font-size:11px;line-height:16px;min-width:18px;padding:0 3px;border-radius:10px;border:1px solid white}
+#wb-home .return-sidebar .rw-side-count[hidden]{display:none}
   `;document.head.append(style);
   function open(label) {
     activeTab = label;
