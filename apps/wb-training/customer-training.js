@@ -199,6 +199,13 @@ window.customerTraining = (() => {
     });
     boxes.push({id:String(5449640497-n),kind:'Все товары',items,created:new Date(Date.now()-(n+2)*3600000),closed:new Date(Date.now()-(n+1)*3600000)});
   }
+  // Preload the open general return box without consuming pending training inventory.
+  const initialOpenBox=boxes.find(b=>b.kind==='Все товары'&&!b.closed);
+  for(let i=0;i<5;i++){
+    const product={...seedProducts[i],shk:String(92000000000+i)};
+    catalog.push(product);
+    initialOpenBox.items.push(product.shk);
+  }
   let boxNoticeDismissed=false; let warningDismissed=false; let mode='Товары',category='Все товары',filter='Все товары',sort='От новых к старым',hideExtra=false,selected=null;
   const sidebar=document.createElement('div');sidebar.className='return-sidebar';sidebar.hidden=true;
   home.querySelector('aside').append(sidebar);
