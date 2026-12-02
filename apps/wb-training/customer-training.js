@@ -245,6 +245,7 @@ window.customerTraining = (() => {
     if(b.dataset.zoom||b.dataset.action){const p=catalog.find(x=>x.shk===(b.dataset.zoom||b.dataset.action));const d=document.createElement('dialog');d.innerHTML='<h2>'+p.name+'</h2>'+(b.dataset.zoom?picture(p):'<p>ШК: '+p.shk+'</p><p>'+p.status+'</p>')+'<button>Закрыть</button>';d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();return}if(b.dataset.category){category=b.dataset.category;selected=null}
     if(b.dataset.box)selected=b.dataset.box;
     if(b.hasAttribute('data-new')){if(category==='Все товары'){createBox();return}selected=null}
+    if(b.hasAttribute("data-whats-new")){const d=document.createElement('dialog');d.className='rw-changes-dialog';d.innerHTML='<button class="rw-changes-x" aria-label="Закрыть">×</button><h2>Что изменилось</h2><h3>Появился новый тип коробки — Для МП-товаров</h3><p>Это обычная возвратная коробка со стикером TRBX — теперь товары поставщика нужно сканировать туда</p><h3>Основные моменты</h3><ul><li>Складывайте МП-товары отдельно от возвратов</li><li>В одну коробку можно добавлять товары от разных поставщиков</li><li>Для начала приёмки нужно отсканировать стикер WB-MP</li><li>Можно принимать несколько поставок одновременно — достаточно отсканировать стикер WB-MP на коробке другого поставщика</li></ul><button class="rw-changes-close">Закрыть</button>';document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>d.close());d.addEventListener('close',()=>{d.remove();b.focus()},{once:true});d.showModal();return}
     if(b.hasAttribute("data-create")){createBox();return} const box=boxes.find(x=>x.id===selected);
     if(b.hasAttribute('data-dismiss-box-notice')){boxNoticeDismissed=true;renderWorkspace();return}if(b.dataset.unpack&&box&&!box.closed){box.items=box.items.filter(x=>x!==b.dataset.unpack);renderWorkspace();return}if(b.hasAttribute('data-close')&&box&&!box.closed&&box.items.length){box.closed=new Date();selected=null;trainingAudio.play('success_sound')}
     if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).catch(()=>{});renderWorkspace('Номер: '+b.dataset.copy);return}
@@ -446,6 +447,16 @@ window.customerTraining = (() => {
 #wb-home .rw-box-home .rw-whats-new{position:absolute;top:24px;right:24px;display:flex;align-items:center;justify-content:center;gap:8px;width:198px;height:45px;border:1px solid #222;border-radius:24px;background:#fff;color:#222;font-size:15px;font-weight:600;cursor:pointer}
 #wb-home .rw-whats-new svg{width:24px;height:24px}
 #wb-home .rw-box-home .rw-whats-new:hover{background:#222;color:#fff}
+.rw-changes-dialog{box-sizing:border-box;width:min(600px,calc(100vw - 32px));max-height:calc(100vh - 32px);border:1px solid #ddd;border-radius:12px;padding:24px;color:#242424;background:white;font-family:inherit;text-align:left;overflow:auto}
+.rw-changes-dialog::backdrop{background:rgba(0,0,0,.53)}
+.rw-changes-dialog h2{font-size:24px;line-height:30px;margin:0 32px 24px 0;font-weight:600}
+.rw-changes-dialog h3{font-size:18px;line-height:24px;margin:0 0 8px;font-weight:600}
+.rw-changes-dialog p{font-size:15px;line-height:24px;margin:0 0 24px}
+.rw-changes-dialog ul{font-size:15px;line-height:24px;margin:0 0 22px;padding-left:13px;list-style:disc}
+.rw-changes-dialog li{margin-bottom:8px;padding:0}
+.rw-changes-dialog .rw-changes-x{position:absolute;right:20px;top:18px;border:0;background:transparent;color:#242424;font-size:26px;cursor:pointer}
+.rw-changes-dialog .rw-changes-close{display:block;width:100%;height:53px;border:0;border-radius:20px;background:#a832f5;color:white;font:600 16px inherit;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.rw-changes-dialog .rw-changes-close:hover{background:#b253fa}
 `;document.head.append(style);
   function open(label) {
     activeTab = label;
