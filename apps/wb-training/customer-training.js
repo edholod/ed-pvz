@@ -189,7 +189,7 @@ window.customerTraining = (() => {
   workspace.hidden=true;
   home.append(workspace);
   const catalog=['Куртка','Футболка','Кроссовки','Джинсы','Рюкзак','Наушники','Чайник','Толстовка','Часы'].map((name,i)=>({name,shk:String((i+1)*10000000000),cell:[156,0,17,82,305,1,24,51,12][i],kind:i%3===0?'Для брака':'Для МП-товаров',extra:i===3,status:["С отметкой брака","Автоотмены","Возврат из дома","Излишки","Вернуть продавцу (DBS)","Списанные товары","Излишки на проверке","Надо найти","Ожидают отмены"][i]}));
-  const boxes=['Все товары','Для брака','Для МП-товаров'].map((kind,i)=>({id:String(1000+i),kind,items:[],created:new Date(),closed:null}));
+  const boxes=['Все товары','Для брака','Для МП-товаров'].map((kind,i)=>({id:String(1000+i),kind,items:[],created:new Date(Date.now()-7200000),closed:new Date(Date.now()-3600000)}));
   const seedProducts=catalog.slice();
   for(let n=0;n<3;n++){
     const items=Array.from({length:[3,4,2][n]},(_,i)=>{
@@ -199,8 +199,8 @@ window.customerTraining = (() => {
     });
     boxes.push({id:String(5449640497-n),kind:'Все товары',items,created:new Date(Date.now()-(n+2)*3600000),closed:new Date(Date.now()-(n+1)*3600000)});
   }
-  // Preload the open general return box without consuming pending training inventory.
-  const initialOpenBox=boxes.find(b=>b.kind==='Все товары'&&!b.closed);
+  // Preserve sample contents in a closed historical return box.
+  const initialOpenBox=boxes.find(b=>b.kind==='Все товары');
   for(let i=0;i<5;i++){
     const product={...seedProducts[i],shk:String(92000000000+i)};
     catalog.push(product);
@@ -264,20 +264,20 @@ window.customerTraining = (() => {
     if(b.hasAttribute('data-dismiss-warning')){warningDismissed=true;b.closest('.rw-warning').hidden=true;return} if(b.hasAttribute('data-client')){workspace.hidden=true;returns.hidden=false;return}
     if(b.dataset.zoom||b.dataset.action){const p=catalog.find(x=>x.shk===(b.dataset.zoom||b.dataset.action));const d=document.createElement('dialog');d.innerHTML='<h2>'+p.name+'</h2>'+(b.dataset.zoom?picture(p):'<p>ШК: '+p.shk+'</p><p>'+p.status+'</p>')+'<button>Закрыть</button>';d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();return}if(b.dataset.category){category=b.dataset.category;selected=null}
     if(b.dataset.box)selected=b.dataset.box;
-    if(b.hasAttribute('data-new')){if(category==='Все товары'){createBox();return}selected=null}
+    if(b.hasAttribute('data-new')){selected=null;renderWorkspace('Отсканируйте наклейку TRBX для создания коробки');return}
     if(b.hasAttribute("data-mp-how")){showMpGuide();return} if(b.hasAttribute("data-whats-new")){const d=document.createElement('dialog');d.className='rw-changes-dialog';d.innerHTML='<button class="rw-changes-x" aria-label="Закрыть">×</button><h2>Что изменилось</h2><h3>Появился новый тип коробки — Для МП-товаров</h3><p>Это обычная возвратная коробка со стикером TRBX — теперь товары поставщика нужно сканировать туда</p><h3>Основные моменты</h3><ul><li>Складывайте МП-товары отдельно от возвратов</li><li>В одну коробку можно добавлять товары от разных поставщиков</li><li>Для начала приёмки нужно отсканировать стикер WB-MP</li><li>Можно принимать несколько поставок одновременно — достаточно отсканировать стикер WB-MP на коробке другого поставщика</li></ul><button class="rw-changes-close">Закрыть</button>';document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>d.close());d.addEventListener('close',()=>{d.remove();b.focus()},{once:true});d.showModal();return}
-    if(b.hasAttribute("data-create")){createBox();return} const box=boxes.find(x=>x.id===selected);
+    if(b.hasAttribute("data-create")){renderWorkspace('Отсканируйте наклейку TRBX для создания коробки');return} const box=boxes.find(x=>x.id===selected);
     if(b.hasAttribute('data-dismiss-box-notice')){boxNoticeDismissed=true;renderWorkspace();return}if(b.dataset.unpack&&box&&!box.closed){box.items=box.items.filter(x=>x!==b.dataset.unpack);renderWorkspace();return}if(b.hasAttribute('data-close')&&box&&!box.closed&&box.items.length){box.closed=new Date();selected=null;trainingAudio.play('success_sound')}
     if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).catch(()=>{});renderWorkspace('Номер: '+b.dataset.copy);return}
     if(b.hasAttribute('data-label')&&box){const blob=new Blob(['Учебная коробка '+box.id],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='training-box-'+box.id+'.txt';a.click();URL.revokeObjectURL(url)}
     renderWorkspace();
   };
-  function createBox(code){const kind=category;let id=code?String(code).replace(/^TRBX/i,''):String(Math.max(999,...boxes.map(b=>Number(b.id)||999))+1);if(boxes.some(b=>b.id===id))return;boxes.push({id,kind,items:[],created:new Date(),closed:null});selected=id;mode="Коробки";renderWorkspace()} function scanWorkspace(code){
+  function createBox(code){if(!/^TRBX\d+$/i.test(String(code)))return;const kind=category;let id=String(code).replace(/^TRBX/i,'');if(boxes.some(b=>b.id===id))return;boxes.push({id,kind,items:[],created:new Date(),closed:null});selected=id;mode="Коробки";renderWorkspace()} function scanWorkspace(code){
     if(preparation){const q=preparation;if(!q.size||!/^\d{11}$/.test(code)||catalog.some(p=>p.shk===code)){if(!q.size){showPackageWarning()}else{workspace.querySelector('[role=status]').textContent='Отсканируйте новый учебный стикер';}trainingAudio.play('error_sound');return}if(q.box.closed||!pending().includes(q.product)){preparation=null;renderWorkspace('Товар уже собран или коробка закрыта');return}q.product.returnSticker=code;q.product.packageSize=q.size;q.box.items.push(q.product.shk);preparation=null;renderWorkspace('Товар добавлен в коробку');trainingAudio.play('success_sound');return}
 
     const scannedBox=boxes.find(b=>b.id===String(code).replace(/^TRBX/i,''));if(scannedBox){mode='Коробки';category=scannedBox.kind;selected=scannedBox.id;renderWorkspace();return}
     const box=boxes.find(b=>b.id===selected);
-    if(mode==="Коробки"&&!selected&&/^TRBX\d+$/i.test(code)){createBox(code);return} const p=catalog.find(p=>p.shk===code);
+    if(mode==="Коробки"&&/^TRBX\d+$/i.test(code)){createBox(code);return} const p=catalog.find(p=>p.shk===code);
     if(!box||box.closed||!p||!pending().includes(p)||(box.kind!=='Все товары'&&p.kind!==box.kind)||(box.kind==='Все товары'&&box.items.length>=60)){renderWorkspace('Товар не подходит для выбранной открытой коробки или уже собран');trainingAudio.play('error_sound');return}
     if(mode==='Коробки'&&box.kind==='Все товары'&&!p.extra){preparation={product:p,box,size:null};renderPreparation();return}
     box.items.push(code);renderWorkspace('Товар добавлен в коробку');trainingAudio.play('success_sound');
