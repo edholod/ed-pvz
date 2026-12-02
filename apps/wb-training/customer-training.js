@@ -5,37 +5,30 @@ window.customerTraining = (() => {
   const nav = home.querySelector('nav');
   const landing = home.querySelector(':scope > article');
   const phone = landing.querySelector('input');
-  const customer = { phone: '2486', qr: 'WB-TRAINING-2486', cell: '305' };
-  const products = [
-    { shk: '10000000000', name: 'Куртка демисезонная', returnable: true },
-    { shk: '30000000000', name: 'Кроссовки', returnable: true },
-    { shk: '60000000000', name: 'Наушники', returnable: false },
+  const issueCatalog = ['Куртка', 'Футболка', 'Кроссовки', 'Джинсы', 'Рюкзак', 'Наушники', 'Чайник', 'Толстовка', 'Часы']
+    .map((name, i) => ({
+      name, shk: String((i + 1) * 10000000000),
+      returnable: ![5, 6, 8].includes(i), check: [1, 3, 7].includes(i),
+      price: [2490, 690, 1890, 2290, 1290, 990, 1590, 1790, 549][i],
+    }));
+  const customers = [
+    {phone: '2486', qr: 'WB-TRAINING-2486', cell: '284', star: true, items: [0, 2, 5]},
+    {phone: '2497', qr: 'WB-TRAINING-2497', cell: '297', star: true, items: [1, 7]},
+    {phone: '2351', qr: 'WB-TRAINING-2351', cell: '351', star: true, items: [3]},
+    {phone: '2452', qr: 'WB-TRAINING-2452', cell: '252', items: [4]},
+    {phone: '2462', qr: 'WB-TRAINING-2462', cell: '162', items: [8]},
+    {phone: '2181', qr: '100189320001', cell: '181', courier: true, items: [6, 8]},
   ];
-  const outcomes = {
-    pending: 'Ожидает проверки',
-    checked: 'Проверен',
-    issue: 'К выдаче',
-    refuse: 'К отказу',
-    issued: 'Выдан',
-    refused: 'Отказ при выдаче',
-    returned: 'Возврат принят',
-  };
+  let customer = customers[0];
+  let products = customer.items.map(i => issueCatalog[i]);
+  let bags = [], handoverMenu = '', bannerHidden = false, rating = 0, ratingDone = false, completedAmount = 0;
+  const sessions = new Map();
 
   const issue = document.createElement('section');
   const returns = document.createElement('section');
   issue.className = returns.className = 'customer-training';
-  issue.innerHTML = `
-    <h1>Выдача</h1>
-    <div data-order hidden>
-      <h2>Заказ учебного клиента · ячейка ${customer.cell}</h2>
-      <p>Отсканируйте каждый товар, затем выберите «Выдать» или «Отказ».</p>
-      <ol></ol>
-      <div class="customer-actions">
-        <button type="button" data-finish data-primary>Завершить выдачу</button>
-        <button type="button" data-reset>Начать заново</button>
-      </div>
-    </div>
-    <p role="status"></p>`;
+  issue.classList.add('handover-training');
+  issue.innerHTML = '<div data-order hidden></div><p role="status"></p>';
   returns.innerHTML = `
     <h1>Возврат</h1>
     <h2>Возврат от клиента</h2>
@@ -59,15 +52,15 @@ window.customerTraining = (() => {
   demo.type = 'button';
   demo.textContent = 'Учебный клиент';
   const help = document.createElement('p');
-  help.textContent = 'Тестовый номер заканчивается на 2486. QR-код доступен в учебном сканере.';
+  help.textContent = 'Учебные клиенты: 2486, 2497, 2351, 2452, 2462. Для курьера используйте учебный сканер.';
   const lookupStatus = document.createElement('p');
   lookupStatus.setAttribute('role', 'status');
   const qrButton=document.createElement('button');qrButton.type='button';qrButton.textContent='QR-код тестового клиента';qrButton.onclick=()=>{const d=document.createElement('dialog');d.style.cssText='border:1px solid #ddd;border-radius:16px;padding:24px;text-align:center;background:white;color:#222';d.innerHTML='<h2>QR-код тестового клиента</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="290" height="290" shape-rendering="crispEdges"><rect width="29" height="29" fill="white"/><path fill="black" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM24 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM12 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM24 12h1v1h-1zM4 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM23 16h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM4 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM24 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z"/></svg><p>Код получения: 2486</p><button type="button" class="purple">Закрыть</button>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal()};lookup.append(phone, find, demo, qrButton, help, lookupStatus);
 
   const order = issue.querySelector('[data-order]');
-  const finish = issue.querySelector('[data-finish]');
   const accept = returns.querySelector('[data-accept]');
-  const states = new Map();
+  let states = new Map();
+  const issuedStates = new Map();
   let identified = false;
   let completed = false;
   let candidate;
@@ -80,33 +73,185 @@ window.customerTraining = (() => {
   function renderOrder() {
     order.hidden = !identified;
     const remaining=products.filter(p=>!states.has(p.shk));
+    if (!identified) return;
+    if (!remaining.length || customer.courier || completed) {
+      renderHandover();
+      return;
+    }
     const done=products.length-remaining.length;
-    const card=(p,actions)=>`<article class="it-card"><div class="it-photo">${picture(p)}<button data-detail="${p.shk}" aria-label="Увеличить"><span class="it-zoom"></span></button></div><div><strong>${p.shk.slice(0,-4)} <b>${p.shk.slice(-4)}</b></strong> <button data-copy-it="${p.shk}"><img src="copy.svg"></button><p>${p.name}</p><p>Размер: 0</p><p>Баркод: ${200000000000+Number(p.shk)} <button data-copy-it="${200000000000+Number(p.shk)}"><img src="copy.svg"></button></p><p>Комплектация: -</p><span class="it-tag">Не требует проверки</span>${actions?'<div class="it-actions"><button data-skip="'+p.shk+'">Не сканировать</button><button data-missing="'+p.shk+'">Не могу найти</button></div>':''}</div></article>`;
-    order.innerHTML=`<div class="it-grid"><section><div class="it-heading">Отсканируйте товары перед примеркой: <b>${done} из ${products.length}</b></div>${special?'<div class="it-info"><button data-dismiss-it>×</button><b><i class="it-info-icon">i</i> Особые условия проверки товаров</b><p>Товары в этом заказе не надо проверять до примерки</p></div>':''}<div class="it-cell">Ячейка: <strong>${customer.cell}</strong></div>${scanNotice?'<div class="it-notice '+(scanError?'error':'')+'">'+scanNotice+'</div>':''}<div class="it-list">${scannedOrder.length?scannedOrder.slice().reverse().map(p=>card(p,false)).join(''):'<div class="it-qr-area"><div class="rw-prep-qr"><img src="good_qr.svg"><span></span></div></div>'}</div></section><section><h2>Список товаров для сканирования:</h2><div class="it-unpaid">Есть неоплаченные товары</div><div class="it-tabs"><button data-filter-it="all" class="${!unpaidOnly?'selected':''}">Все товары (${remaining.length})</button><button data-filter-it="unpaid" class="${unpaidOnly?'selected':''}">Неоплаченные (${remaining.length})</button></div><div class="it-list">${remaining.map(p=>card(p,true)).join('')}</div><button data-skip-all class="it-next">${remaining.length?'Пропустить все':'Продолжить'}</button></section></div>`;
-    if(!remaining.length){const panel=document.createElement('div');panel.className='it-final';for(const p of products){const row=document.createElement('div');row.textContent=p.name+' ';for(const [v,l] of [['issue','Выдать'],['refuse','Отказ']]){const btn=document.createElement('button');btn.textContent=l;btn.onclick=()=>{states.set(p.shk,v);renderOrder()};if(states.get(p.shk)===v)btn.className='selected';row.append(btn)}panel.append(row)}panel.append(finish);order.append(panel);finish.hidden=completed;finish.disabled=!products.every(p=>['issue','refuse'].includes(states.get(p.shk)));} 
-    order.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.dismissIt!==undefined){special=false;renderOrder()}else if(d.filterIt){unpaidOnly=d.filterIt==='unpaid';renderOrder()}else if(d.copyIt){navigator.clipboard?.writeText(d.copyIt)}else if(d.skip||d.missing){const p=products.find(p=>p.shk===(d.skip||d.missing));states.set(p.shk,'checked');if(d.skip)scannedOrder.push(p);renderOrder()}else if(d.skipAll!==undefined){remaining.forEach(p=>states.set(p.shk,'checked'));renderOrder()}else if(d.detail){const p=products.find(p=>p.shk===d.detail);const dlg=document.createElement('dialog');dlg.className='it-detail';const meta={'10000000000':[2490,2990,'40-30-10'],'30000000000':[1890,2290,'32-22-12'],'60000000000':[990,1290,'18-12-8']}[p.shk];const barcode=200000000000+Number(p.shk);const received=new Date(Date.now()-86400000).toLocaleString('ru-RU').replace(',',' в');dlg.innerHTML='<button data-close aria-label="Закрыть">×</button><div class="it-detail-photo">'+picture(p)+'<span class="it-detail-return '+(p.returnable?'':'no-return')+'" title="'+(p.returnable?'Возвратный товар':'Невозвратный товар')+'">'+(p.returnable?'↶':'×')+'</span><span class="it-detail-count">1/1</span></div><section><div class="it-detail-body"><span class="it-detail-status">Не оплачен</span><p><label>Время приемки:</label> '+received+'</p><p><label>Ячейка:</label> '+customer.cell+'　<label>Штрихкод:</label> '+p.shk+' <button class="it-detail-copy" data-detail-copy="'+p.shk+'" title="Скопировать"><img src="copy.svg" alt="Скопировать"></button></p><div class="it-detail-price">'+meta[0]+' ₽ <del>'+meta[1]+' ₽</del></div><h2>'+p.name+'</h2><p><label>Баркод:</label> '+barcode+' <button class="it-detail-copy" data-detail-copy="'+barcode+'" title="Скопировать"><img src="copy.svg" alt="Скопировать"></button></p><p><label>Габариты:</label> '+meta[2]+'</p><p><label>Комплектация:</label> -</p></div><div class="it-detail-site">Посмотреть информацию о товаре на сайте</div></section>';dlg.querySelectorAll('[data-detail-copy]').forEach(btn=>btn.onclick=()=>navigator.clipboard?.writeText(btn.dataset.detailCopy));document.body.append(dlg);dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();dlg.showModal()}};
+    const card=(p,actions)=>`<article class="it-card"><div class="it-photo">${picture(p)}<button data-detail="${p.shk}" aria-label="Увеличить"><span class="it-zoom"></span></button></div><div><strong>${p.shk.slice(0,-4)} <b>${p.shk.slice(-4)}</b></strong> <button data-copy-it="${p.shk}"><img src="copy.svg"></button><p>${p.name}</p><p>Размер: 0</p><p>Баркод: ${200000000000+Number(p.shk)} <button data-copy-it="${200000000000+Number(p.shk)}"><img src="copy.svg"></button></p><p>Комплектация: -</p><span class="it-tag">${p.check ? "Проверьте до примерки" : "Не требует проверки"}</span>${actions?'<div class="it-actions"><button data-skip="'+p.shk+'" '+(p.check?'disabled':'')+'>Не сканировать</button><button data-missing="'+p.shk+'">Не могу найти</button></div>':''}</div></article>`;
+    order.innerHTML=`<div class="it-grid"><section><div class="it-heading">Отсканируйте товары перед примеркой: <b>${done} из ${products.length}</b></div>${special && !products.some(p => p.check)?'<div class="it-info"><button data-dismiss-it>×</button><b><i class="it-info-icon">i</i> Особые условия проверки товаров</b><p>Товары в этом заказе не надо проверять до примерки</p></div>':''}<div class="it-cell">Ячейка: <strong>${customer.cell}</strong></div>${scanNotice?'<div class="it-notice '+(scanError?'error':'')+'">'+scanNotice+'</div>':''}<div class="it-list">${scannedOrder.length?scannedOrder.slice().reverse().map(p=>card(p,false)).join(''):'<div class="it-qr-area"><div class="rw-prep-qr"><img src="good_qr.svg"><span></span></div></div>'}</div></section><section><h2>Список товаров для сканирования:</h2><div class="it-unpaid">Есть неоплаченные товары</div><div class="it-tabs"><button data-filter-it="all" class="${!unpaidOnly?'selected':''}">Все товары (${remaining.length})</button><button data-filter-it="unpaid" class="${unpaidOnly?'selected':''}">Неоплаченные (${remaining.length})</button></div><div class="it-list">${remaining.map(p=>card(p,true)).join('')}</div><button data-skip-all class="it-next" ${remaining.every(p => p.check) ? "disabled" : ""}>${remaining.length?'Пропустить все':'Продолжить'}</button></section></div>`;
+    order.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.dismissIt!==undefined){special=false;renderOrder()}else if(d.filterIt){unpaidOnly=d.filterIt==='unpaid';renderOrder()}else if(d.copyIt){navigator.clipboard?.writeText(d.copyIt)}else if(d.skip||d.missing){const p=products.find(p=>p.shk===(d.skip||d.missing));states.set(p.shk,d.skip?'checked':'missing');if(d.skip)scannedOrder.push(p);renderOrder()}else if(d.skipAll!==undefined){remaining.filter(p=>!p.check).forEach(p=>states.set(p.shk,'checked'));renderOrder()}else if(d.detail){const p=products.find(p=>p.shk===d.detail);const dlg=document.createElement('dialog');dlg.className='it-detail';const meta=[p.price,p.price,'—'];const barcode=200000000000+Number(p.shk);const received=new Date(Date.now()-86400000).toLocaleString('ru-RU').replace(',',' в');dlg.innerHTML='<button data-close aria-label="Закрыть">×</button><div class="it-detail-photo">'+picture(p)+'<span class="it-detail-return '+(p.returnable?'':'no-return')+'" title="'+(p.returnable?'Возвратный товар':'Невозвратный товар')+'">'+(p.returnable?'↶':'×')+'</span><span class="it-detail-count">1/1</span></div><section><div class="it-detail-body"><span class="it-detail-status">Не оплачен</span><p><label>Время приемки:</label> '+received+'</p><p><label>Ячейка:</label> '+customer.cell+'　<label>Штрихкод:</label> '+p.shk+' <button class="it-detail-copy" data-detail-copy="'+p.shk+'" title="Скопировать"><img src="copy.svg" alt="Скопировать"></button></p><div class="it-detail-price">'+meta[0]+' ₽ <del>'+meta[1]+' ₽</del></div><h2>'+p.name+'</h2><p><label>Баркод:</label> '+barcode+' <button class="it-detail-copy" data-detail-copy="'+barcode+'" title="Скопировать"><img src="copy.svg" alt="Скопировать"></button></p><p><label>Габариты:</label> '+meta[2]+'</p><p><label>Комплектация:</label> -</p></div><div class="it-detail-site">Посмотреть информацию о товаре на сайте</div></section>';dlg.querySelectorAll('[data-detail-copy]').forEach(btn=>btn.onclick=()=>navigator.clipboard?.writeText(btn.dataset.detailCopy));document.body.append(dlg);dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();dlg.showModal()}};
+  }
+
+  function renderHandover() {
+    const courier = customer.courier;
+    const available = products.filter(p => ['issue', 'checked'].includes(states.get(p.shk)) || (courier && !states.has(p.shk)));
+    const amount = available.reduce((sum, p) => sum + p.price, 0) + bags.reduce((sum, bag) => sum + bag.price, 0);
+    const money = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+    const icon = (src, label) => '<img src="' + src + '" alt="' + label + '" title="' + label + '">';
+    const button = (action, label, cls = '', disabled = false) => '<button type="button" class="' + cls + '" data-handover="' + action + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
+    const side = () => '<div class="ho-clients" role="navigation" aria-label="Учебные заказы">' + customers.map(c => button('order:' + c.phone, (c.courier ? icon('courier-backpack.svg', 'Курьер') : '') + c.cell, c === customer ? 'active' : '')).join('') + '</div>';
+    order.onclick = null;
+    if (completed) {
+      order.innerHTML = '<div class="ho-shell">' + side() + '<div class="ho-summary"><h2>Итоги работы с заказом</h2><dl>' +
+        (courier ? '<div><dt>ID курьера</dt><dd>' + customer.qr + '</dd></div><div><dt>Ячейка</dt><dd>' + customer.cell + '</dd></div>' : '<div><dt>Оплачено</dt><dd>' + money(completedAmount) + '</dd></div>') +
+        '<div><dt>Выдано</dt><dd>' + products.filter(p => states.get(p.shk) === 'issued').length + '</dd></div>' +
+        (courier ? '' : '<div><dt>Отменено</dt><dd>' + products.filter(p => ['refused', 'defect'].includes(states.get(p.shk))).length + '</dd></div>') +
+        '<div><dt>' + (courier ? 'Не найдено' : 'Надо найти') + '</dt><dd>' + products.filter(p => states.get(p.shk) === 'missing').length + '</dd></div></dl>' +
+        (courier && !ratingDone ? '<h3>Оцените курьера</h3><div class="ho-rating">' + [1, 2, 3, 4, 5].map(n => button('rate:' + n, icon(n <= rating ? 'star-filled.svg' : 'star-empty.svg', n + ' из 5'))).join('') + '</div><textarea aria-label="Комментарий к оценке"></textarea><div>' + button('skip-rating', 'Пропустить', 'ho-soft') + button('submit-rating', 'Отправить', 'ho-primary', !rating) + '</div>' : button('next', 'Следующий клиент', 'ho-primary')) + '</div></div>';
+    } else {
+      const cards = products.map(p => {
+        const status = states.get(p.shk);
+        const refusing = ['refuse', 'missing', 'defect'].includes(status);
+        const locked = !status && !courier || status === 'missing' || status === 'defect';
+        const opened = handoverMenu === p.shk;
+        return '<article class="ho-card ' + (refusing ? 'ho-refusing' : '') + '"><div class="ho-image">' + picture(p) +
+          '<div class="ho-decisions">' + button('issue:' + p.shk, 'Выдать', refusing ? '' : 'ho-green', locked) +
+          button('refuse:' + p.shk, 'Отменить', refusing ? 'ho-red' : '', locked) + '</div>' +
+          '<div class="ho-badges">' + icon(p.returnable ? 'return-arrow.svg' : 'no-return.svg', p.returnable ? 'Возвратный товар' : 'Невозвратный товар') +
+          icon(p.check ? 'checkInfoPurple.png' : 'check_list.png', p.check ? 'Проверьте товар перед примеркой' : 'Не требует проверки') + '</div>' +
+          (!courier ? '<span class="ho-unpaid">Не оплачен</span>' : '') + (refusing ? '<span class="ho-refusal">' + (status === 'defect' ? 'Брак' : 'Отказ') + '</span>' : '') +
+          (status === 'missing' ? '<strong class="ho-stamp">НАДО НАЙТИ</strong>' : '') +
+          '<div class="ho-card-actions">' + (opened ? (status === 'missing' ? button('found:' + p.shk, 'Получилось найти', 'ho-found') : button('missing:' + p.shk, 'Не могу найти', 'ho-danger') + (status === 'refuse' ? button('defect:' + p.shk, 'Отметить брак', 'ho-danger') : '')) : '') +
+          '<div>' + button('menu:' + p.shk, opened ? '×　Скрыть' : '⋮　Действия с товаром', opened ? 'ho-hide' : '') + button('detail:' + p.shk, icon('zoom.svg', 'Увеличить')) + '</div></div></div>' +
+          '<div class="ho-data"><strong>' + p.shk.slice(0, -4) + ' ' + p.shk.slice(-4) + '</strong> ' + button('copy:' + p.shk, icon('copy.svg', 'Скопировать ШК')) +
+          '<p>' + p.name + '</p><b>' + money(p.price) + '</b><p>Баркод: ' + (200000000000 + Number(p.shk)) + '</p><p>Комплектация: 1 шт.</p></div></article>';
+      }).join('');
+      order.innerHTML = '<div class="ho-shell">' + side() + '<div class="ho-order" role="complementary">' +
+        (courier ? '<div>ID курьера<br><b>' + customer.qr + '</b></div>' : '<div>Клиент ' + (customer.star ? icon('vip.png', 'Клиент со звёздочкой') : '') + '</div>') +
+        '<div class="ho-cell"><small>Ячейка</small><strong>' + customer.cell + '</strong></div>' +
+        '<p>Товаров<strong>' + available.length + ' из ' + products.length + '</strong></p><p>Пакетов<strong>' + bags.length + '</strong></p>' +
+        (courier ? '<div class="ho-info">Рекомендуемое количество пакетов для выдачи: средний пакет — 1</div>' :
+          button('bags', '+', 'ho-plus') + '<p>К оплате<strong>' + money(amount) + '</strong>' + button('payment', 'Детали оплаты ›', 'ho-link') + '</p>') +
+        '<div class="ho-controls">' + button('finish', courier ? 'Выдать' : available.length ? 'Оплатить и выдать' : 'Провести отмену', available.length ? 'ho-primary' : 'ho-outline') + button('pause', 'Снять с примерки', 'ho-outline') + '</div></div>' +
+        '<section class="ho-work">' + (!courier && !bannerHidden ? '<div class="ho-info ' + (products.some(p => p.check) ? 'ho-warm' : '') + '">' + button('dismiss', '×') + '<b>Особые условия проверки товаров</b><br>' + (products.some(p => p.check) ? 'Некоторые товары нужно проверить до примерки' : 'Товары в этом заказе не надо проверять до примерки') + '</div>' : '') +
+        (!courier ? '<div class="ho-bulk">' + button('all-issue', 'Выдать все', 'ho-soft') + button('all-refuse', 'Отменить все') + '</div>' : '') +
+        '<div class="ho-grid">' + cards + '</div></section></div>';
+    }
+
+    const modal = (title, body, confirm, action) => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'ho-modal';
+      dialog.innerHTML = '<button class="ho-close" aria-label="Закрыть">×</button><h2>' + title + '</h2>' + body +
+        (confirm ? '<footer><button class="ho-soft">Отменить</button><button class="ho-primary">' + confirm + '</button></footer>' : '');
+      dialog.querySelector('.ho-close').onclick = () => dialog.close();
+      if (confirm) {
+        dialog.querySelector('footer .ho-soft').onclick = () => dialog.close();
+        dialog.querySelector('footer .ho-primary').onclick = () => { dialog.close(); action(); };
+      }
+      dialog.addEventListener('close', () => dialog.remove(), {once: true});
+      document.body.append(dialog);
+      dialog.showModal();
+      return dialog;
+    };
+
+    order.onclick = event => {
+      const target = event.target.closest('[data-handover]');
+      if (!target) return;
+      const [action, id] = target.dataset.handover.split(':');
+      const p = products.find(product => product.shk === id);
+      switch (action) {
+        case 'order': identify(id); return;
+        case 'dismiss': bannerHidden = true; break;
+        case 'menu': handoverMenu = handoverMenu === id ? '' : id; break;
+        case 'copy': navigator.clipboard?.writeText(id).catch(() => {}); return;
+        case 'issue':
+        case 'refuse':
+          states.set(id, action);
+          break;
+        case 'all-issue':
+        case 'all-refuse':
+          for (const product of products) {
+            if (['checked', 'issue', 'refuse'].includes(states.get(product.shk))) states.set(product.shk, action.slice(4));
+          }
+          break;
+        case 'found': states.set(id, 'refuse'); handoverMenu = ''; break;
+        case 'missing':
+          modal('Отметить товар как утерянный?', '<p>У вас будет 48 часов на поиск. Клиента можно отпустить.</p><p>Если найдёте товар, отсканируйте его в разделе «Приёмка».</p><details><summary>Как быть, если у товара истекает срок хранения</summary><p>Если осталось меньше 2 дней, отметьте товар как утерянный. Тогда срок продлится ещё на 48 часов.</p></details>', 'Да, найду его позже', () => {states.set(id, 'missing'); renderOrder();});
+          return;
+        case 'defect':
+          modal('Отметить товар ' + id + ' как бракованный?', '', 'Подтвердить', () => { states.set(id, 'defect'); handoverMenu = ''; renderOrder(); });
+          return;
+        case 'detail':
+          modal(p.name, '<div class="ho-detail">' + picture(p) + '<div><p>Ячейка: ' + customer.cell + '</p><p>Штрихкод: ' + id + '</p><strong>' + money(p.price) + '</strong><p>Баркод: ' + (200000000000 + Number(id)) + '</p><p>' + (p.returnable ? 'Возвратный товар' : 'Невозвратный товар') + '</p></div></div>');
+          return;
+        case 'payment':
+          modal('Детали оплаты', '<dl class="ho-payment"><div><dt>WB кошелёк</dt><dd>' + (customer.star ? money(amount) : '0 ₽') + '</dd></div><div><dt>Другие способы</dt><dd>' + (customer.star ? '0 ₽' : money(amount)) + '</dd></div><div><dt>Итого</dt><dd>' + money(amount) + '</dd></div></dl>');
+          return;
+        case 'bags': {
+          const options = [{name:'Пакет-майка', image:'small_bag.png', price: 5}, {name:'Средний', image:'medium_bag.png', price: 9}, {name:'Большой пакет', image:'big_bag.png', price: 15}];
+          const dialog = modal('Добавить пакет', options.map(bag => '<div class="ho-bag">' + icon(bag.image, '') + '<div>' + bag.name + '<div><button class="ho-primary">' + money(bag.price) + ' +</button></div></div></div>').join(''));
+          dialog.classList.add('ho-bag-drawer');
+          dialog.querySelectorAll('.ho-bag button').forEach((btn, i) => { btn.onclick = () => { bags.push(options[i]); renderOrder(); }; });
+          return;
+        }
+        case 'finish':
+          for (const product of products) {
+            const status = states.get(product.shk);
+            if (status === 'checked' || status === 'issue' || (courier && !status)) {
+              states.set(product.shk, 'issued');
+              if (!courier) issuedStates.set(product.shk, 'issued');
+            }
+            if (status === 'refuse') states.set(product.shk, 'refused');
+          }
+          completedAmount = courier ? 0 : amount;
+          completed = true;
+          if (available.length) trainingAudio.play('woman/thanks_for_order_rate_pickpoint', {setting: 'phrase-0'});
+          break;
+        case 'pause':
+        case 'next':
+          identified = false;
+          open(activeTab);
+          return;
+        case 'rate': {
+          const comment = order.querySelector('textarea').value;
+          rating = Number(id);
+          renderOrder();
+          order.querySelector('textarea').value = comment;
+          order.querySelectorAll('.ho-rating button')[rating - 1].focus();
+          return;
+        }
+        case 'skip-rating':
+        case 'submit-rating': ratingDone = true; break;
+      }
+      renderOrder();
+    };
   }
 
   function identify(code) {
-    if (code !== customer.phone && code !== customer.qr) {
-      message(landing, 'Учебный клиент не найден. Используйте номер 2486 или учебный QR-код.');
+    const match = customers.find(c => c.phone === code || c.qr === code);
+    if (!match) {
+      message(landing, 'Учебный заказ не найден. Выберите код в учебном сканере.');
       return;
     }
+    sessions.set(customer.phone, {states, completed, bags, completedAmount, ratingDone, rating});
+    customer = match;
+    products = match.items.map(i => issueCatalog[i]);
+    ({states = new Map(), completed = false, bags = [], completedAmount = 0, ratingDone = false, rating = 0} = sessions.get(match.phone) ?? {});
+    scannedOrder.length = 0;
+    scanNotice = '';
+    scanError = false;
+    special = true;
+    unpaidOnly = false;
+    handoverMenu = '';
+    bannerHidden = false;
     identified = true;
     message(landing, '');
-    open(activeTab);
-    message(issue, completed ? 'Заказ уже обработан.' : `Клиент найден. Ячейка ${customer.cell}.`);
+    nav.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.getAttribute('aria-label') === 'Выдача'));
+    open('Выдача');
     renderOrder();
   }
 
   function checkReturn(code) {
     candidate = undefined;
     accept.hidden = true;
-    const product = products.find(({shk}) => shk === code);
-    const state = states.get(code);
+    const product = issueCatalog.find(({shk}) => shk === code);
+    const state = issuedStates.get(code);
     if (!product) return message(returns, 'Товар не найден в учебном заказе.');
     if (state === 'returned') return message(returns, 'Возврат этого товара уже принят.');
-    if (state === 'returned') return message(returns, 'Товар уже добавлен к списку возвратов.');
+    if (state !== 'issued') return message(returns, 'Товар не был выдан клиенту.');
+    if (!product.returnable) return message(returns, 'Товар невозвратный.');
 
     candidate = product;
     message(returns, product.name + ' · можно принять возврат.');
@@ -117,31 +262,7 @@ window.customerTraining = (() => {
     event.preventDefault();
     identify(event.currentTarget.elements.phone.value.trim());
   };
-  demo.onclick = () => identify(customer.qr);
-  finish.onclick = () => {
-    if (completed || finish.disabled) return;
-    for (const [shk, state] of states) {
-      states.set(shk, state === 'issue' ? 'issued' : 'refused');
-    }
-    completed = true;
-    const issued = [...states.values()].filter(state => state === 'issued').length;
-    message(issue, `Выдано: ${issued}. Отказов: ${products.length - issued}.`);
-    if (issued) trainingAudio.play('woman/thanks_for_order_rate_pickpoint', {setting: 'phrase-0'});
-    renderOrder();
-  };
-  issue.querySelector('[data-reset]').onclick = () => {
-    states.clear(); scannedOrder.length=0; scanNotice=''; scanError=false;
-    identified = completed = false;
-    candidate = undefined;
-    accept.hidden = true;
-    returns.querySelector('ol').replaceChildren();
-    returns.querySelector('form').reset();
-    lookup.reset();
-    open(activeTab);
-    message(returns, '');
-    message(issue, '');
-    renderOrder();
-  };
+  demo.onclick = () => identify(customers[0].qr);
   returns.querySelector('form').onsubmit = event => {
     event.preventDefault();
     checkReturn(event.currentTarget.elements.shk.value.trim());
@@ -152,8 +273,8 @@ window.customerTraining = (() => {
     message(returns, '');
   };
   accept.onclick = () => {
-    if (!candidate || states.get(candidate.shk) !== 'issued') return;
-    states.set(candidate.shk, 'returned');
+    if (!candidate || issuedStates.get(candidate.shk) !== 'issued') return;
+    issuedStates.set(candidate.shk, 'returned');
     const row = document.createElement('li');
     row.textContent = `${candidate.name} · ${candidate.shk} · Возврат принят`;
     returns.querySelector('ol').append(row);
@@ -168,7 +289,7 @@ window.customerTraining = (() => {
   workspace.className='customer-training return-workspace';
   workspace.hidden=true;
   home.append(workspace);
-  const catalog=['Куртка','Футболка','Кроссовки','Джинсы','Рюкзак','Наушники','Чайник','Толстовка','Часы'].map((name,i)=>({name,shk:String((i+1)*10000000000),cell:[156,0,17,82,305,1,24,51,12][i],kind:i%3===0?'Для брака':'Для МП-товаров',extra:i===3,status:["С отметкой брака","Автоотмены","Возврат из дома","Излишки","Вернуть продавцу (DBS)","Списанные товары","Излишки на проверке","Надо найти","Ожидают отмены"][i]}));
+  const catalog=issueCatalog.map(({name,shk},i)=>({name,shk,cell:[156,0,17,82,305,1,24,51,12][i],kind:i%3===0?'Для брака':'Для МП-товаров',extra:i===3,status:["С отметкой брака","Автоотмены","Возврат из дома","Излишки","Вернуть продавцу (DBS)","Списанные товары","Излишки на проверке","Надо найти","Ожидают отмены"][i]}));
   const boxes=['Все товары','Для брака','Для МП-товаров'].map((kind,i)=>({id:String(1000+i),kind,items:[],created:new Date(Date.now()-7200000),closed:new Date(Date.now()-3600000)}));
   const seedProducts=catalog.slice();
   for(let n=0;n<3;n++){
@@ -249,7 +370,7 @@ window.customerTraining = (() => {
     if(!p||crDone.has(p.shk)||states.get(p.shk)==='returned'){crNotice='Товар не найден или уже возвращён';crRender();return}
     crProduct=p;crStep=3;crNotice='';crRender();
   }
-  function crAllowed(){return !!crProduct&&!crDone.has(crProduct.shk)&&states.get(crProduct.shk)!=='returned'}
+  function crAllowed(){return !!crProduct&&!crDone.has(crProduct.shk)&&issuedStates.get(crProduct.shk)!=='returned'}
   function crRender(){
     const p=crProduct,allowed=crAllowed();
     const qr='<div class="rw-prep-qr"><img src="good_qr.svg" alt="Учебный QR"><span></span></div>';
@@ -596,12 +717,13 @@ window.customerTraining = (() => {
     if (!returns.hidden) return {panel:returns,options:crStep===1?[[customer.qr,'QR учебного клиента']]:products.map(({shk,name})=>[shk,name]),scan:crScan};
     if (activeTab !== 'Выдача') return null;
     if (!identified || completed) {
-      return { panel: identified ? issue : landing, options: [[customer.qr, 'QR учебного клиента']], scan: identify };
+      return { panel: identified ? issue : landing, options: customers.map(c => [c.qr, c.courier ? 'Курьер · ' + c.cell : 'Клиент · ' + c.cell]), scan: identify };
     }
     return {
       panel: issue,
-      options: products.map(({shk, name}) => [shk, name]),
+      options: [...products.map(({shk, name}) => [shk, name]), ...customers.map(c => [c.qr, c.courier ? 'Курьер · ' + c.cell : 'Клиент · ' + c.cell])],
       scan(code) {
+        if (customers.some(c => c.qr === code)) return identify(code);
         const product = products.find(({shk}) => shk === code || String(200000000000 + Number(shk)) === code);
         if (!product) {
           scanError=true;scanNotice='<b>Товар другого клиента</b><p>Товар принадлежит другому клиенту. Положите его на ячейку 153</p>';renderOrder();
@@ -626,6 +748,7 @@ window.customerTraining = (() => {
 @media(max-width:700px){.it-detail{grid-template-columns:1fr;height:auto;max-height:90vh;overflow:auto}.it-detail-photo{height:240px}.it-detail-body{padding:24px}.it-detail-site{font-size:15px}}
 
 #wb-home .customer-training:has(.it-grid),#wb-home .customer-training:has(.it-grid)>[data-order]{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:0;text-align:left;display:block}
+#wb-home .handover-training .it-grid>section:last-child{padding-bottom:80px}
 #wb-home .customer-training[hidden],#wb-home .customer-training>[data-order][hidden]{display:none!important}
 #wb-home .it-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:100%;box-sizing:border-box;height:calc(100vh - 90px)}
 #wb-home .it-grid>section{box-sizing:border-box;width:100%;max-width:100%;min-width:0;align-items:stretch;text-align:left;padding:16px;gap:0}
