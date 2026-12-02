@@ -1,4 +1,4 @@
-import { holdingUpdateKeys, recentlyUpdated, updateTime } from './update-time.mjs?v=coverage';
+import { holdingUpdateKeys, recentlyUpdated, syncCoverage, updateTime } from './update-time.mjs?v=sync-coverage';
 import { bindPointSections, renderPointSections } from './point-sections.mjs?v=financial-barcode-first-1';
 import { createTicketHistory } from './ticket-history.mjs';
 import { bindTicketArchive, personalTicketGroups, renderTicketArchive, groupPointTickets, renderPointTickets, renderUrgentTickets, updateReplyCountdowns } from './point-tickets.mjs?v=ticket-coverage-three-hours';
@@ -162,6 +162,17 @@ async function loadCases(){if(busy||!permitted())return;busy=true;const loadingW
  if(!permitted())return;
  pointTicketsFailed=activeTickets===null;
  if(activeTickets)pointTickets=groupPointTickets(activeTickets,rows);const activeOwners=new Set(orgs.map(o=>o.research_id)),removedRows=new Set(observations.filter(row=>!activeOwners.has(row.organization_research_id)).map(row=>row.id));for(const [id,draft] of drafts)if(removedRows.has(id)||(draft.organization&&!activeOwners.has(draft.organization)))drafts.delete(id);persist();organizations=orgs;points=pp;scopes=ss;observations=visibleObservations(rows);
+const coverage = $('sync-coverage');
+if (coverage) {
+ const lines = syncCoverage(scopes, points);
+ if (coverage.textContent !== lines.join('')) {
+  coverage.replaceChildren(...lines.map(text => {
+   const item = document.createElement('li');
+   item.textContent = text;
+   return item;
+  }));
+ }
+}
 const holdingUpdate=$('holding-update-time');
 if(holdingUpdate){
  holdingUpdate.textContent='Удержания · '+updateTime(scopes,holdingUpdateKeys(points));

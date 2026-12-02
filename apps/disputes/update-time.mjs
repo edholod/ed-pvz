@@ -25,3 +25,25 @@ export function holdingUpdateKeys(points, categories = ['hanging', 'brak', 'podm
  return points.flatMap(point => categories.map(category =>
   `wb:${point.organization_research_id}:${point.wb_point_id}:${category}:to-hold`));
 }
+
+export function syncCoverage(scopes, points, now = Date.now()) {
+ const byKey = new Map(scopes.map(scope => [scope.scope, scope]));
+ const inventoryKeys = holdingUpdateKeys(points);
+ const ticketKeys = points.flatMap(point => ['legacy', 'new'].map(namespace =>
+  `wb:${point.organization_research_id}:${point.wb_point_id}:tickets:${namespace}`));
+ const sections = [
+  ['Тикеты', ticketKeys, 3],
+  ['К удержанию', inventoryKeys, 3],
+  ['Удержано', inventoryKeys.map(key => key.replace(/:to-hold$/, ':withheld')), 24],
+  ['Доплачено', inventoryKeys.map(key => key.replace(/:to-hold$/, ':paid')), 24]
+ ];
+ return sections.map(([label, keys, hours]) => {
+  const section = keys.map(key => byKey.get(key));
+  const times = section.map(scope => Date.parse(scope?.last_success)).filter(Number.isFinite);
+  const recent = times.filter(time => time >= now - hours * 3600000).length;
+  const last = times.length ? moscowTime.format(Math.max(...times)) + ' МСК' : 'время неизвестно';
+  const failed = section.filter(scope => scope?.state && !['ok', 'running'].includes(scope.state)).length;
+  return label + ' · ' + recent + ' из ' + keys.length + ' за ' + hours + ' ч · последнее: ' + last +
+   (failed ? ' · ошибок последней попытки: ' + failed : '');
+ });
+}
