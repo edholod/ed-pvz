@@ -230,7 +230,7 @@ window.customerTraining = (() => {
     document.querySelector('.rw-package-warning')?.remove();
     const n=document.createElement('div');n.className='rw-mp-toast rw-package-warning';n.setAttribute('role','alert');
     n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Выберите размер сейф-пакета</span><button type="button" aria-label="Закрыть">×</button>';
-    document.body.append(n);const timer=setTimeout(()=>n.remove(),3000);n.querySelector('button').onclick=()=>{clearTimeout(timer);n.remove()};
+    Object.assign(n.style,{position:'fixed',bottom:'32px',left:'50%',transform:'translateX(-50%)',zIndex:'2147483647',display:'flex',alignItems:'center',gap:'16px',padding:'12px 18px',background:'#ff805c',color:'#fff',borderRadius:'8px',width:'max-content',maxWidth:'calc(100vw - 32px)',fontSize:'16px',lineHeight:'24px',visibility:'visible',opacity:'1',pointerEvents:'auto'});n.querySelector('svg').style.cssText='width:20px;height:20px;flex:none';n.querySelector('button').style.cssText='background:transparent;border:0;color:white;font-size:22px;cursor:pointer';(document.fullscreenElement||document.querySelector('#wb-home')||document.body).append(n);if(typeof n.showPopover==='function'){n.setAttribute('popover','manual');n.style.margin='0';n.style.top='auto';n.style.right='auto';n.style.border='0';try{n.showPopover()}catch(e){n.removeAttribute('popover')}}const timer=setTimeout(()=>n.remove(),3000);n.querySelector('button').onclick=()=>{clearTimeout(timer);n.remove()};
   }
   let preparation=null;
   function renderPreparation(){
