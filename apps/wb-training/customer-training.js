@@ -189,7 +189,7 @@ window.customerTraining = (() => {
   workspace.hidden=true;
   home.append(workspace);
   const catalog=['Куртка','Футболка','Кроссовки','Джинсы','Рюкзак','Наушники','Чайник','Толстовка','Часы'].map((name,i)=>({name,shk:String((i+1)*10000000000),cell:[156,0,17,82,305,1,24,51,12][i],kind:i%3===0?'Для брака':'Для МП-товаров',extra:i===3,status:["С отметкой брака","Автоотмены","Возврат из дома","Излишки","Вернуть продавцу (DBS)","Списанные товары","Излишки на проверке","Надо найти","Ожидают отмены"][i]}));
-  const boxes=[{id:'TRBX1000',kind:'Для брака',items:[],created:new Date(),closed:null},{id:'WB-MP-1000',kind:'Для МП-товаров',items:[],created:new Date(),closed:null}];
+  const boxes=['Все товары','Для брака','Для МП-товаров'].map((kind,i)=>({id:String(1000+i),kind,items:[],created:new Date(),closed:null}));
   let boxNoticeDismissed=false; let warningDismissed=false; let mode='Товары',category='Все товары',filter='Все товары',sort='От новых к старым',hideExtra=false,selected=null;
   const sidebar=document.createElement('div');sidebar.className='return-sidebar';sidebar.hidden=true;
   home.querySelector('aside').append(sidebar);
@@ -215,7 +215,7 @@ window.customerTraining = (() => {
       if(sort==='От старых к новым')items.reverse();
       workspace.innerHTML='<div class="rw-layout"><div class="rw-summary"><div class="rw-count">Количество товаров<strong>'+pending().length+'</strong></div><button data-client class="rw-primary">Возврат от клиента</button><p class="rw-warning" '+(warningDismissed?'hidden':'')+'><button data-dismiss-warning aria-label="Закрыть">×</button>Добавьте товары из этого раздела в открытую возвратную коробку в течение 24 часов после присвоения им статуса отказа, автоотмены или приемки излишка. Для ПВЗ с переупаковкой срок возврата продлевается до 48 часов</p></div><div><div class="rw-toolbar">'+rwDropdown('filter',filter,["Все товары","С отметкой брака","Автоотмены","Возврат из дома","Излишки","Вернуть продавцу (DBS)","Списанные товары","Излишки на проверке","Надо найти","Ожидают отмены"])+rwDropdown('sort',sort,['По возрастанию ячейки','По убыванию ячейки','От новых к старым','От старых к новым'])+'<label><input type="checkbox" data-extra '+(hideExtra?'checked':'')+'> Скрыть излишки ('+pending().filter(p=>p.extra).length+')</label></div>'+cards(items)+'</div></div>';
     }else if(mode==='Коробки'||mode==='WB MP'){
-      const shown=boxes.filter(b=>category==='Все товары'||b.kind===category);
+      const shown=boxes.filter(b=>b.kind===category);
       const box=shown.find(b=>b.id===selected);
       workspace.innerHTML='<div class="rw-tabs">'+['Все товары','Для брака','Для МП-товаров'].map(x=>'<button data-category="'+x+'" class="'+(category===x?'active':'')+'">'+x+'</button>').join('')+'</div><div class="rw-boxes"><button data-new title="Создать коробку" class="'+(!selected?'home-chosen':'')+'">'+(category==='Все товары'?'<span class="rw-create-plus">+</span><span>Создать</span>':'<img src="home.svg" alt="Домой">')+'</button>'+shown.map(b=>'<button data-box="'+b.id+'" class="'+(b.closed?'closed':'opened')+' '+(b.id===selected?'chosen':'')+'">Коробка<br>'+b.id+' <img src="copy.svg" data-box-copy="'+b.id+'" title="Копировать штрихкод" alt="Копировать"></button>').join('')+'</div>'+(box?'<div class="rw-box-detail">'+(category==='Все товары'&&!boxNoticeDismissed?'<div class="rw-box-notice">Если случайно добавили КГТ товар в возвратную коробку с другими товарами, то переместите в открытую пустую коробку не больше 2 раз<button data-dismiss-box-notice aria-label="Закрыть">×</button></div>':'')+'<div class="rw-layout"><div class="rw-summary"><small>Коробка</small><h2>'+box.id+'</h2><button data-label title="Скачать наклейку"><img src="download.svg" alt="Скачать наклейку"></button><p>🟢 '+date(box.created)+'</p>'+(box.closed?'<p>🔴 '+date(box.closed)+'</p>':'')+'<div class="rw-count">Количество товаров<strong>'+box.items.length+(box.kind==='Все товары'?' из 60':'')+'</strong></div>'+(!box.closed?'<button data-close class="rw-primary" '+(!box.items.length?'disabled':'')+'>Закрыть коробку</button>':'')+'</div><div>'+(box.items.length?cards(catalog.filter(p=>box.items.includes(p.shk)),box):'<div class="rw-empty"><img src="scan_sticker.png" alt=""><p>Сканируйте только стикеры на товарах.<br>Упакуйте товары продавца в одну или несколько коробок TRBX</p></div>')+'</div></div></div>':'<div class="rw-empty"><img src="fbo_scan_box.png" alt=""><p>Создайте коробку, чтобы принимать товары поставщиков.<br>Отсканируйте стикер формата TRBX или нажмите на кнопку «Нет наклейки».</p><button class="rw-primary" data-create>Нет наклейки</button></div>');
     }else workspace.innerHTML='<div class="rw-empty"><p>Учебный сценарий этого раздела пока не добавлен.</p></div>';
@@ -235,8 +235,8 @@ window.customerTraining = (() => {
     if(b.hasAttribute('data-label')&&box){const blob=new Blob(['Учебная коробка '+box.id],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='training-box-'+box.id+'.txt';a.click();URL.revokeObjectURL(url)}
     renderWorkspace();
   };
-  function createBox(code){const kind=category;let id=code||String(1000+boxes.length);if(boxes.some(b=>b.id===id))return;boxes.push({id,kind,items:[],created:new Date(),closed:null});selected=id;mode="Коробки";renderWorkspace()} function scanWorkspace(code){
-    const scannedBox=boxes.find(b=>b.id===code);if(scannedBox){mode='Коробки';category='Все товары';selected=scannedBox.id;renderWorkspace();return}
+  function createBox(code){const kind=category;let id=code?String(code).replace(/^TRBX/i,''):String(Math.max(999,...boxes.map(b=>Number(b.id)||999))+1);if(boxes.some(b=>b.id===id))return;boxes.push({id,kind,items:[],created:new Date(),closed:null});selected=id;mode="Коробки";renderWorkspace()} function scanWorkspace(code){
+    const scannedBox=boxes.find(b=>b.id===String(code).replace(/^TRBX/i,''));if(scannedBox){mode='Коробки';category=scannedBox.kind;selected=scannedBox.id;renderWorkspace();return}
     const box=boxes.find(b=>b.id===selected);
     if(mode==="Коробки"&&!selected&&/^TRBX\d+$/i.test(code)){createBox(code);return} const p=catalog.find(p=>p.shk===code);
     if(!box||box.closed||!p||!pending().includes(p)||(box.kind!=='Все товары'&&p.kind!==box.kind)||(box.kind==='Все товары'&&box.items.length>=60)){renderWorkspace('Товар не подходит для выбранной открытой коробки или уже собран');trainingAudio.play('error_sound');return}
@@ -387,7 +387,7 @@ window.customerTraining = (() => {
   open('Выдача');
 
   function scanContext() {
-    if (!workspace.hidden) return {panel:workspace,options:[['TRBX1001','Новая учебная коробка'],...boxes.map(b=>[b.id,'Учебная коробка']),...pending().map(p=>[p.shk,p.name])],scan:scanWorkspace};
+    if (!workspace.hidden) return {panel:workspace,options:[['TRBX'+String(Math.max(999,...boxes.map(b=>Number(b.id)||999))+1),'Новая учебная коробка'],...boxes.map(b=>[b.id,'Учебная коробка']),...pending().map(p=>[p.shk,p.name])],scan:scanWorkspace};
     if (!returns.hidden) return { panel: returns, options: products.map(({shk, name}) => [shk, name]), scan: checkReturn };
     if (activeTab !== 'Выдача') return null;
     if (!identified || completed) {
