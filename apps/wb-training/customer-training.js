@@ -360,6 +360,11 @@ window.customerTraining = (() => {
 #wb-home .rw-box-detail .rw-unpack:hover{color:#a832ff}
 #wb-home .rw-box-detail .rw-count strong{font-size:38px}
 #wb-home .rw-box-detail .rw-summary .rw-primary{width:100%;height:52px}
+  #wb-home .return-workspace .rw-boxes [data-new]:has(.rw-create-plus){box-sizing:border-box;width:103px;height:70px;min-height:70px;border:1.5px dashed #888;border-radius:16px;background:#fff;color:#222;gap:0;padding:8px 0;font-size:16px;font-weight:600;line-height:20px}
+#wb-home .return-workspace .rw-create-plus{font-size:0;width:24px;height:24px;position:relative;display:block}
+#wb-home .return-workspace .rw-create-plus:before,#wb-home .return-workspace .rw-create-plus:after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:currentColor;border-radius:1px}
+#wb-home .return-workspace .rw-create-plus:before{width:18px;height:1.5px}
+#wb-home .return-workspace .rw-create-plus:after{width:1.5px;height:18px}
   `;document.head.append(style);
   function open(label) {
     activeTab = label;
