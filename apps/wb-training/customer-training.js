@@ -324,6 +324,7 @@ window.customerTraining = (() => {
 #wb-home .return-sidebar .active img{filter:brightness(0) saturate(100%) invert(34%) sepia(98%) saturate(3200%) hue-rotate(260deg)}
 #wb-home .return-sidebar .rw-side-count{position:absolute;top:-5px;left:13px;background:#ff855f;color:white;font-size:11px;line-height:16px;min-width:18px;padding:0 3px;border-radius:10px;border:1px solid white}
 #wb-home .return-sidebar .rw-side-count[hidden]{display:none}
+  #wb-home aside:has(.return-sidebar:not([hidden])) > button[aria-label="Добавить пользователя"]{display:none!important}
   `;document.head.append(style);
   function open(label) {
     activeTab = label;
