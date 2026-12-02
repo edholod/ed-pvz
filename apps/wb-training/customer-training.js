@@ -190,6 +190,15 @@ window.customerTraining = (() => {
   home.append(workspace);
   const catalog=['Куртка','Футболка','Кроссовки','Джинсы','Рюкзак','Наушники','Чайник','Толстовка','Часы'].map((name,i)=>({name,shk:String((i+1)*10000000000),cell:[156,0,17,82,305,1,24,51,12][i],kind:i%3===0?'Для брака':'Для МП-товаров',extra:i===3,status:["С отметкой брака","Автоотмены","Возврат из дома","Излишки","Вернуть продавцу (DBS)","Списанные товары","Излишки на проверке","Надо найти","Ожидают отмены"][i]}));
   const boxes=['Все товары','Для брака','Для МП-товаров'].map((kind,i)=>({id:String(1000+i),kind,items:[],created:new Date(),closed:null}));
+  const seedProducts=catalog.slice();
+  for(let n=0;n<3;n++){
+    const items=Array.from({length:[3,4,2][n]},(_,i)=>{
+      const product={...seedProducts[(n*3+i)%seedProducts.length],shk:String(91000000000+n*100+i),kind:'Все товары'};
+      catalog.push(product);
+      return product.shk;
+    });
+    boxes.push({id:String(5449640497-n),kind:'Все товары',items,created:new Date(Date.now()-(n+2)*3600000),closed:new Date(Date.now()-(n+1)*3600000)});
+  }
   let boxNoticeDismissed=false; let warningDismissed=false; let mode='Товары',category='Все товары',filter='Все товары',sort='От новых к старым',hideExtra=false,selected=null;
   const sidebar=document.createElement('div');sidebar.className='return-sidebar';sidebar.hidden=true;
   home.querySelector('aside').append(sidebar);
