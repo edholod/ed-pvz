@@ -580,8 +580,11 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
  const currentEvidence=await page.locator('body').evaluate(readOrganizationEvidence).catch(()=>null);
  const active=currentEvidence&&registry.find(org=>verifyOrganization(currentEvidence,org.name_exact,{pointIds:org.points.map(p=>p.wb_point_id),allPointIds:registry.flatMap(o=>o.points.map(p=>p.wb_point_id))}));
  const ordered=active?[active,...registry.filter(org=>org!==active)]:registry;
- // Refresh ticket statuses and replies before spending the budget on goods.
- const phases=[...(categories.includes('tickets')?['tickets','details']:[]),'inventory',...(includeFinancial?['secondary']:[])];
+ // Read the three live goods sections for all organizations before ticket work.
+ // Opening individual conversations is the most variable part of the run and
+ // must not delay inventory, status lists, or the daily financial pass.
+ const includeTickets=categories.includes('tickets');
+ const phases=['inventory',...(includeTickets?['tickets']:[]),...(includeFinancial?['secondary']:[]),...(includeTickets?['details']:[])];
  const financialRank=new Map(financialOrder.map((id,index)=>[id,index]));
  const financialRegistry=[...registry].sort((a,b)=>(financialRank.get(a.research_id)??Infinity)-(financialRank.get(b.research_id)??Infinity));
  for(const phase of phases)for(const org of (phase==='secondary'?financialRegistry:ordered)){
