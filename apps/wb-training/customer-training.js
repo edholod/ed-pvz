@@ -398,6 +398,13 @@ window.customerTraining = (() => {
 #wb-home .rw-box-detail .rw-summary .rw-primary{box-sizing:border-box;width:195px;height:52px;margin:16px 0 0;border:0;border-radius:28px;font-size:15px;font-weight:600;background:#a832f5;color:white}
 #wb-home .rw-box-detail .rw-summary .rw-primary:hover:not(:disabled){background:#b454f7}
 #wb-home .rw-box-detail .rw-summary .rw-primary:disabled{opacity:.45}
+  #wb-home .return-workspace .rw-box-detail .rw-card.packed .rw-product-info{padding:8px 8px 4px;gap:6px;border-radius:0;background:#fff}
+#wb-home .return-workspace .rw-box-detail .rw-card.packed .rw-product-info>.rw-product-name{display:block;position:relative;font-size:16px;line-height:22px;font-weight:400;color:#222}
+#wb-home .return-workspace .rw-box-detail .rw-card.packed .rw-product-info>small{display:none}
+#wb-home .return-workspace .rw-box-detail .rw-card.packed .rw-product-info>button{font-size:clamp(20px,2.1vw,32px);line-height:38px;gap:5px;color:#696976;font-weight:600}
+#wb-home .return-workspace .rw-box-detail .rw-card.packed .rw-product-info>button>strong{color:#222;font-weight:600}
+#wb-home .return-workspace .rw-box-detail .rw-card.packed .rw-name-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wb-home .return-workspace .rw-box-detail .rw-card.packed .rw-product-name:hover{color:#a832ff}
   `;document.head.append(style);
   function open(label) {
     activeTab = label;
