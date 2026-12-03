@@ -3,6 +3,7 @@
 window.trainingAudio = (() => {
   const baseUrl = new URL('audio/', document.currentScript.src);
   let current;
+  const recordedCells = new Set([5, 71, 82, 123, 162, 163, 181, 194, 215, 252, 284, 286, 297, 305, 351, 370]);
 
   function preference(key, fallback) {
     try {
@@ -21,5 +22,12 @@ window.trainingAudio = (() => {
     audio.play().catch(() => {});
   }
 
-  return { play };
+  function playCell(cell, options = {}) {
+    const number = Number(cell);
+    if (!recordedCells.has(number) || (options.setting && preference(options.setting, 'true') !== 'true')) return false;
+    play('woman/cells/' + number, options);
+    return true;
+  }
+
+  return { play, playCell };
 })();

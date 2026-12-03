@@ -564,6 +564,7 @@ window.customerTraining = (() => {
     nav.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.getAttribute('aria-label') === 'Выдача'));
     open('Выдача');
     renderOrder();
+    trainingAudio.playCell(customer.cell, {setting: 'phrase-9'});
   }
 
   function checkReturn(code) {
