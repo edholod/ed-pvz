@@ -254,7 +254,7 @@ window.customerTraining = (() => {
       const hintSlot = order.querySelector('[data-rating-hint]');
       if (!courierRatingHint) {
         courierRatingHint = document.createElement('p');
-        courierRatingHint.setAttribute('aria-label', 'Обязательно поставь курьеру оценку и напиши краткий отзыв в это окне');
+        courierRatingHint.setAttribute('aria-label', 'Обязательно поставь курьеру оценку и напиши краткий отзыв в этом окне');
         hintSlot.append(courierRatingHint);
         typeLessonText(courierRatingHint, () => {});
       } else {
