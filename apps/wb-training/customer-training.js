@@ -1127,5 +1127,89 @@ window.customerTraining = (() => {
     identify('WB-TRAINING-2486');
   }
 
+  function renderTrainingReference() {
+    const launcher = document.querySelector('#launcher');
+    const feedback = launcher.querySelector('.launcher-feedback');
+    if (!feedback) return;
+    let feedbackTimer;
+
+    function feedbackMessage(message) {
+      feedback.textContent = message;
+      feedback.hidden = false;
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => { feedback.hidden = true; }, 2500);
+    }
+
+    function icon(src) {
+      const image = document.createElement('img');
+      image.src = src;
+      image.alt = '';
+      return image;
+    }
+
+    function addRow(list, { name, detail, code, image, productIndex }) {
+      const row = document.createElement('li');
+      const thumbnail = document.createElement('span');
+      thumbnail.className = 'launcher-row-icon';
+      if (productIndex === undefined) {
+        thumbnail.append(icon(image));
+      } else {
+        const photo = document.createElement('span');
+        photo.className = 'launcher-product-image';
+        photo.style.backgroundPosition =
+          (productIndex % 3 * 50) + '% ' + (Math.floor(productIndex / 3) * 50) + '%';
+        thumbnail.append(photo);
+      }
+      const label = document.createElement('span');
+      label.className = 'launcher-row-label';
+      label.textContent = name;
+      if (detail) {
+        const sublabel = document.createElement('small');
+        sublabel.textContent = detail;
+        label.append(sublabel);
+      }
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'launcher-code';
+      copy.append(document.createTextNode(code), icon('copy.svg'));
+      copy.setAttribute('aria-label', 'Скопировать код ' + code);
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          feedbackMessage('Код скопирован');
+        } catch {
+          feedbackMessage('Не удалось скопировать код');
+        }
+      });
+      row.append(thumbnail, label, copy);
+      launcher.querySelector('[data-training-list="' + list + '"]').append(row);
+    }
+
+    issueCatalog.forEach(({ name, shk }, productIndex) => {
+      addRow('products', { name, code: shk, productIndex });
+    });
+    catalog.slice(issueCatalog.length).forEach(({ name, shk }) => {
+      addRow('history', { name, code: shk, image: 'returns.svg' });
+    });
+    for (const { phone, qr, cell, star, courier } of customers) {
+      addRow(courier ? 'couriers' : 'clients', {
+        name: courier ? 'Учебный курьер' : 'Клиент ' + phone,
+        detail: 'Ячейка ' + cell + (star ? ' · со звездой' : ''),
+        code: qr,
+        image: courier ? 'courier-backpack.svg' : 'user.svg',
+      });
+    }
+    addRow('boxes', { name: 'Учебная коробка', detail: 'Свободная приёмка', code: 'TRBX1000', image: 'box.svg' });
+    addRow('boxes', { name: 'Учебная коробка', detail: 'Приёмка товара без ШК', code: '123456789', image: 'box.svg' });
+    boxes.slice(0, 3).forEach(({ id, kind }) => {
+      addRow('boxes', { name: kind, detail: 'Возврат', code: id, image: 'returns.svg' });
+    });
+    boxes.slice(3).forEach(({ id, kind }) => {
+      addRow('boxHistory', { name: kind, detail: 'Возврат', code: id, image: 'returns.svg' });
+    });
+  }
+
+  renderTrainingReference();
+
   return { scanContext, scanCourierLesson, scanCustomerLesson };
 })();
