@@ -184,7 +184,7 @@ window.customerTraining = (() => {
       text: 'Это значит, что клиент может вернуть из примерочной товар с браком или без, но вещь должна соответствовать карточке товара (Комплектность, цвет, размер, производитель)\nЕсли этого синего значка нет, значит возврат брака также возможна только через заявку в личном кабинете клиента.',
     },
     returnable: {
-      selector: '.ho-returnable',
+      selector: '.ho-card:has([data-handover="refuse:30000000000"]) .ho-returnable',
       label: 'Возвратный товар',
       text: 'Это значит что товар возвратный. Если клиент его выкупит, то он сможет в течении 14 дней сдать его обратно без заявки и без брака.',
     },
@@ -263,14 +263,18 @@ window.customerTraining = (() => {
     if (customerHandoverStep === 'payment') targets.add(order.querySelector('[data-handover="finish"]'));
 
     const explain = customerHandoverStep === 'badges';
-    if (explain) {
+    if (explain || customerHandoverStep === 'refuse') {
       for (const [key, lesson] of Object.entries(customerLessonBadges)) {
         if (reviewedCustomerBadges.has(key)) continue;
-        for (const target of customerBadgeTargets(key)) {
+        const badges = customerBadgeTargets(key);
+        badges[0]?.classList.add('customer-lesson-mark');
+        if (!explain) continue;
+        for (const target of badges) {
           target.dataset.handover = 'explain:' + key;
           target.setAttribute('role', 'button');
           target.setAttribute('aria-label', lesson.label);
           target.tabIndex = 0;
+          target.classList.add('customer-lesson-explain');
           targets.add(target);
         }
       }
@@ -278,7 +282,7 @@ window.customerTraining = (() => {
 
     for (const element of order.querySelectorAll('button,[tabindex="0"]')) {
       element.inert = !targets.has(element);
-      if (targets.has(element)) element.classList.add(explain ? 'customer-lesson-mark' : 'customer-lesson-action');
+      if (!explain && targets.has(element)) element.classList.add('customer-lesson-action');
     }
     const hint = order.querySelector('.customer-handover-hint');
     if (hint) typeLessonText(hint, () => {});
