@@ -156,7 +156,7 @@ window.customerTraining = (() => {
         const opened = handoverMenu === p.shk;
         return '<article class="ho-card ' + (refusing ? 'ho-refusing' : '') + (status === 'missing' ? ' ho-missing' : '') + '"><div class="ho-image ' + (opened ? 'ho-menu-open' : '') + '">' + issuePicture(p) +
           '<div class="ho-decisions">' + button('issue:' + p.shk, 'Выдать', refusing ? '' : 'ho-green', locked) +
-          button('refuse:' + p.shk, 'Отменить', refusing ? 'ho-red' : '', locked || isPrepaid(p)) + '</div>' +
+          button('refuse:' + p.shk, 'Отменить', refusing ? 'ho-red' : '', courier || locked || isPrepaid(p)) + '</div>' +
           '<div class="ho-badges">' + badge(p.returnable ? 'ho-returnable' : 'ho-nonreturnable',
             p.returnable ? 'return-arrow.svg' : 'no-return.svg', p.returnable ? 'Возвратный товар' : 'Невозвратный товар') +
           (courier ? '' : badge(p.check ? 'ho-must-check' : 'ho-can-skip', 'customer-package-box.svg',
@@ -218,8 +218,11 @@ window.customerTraining = (() => {
         case 'dismiss': bannerHidden = true; break;
         case 'menu': handoverMenu = handoverMenu === id ? '' : id; break;
         case 'copy': navigator.clipboard?.writeText(id).catch(() => {}); return;
-        case 'issue':
         case 'refuse':
+          if (courier || isPrepaid(p)) return;
+          states.set(id, action);
+          break;
+        case 'issue':
           states.set(id, action);
           break;
         case 'all-issue':
