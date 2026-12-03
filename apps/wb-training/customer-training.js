@@ -62,6 +62,7 @@ window.customerTraining = (() => {
   let identified = false;
   let completed = false;
   let courierLessonStep = null;
+  let customerLessonScanning = false;
   let courierReview = '';
   let courierRatingHint;
   let candidate;
@@ -113,7 +114,7 @@ window.customerTraining = (() => {
         c.cell + '<sup>' + c.items.length + '</sup></button>').join('') + '</div>';
   }
 
-  let courierScanHint;
+  let lessonScanHint;
   function showCourierScanWarning() {
     const dialog = document.querySelector('#courier-scan-warning');
     if (dialog.open) return;
@@ -138,7 +139,12 @@ window.customerTraining = (() => {
     const remaining=products.filter(p=>!states.has(p.shk));
     if (!identified) return;
     const courierPreparation = customer.courier && courierLessonStep === 'scan';
+    const guidedPreparation = courierPreparation || customerLessonScanning;
     if ((!remaining.length && !courierPreparation) || (customer.courier && !courierPreparation) || completed) {
+      if (customerLessonScanning) {
+        customerLessonScanning = false;
+        home.inert = false;
+      }
       renderHandover();
       return;
     }
@@ -146,21 +152,24 @@ window.customerTraining = (() => {
     const unpaidRemaining=remaining.filter(p=>!isPrepaid(p));
     const visibleRemaining=unpaidOnly?unpaidRemaining:remaining;
     const card=(p,actions)=>`<article class="it-card"><div class="it-photo">${issuePicture(p)}<button data-detail="${p.shk}" aria-label="Увеличить"><span class="it-zoom"></span></button></div><div><strong>${p.shk.slice(0,-4)} <b>${p.shk.slice(-4)}</b></strong> <button data-copy-it="${p.shk}"><img src="copy.svg"></button><p>${p.name}</p><p>Размер: 0</p><p>Баркод: ${200000000000+Number(p.shk)} <button data-copy-it="${200000000000+Number(p.shk)}"><img src="copy.svg"></button></p><p>Комплектация: -</p><span class="it-tag">${p.check ? "Проверьте до примерки" : "Не требует проверки"}</span>${actions?'<div class="it-actions"><button data-skip="'+p.shk+'" '+(p.check?'disabled':'')+'>Не сканировать</button><button data-missing="'+p.shk+'">Не могу найти</button></div>':''}</div></article>`;
-    order.innerHTML=`${issueRail()}<div class="it-grid"><section><div class="it-heading">${courierPreparation ? "Выдача заказа курьеру" : "Отсканируйте товары перед примеркой"}: <b>${done} из ${products.length}</b></div>${!courierPreparation && special && !products.some(p => p.check)?'<div class="it-info"><button data-dismiss-it>×</button><b><i class="it-info-icon">i</i> Особые условия проверки товаров</b><p>Товары в этом заказе не надо проверять до примерки</p></div>':''}<div class="it-cell">Ячейка: <strong>${customer.cell}</strong></div>${courierPreparation ? '<div data-lesson-hint></div>' : ''}${scanNotice?'<div class="it-notice '+(scanError?'error':'')+'">'+scanNotice+'</div>':''}<div class="it-list">${scannedOrder.length?scannedOrder.slice().reverse().map(p=>card(p,false)).join(''):'<div class="it-qr-area"><div class="rw-prep-qr"><img src="good_qr.svg"><span></span></div></div>'}</div></section><section><h2>Список товаров для сканирования:</h2>${!courierPreparation && unpaidRemaining.length ? '<div class="it-unpaid">Есть неоплаченные товары</div>' : ''}<div class="it-tabs"><button data-filter-it="all" class="${!unpaidOnly?'selected':''}">Все товары (${remaining.length})</button>${courierPreparation ? '' : `<button data-filter-it="unpaid" class="${unpaidOnly?'selected':''}">Неоплаченные (${unpaidRemaining.length})</button>`}</div><div class="it-list">${visibleRemaining.map(p=>card(p,true)).join('')}</div><button data-skip-all class="it-next" ${remaining.every(p => p.check) ? "disabled" : ""}>${remaining.length?'Пропустить все':'Продолжить'}</button></section></div>`;
-    if (courierPreparation) {
+    order.innerHTML=`${issueRail()}<div class="it-grid"><section><div class="it-heading">${courierPreparation ? "Выдача заказа курьеру" : "Отсканируйте товары перед примеркой"}: <b>${done} из ${products.length}</b></div>${!courierPreparation && special && !products.some(p => p.check)?'<div class="it-info"><button data-dismiss-it>×</button><b><i class="it-info-icon">i</i> Особые условия проверки товаров</b><p>Товары в этом заказе не надо проверять до примерки</p></div>':''}<div class="it-cell">Ячейка: <strong>${customer.cell}</strong></div>${guidedPreparation ? '<div data-lesson-hint></div>' : ''}${scanNotice?'<div class="it-notice '+(scanError?'error':'')+'">'+scanNotice+'</div>':''}<div class="it-list">${scannedOrder.length?scannedOrder.slice().reverse().map(p=>card(p,false)).join(''):'<div class="it-qr-area"><div class="rw-prep-qr"><img src="good_qr.svg"><span></span></div></div>'}</div></section><section><h2>Список товаров для сканирования:</h2>${!courierPreparation && unpaidRemaining.length ? '<div class="it-unpaid">Есть неоплаченные товары</div>' : ''}<div class="it-tabs"><button data-filter-it="all" class="${!unpaidOnly?'selected':''}">Все товары (${remaining.length})</button>${courierPreparation ? '' : `<button data-filter-it="unpaid" class="${unpaidOnly?'selected':''}">Неоплаченные (${unpaidRemaining.length})</button>`}</div><div class="it-list">${visibleRemaining.map(p=>card(p,true)).join('')}</div><button data-skip-all class="it-next" ${remaining.every(p => p.check) ? "disabled" : ""}>${remaining.length?'Пропустить все':'Продолжить'}</button></section></div>`;
+    if (guidedPreparation) {
       home.inert = true;
       const hintSlot = order.querySelector('[data-lesson-hint]');
-      if (!courierScanHint) {
-        courierScanHint = document.createElement('p');
-        courierScanHint.className = 'courier-scan-hint';
-        courierScanHint.setAttribute('aria-label', 'Ячейка 181. Сходи на склад, найди эту ячейку и принеси все товары. Каждый товар необходимо отсканировать.');
-        hintSlot.append(courierScanHint);
-        typeLessonText(courierScanHint, () => {});
+      const text = courierPreparation
+        ? 'Ячейка 181. Сходи на склад, найди эту ячейку и принеси все товары. Каждый товар необходимо отсканировать.'
+        : 'Ячейка 284. Сходи на склад и найди эту ячейку, вынеси все товары и отсканируй каждый, чтобы случайно не выдать лишнее или что-то не донести.';
+      if (lessonScanHint?.getAttribute('aria-label') !== text) {
+        lessonScanHint = document.createElement('p');
+        lessonScanHint.className = 'courier-scan-hint';
+        lessonScanHint.setAttribute('aria-label', text);
+        hintSlot.append(lessonScanHint);
+        typeLessonText(lessonScanHint, () => {});
       } else {
-        hintSlot.append(courierScanHint);
+        hintSlot.append(lessonScanHint);
       }
       order.onclick = null;
-      if (!remaining.length) showCourierScanWarning();
+      if (courierPreparation && !remaining.length) showCourierScanWarning();
       return;
     }
     order.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.handover==='next'){identified=false;open(activeTab)}else if(d.handover?.startsWith('order:')){identify(d.handover.slice(6))}else if(d.dismissIt!==undefined){special=false;renderOrder()}else if(d.filterIt){unpaidOnly=d.filterIt==='unpaid';renderOrder()}else if(d.copyIt){navigator.clipboard?.writeText(d.copyIt)}else if(d.skip||d.missing){const p=products.find(p=>p.shk===(d.skip||d.missing));states.set(p.shk,d.skip?'checked':'missing');if(d.missing)handoverMenu=p.shk;if(d.skip)scannedOrder.push(p);renderOrder()}else if(d.skipAll!==undefined){remaining.filter(p=>!p.check).forEach(p=>states.set(p.shk,'checked'));renderOrder()}else if(d.detail){showIssueDetail(products.find(p=>p.shk===d.detail));}};
@@ -898,17 +907,17 @@ window.customerTraining = (() => {
     if (!identified || completed) {
       return { panel: identified ? issue : landing, options: clientOptions, scan: identify };
     }
-    const requiresCourierScan = customer.courier && courierLessonStep === 'scan';
-    const scanProducts = requiresCourierScan ? products.filter(p => !states.has(p.shk)) : products;
+    const requiresLessonScan = customerLessonScanning || (customer.courier && courierLessonStep === 'scan');
+    const scanProducts = requiresLessonScan ? products.filter(p => !states.has(p.shk)) : products;
     return {
       panel: issue,
-      options: [...scanProducts.map(({shk, name}) => [shk, name]), ...(requiresCourierScan ? [] : clientOptions)],
+      options: [...scanProducts.map(({shk, name}) => [shk, name]), ...(requiresLessonScan ? [] : clientOptions)],
       scan(code) {
-        if (!requiresCourierScan && clientForCode(code)) return identify(code);
+        if (!requiresLessonScan && clientForCode(code)) return identify(code);
         issue.querySelector('[role=status]').classList.remove('ho-order-notice');
         const product = products.find(({shk}) => shk === code || String(200000000000 + Number(shk)) === code);
         if (!product) {
-          if (requiresCourierScan) trainingAudio.play('error_sound', {setting: 'phrase-6'});
+          if (requiresLessonScan) trainingAudio.play('error_sound', {setting: 'phrase-6'});
           scanError=true;scanNotice='<b>Товар другого клиента</b><p>Товар принадлежит другому клиенту. Положите его на ячейку 153</p>';renderOrder();
           return;
         }
@@ -977,5 +986,10 @@ window.customerTraining = (() => {
     identify(code);
   }
 
-  return { scanContext, scanCourierLesson };
+  function scanCustomerLesson() {
+    customerLessonScanning = true;
+    identify('WB-TRAINING-2486');
+  }
+
+  return { scanContext, scanCourierLesson, scanCustomerLesson };
 })();
