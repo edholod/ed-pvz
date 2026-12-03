@@ -170,6 +170,7 @@ window.customerTraining = (() => {
     const courier = customer.courier;
     const guidedHandover = courier && courierLessonStep === 'handover';
     const guidedRating = courier && courierLessonStep === 'rating';
+    const guidedCompletion = courier && courierLessonStep === 'complete';
     const available = products.filter(p => ['issue', 'checked'].includes(states.get(p.shk)) || (courier && !states.has(p.shk)));
     const unpaid = available.filter(p => !isPrepaid(p));
     const eligible = products.filter(p => !['missing', 'defect'].includes(states.get(p.shk)));
@@ -232,7 +233,7 @@ window.customerTraining = (() => {
           '') + '</div></section></div></div></div>';
     }
 
-    if (guidedHandover || guidedRating) {
+    if (guidedHandover || guidedRating || guidedCompletion) {
       nav.inert = true;
       home.querySelector(':scope > aside').inert = true;
       document.querySelector('#virtual-scanner').inert = true;
@@ -245,6 +246,9 @@ window.customerTraining = (() => {
       order.querySelector('.ho-courier-header [data-handover="finish"]').focus();
     }
 
+    if (guidedCompletion) {
+      order.querySelector('.ho-summary [data-handover="next"]').focus();
+    }
     if (guidedRating) {
       const field = order.querySelector('textarea');
       const hintSlot = order.querySelector('[data-rating-hint]');
@@ -290,6 +294,10 @@ window.customerTraining = (() => {
       const [action, id] = target.dataset.handover.split(':');
       if (guidedHandover && action !== 'finish') return;
       if (guidedRating && action !== 'rate' && action !== 'submit-rating') return;
+      if (guidedCompletion) {
+        if (action === 'next' && target.closest('.ho-summary')) location.reload();
+        return;
+      }
       const p = products.find(product => product.shk === id);
       switch (action) {
         case 'order': identify(id); return;
@@ -366,10 +374,7 @@ window.customerTraining = (() => {
         case 'submit-rating':
           if (guidedRating) {
             if (!rating || !courierReview.trim()) return;
-            courierLessonStep = null;
-            nav.inert = false;
-            home.querySelector(':scope > aside').inert = false;
-            document.querySelector('#virtual-scanner').inert = false;
+            courierLessonStep = 'complete';
           }
           ratingDone = true;
           break;
