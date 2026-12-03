@@ -63,6 +63,7 @@ window.customerTraining = (() => {
   let completed = false;
   let courierLessonStep = null;
   let customerLessonScanning = false;
+  let customerHandoverStep = null;
   let courierReview = '';
   let courierRatingHint;
   let candidate;
@@ -143,6 +144,7 @@ window.customerTraining = (() => {
     if ((!remaining.length && !courierPreparation) || (customer.courier && !courierPreparation) || completed) {
       if (customerLessonScanning) {
         customerLessonScanning = false;
+        customerHandoverStep = 'refuse';
         home.inert = false;
       }
       renderHandover();
@@ -175,11 +177,124 @@ window.customerTraining = (() => {
     order.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.handover==='next'){identified=false;open(activeTab)}else if(d.handover?.startsWith('order:')){identify(d.handover.slice(6))}else if(d.dismissIt!==undefined){special=false;renderOrder()}else if(d.filterIt){unpaidOnly=d.filterIt==='unpaid';renderOrder()}else if(d.copyIt){navigator.clipboard?.writeText(d.copyIt)}else if(d.skip||d.missing){const p=products.find(p=>p.shk===(d.skip||d.missing));states.set(p.shk,d.skip?'checked':'missing');if(d.missing)handoverMenu=p.shk;if(d.skip)scannedOrder.push(p);renderOrder()}else if(d.skipAll!==undefined){remaining.filter(p=>!p.check).forEach(p=>states.set(p.shk,'checked'));renderOrder()}else if(d.detail){showIssueDetail(products.find(p=>p.shk===d.detail));}};
   }
 
+  const customerLessonBadges = {
+    check: {
+      selector: '.ho-can-skip',
+      label: 'Не требует проверки',
+      text: 'Это значит, что клиент может вернуть из примерочной товар с браком или без, но вещь должна соответствовать карточке товара (Комплектность, цвет, размер, производитель)\nЕсли этого синего значка нет, значит возврат брака также возможна только через заявку в личном кабинете клиента.',
+    },
+    returnable: {
+      selector: '.ho-returnable',
+      label: 'Возвратный товар',
+      text: 'Это значит что товар возвратный. Если клиент его выкупит, то он сможет в течении 14 дней сдать его обратно без заявки и без брака.',
+    },
+    nonreturnable: {
+      selector: '.ho-nonreturnable',
+      label: 'Невозвратный товар',
+      text: 'Это значит что товар невозвратный. Если клиент его выкупает, то вернуть товар можно только через заявку в его личном кабинете в течении 365 дней. После одобрения заявки у него будет 14 дней на возврат.',
+    },
+    unpaid: {
+      selector: '.ho-unpaid:not(.ho-paid)',
+      label: 'Не оплачен',
+      text: 'Обрати внимание, если товар не оплачен - нельзя отпускать клиента, пока оплата не пройдет!',
+    },
+  };
+  const reviewedCustomerBadges = new Set();
+
+  function customerBadgeTargets(key) {
+    const matches = [...order.querySelectorAll(customerLessonBadges[key].selector)];
+    return key === 'unpaid' ? matches : matches.slice(0, 1);
+  }
+
+  function showCustomerBadgeHelp(key, trigger) {
+    const lesson = customerLessonBadges[key];
+    const dialog = document.createElement('dialog');
+    dialog.className = 'courier-lesson-dialog customer-badge-dialog';
+    dialog.setAttribute('aria-label', lesson.label);
+    const message = document.createElement('p');
+    message.setAttribute('aria-label', lesson.text);
+    message.tabIndex = -1;
+    message.autofocus = true;
+    const acknowledge = document.createElement('button');
+    acknowledge.type = 'button';
+    acknowledge.textContent = 'Буду знать, спасибо!';
+    acknowledge.hidden = true;
+    dialog.append(message, acknowledge);
+
+    for (const badge of customerBadgeTargets(key)) {
+      const bounds = badge.getBoundingClientRect();
+      if (badge !== trigger && (bounds.bottom <= 0 || bounds.top >= innerHeight)) continue;
+      const style = getComputedStyle(badge);
+      const highlight = badge.cloneNode(true);
+      highlight.removeAttribute('data-handover');
+      highlight.removeAttribute('role');
+      highlight.removeAttribute('tabindex');
+      highlight.classList.remove('customer-lesson-mark');
+      highlight.querySelector('.ho-badge-tooltip')?.remove();
+      highlight.classList.add('customer-badge-spotlight');
+      highlight.setAttribute('aria-hidden', 'true');
+      Object.assign(highlight.style, {
+        left: bounds.left + 'px', top: bounds.top + 'px',
+        width: bounds.width + 'px', height: bounds.height + 'px',
+        background: style.background, color: style.color, font: style.font,
+      });
+      dialog.append(highlight);
+    }
+
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    acknowledge.addEventListener('click', () => {
+      reviewedCustomerBadges.add(key);
+      if (reviewedCustomerBadges.size === Object.keys(customerLessonBadges).length) customerHandoverStep = 'payment';
+      dialog.close();
+      dialog.remove();
+      renderHandover();
+    }, {once: true});
+    document.body.append(dialog);
+    dialog.showModal();
+    typeLessonText(message, () => {
+      acknowledge.hidden = false;
+      acknowledge.focus();
+    });
+  }
+
+  function restrictCustomerHandover() {
+    const targets = new Set();
+    if (customerHandoverStep === 'refuse') targets.add(order.querySelector('[data-handover="refuse:30000000000"]'));
+    if (customerHandoverStep === 'payment') targets.add(order.querySelector('[data-handover="finish"]'));
+
+    const explain = customerHandoverStep === 'badges';
+    if (explain) {
+      for (const [key, lesson] of Object.entries(customerLessonBadges)) {
+        if (reviewedCustomerBadges.has(key)) continue;
+        for (const target of customerBadgeTargets(key)) {
+          target.dataset.handover = 'explain:' + key;
+          target.setAttribute('role', 'button');
+          target.setAttribute('aria-label', lesson.label);
+          target.tabIndex = 0;
+          targets.add(target);
+        }
+      }
+    }
+
+    for (const element of order.querySelectorAll('button,[tabindex="0"]')) {
+      element.inert = !targets.has(element);
+      if (targets.has(element)) element.classList.add(explain ? 'customer-lesson-mark' : 'customer-lesson-action');
+    }
+    const hint = order.querySelector('.customer-handover-hint');
+    if (hint) typeLessonText(hint, () => {});
+    targets.values().next().value?.focus({preventScroll: true});
+  }
+
   function renderHandover() {
     const courier = customer.courier;
     const guidedHandover = courier && courierLessonStep === 'handover';
     const guidedRating = courier && courierLessonStep === 'rating';
     const guidedCompletion = courier && courierLessonStep === 'complete';
+    const guidedCustomerHandover = !courier && customerHandoverStep !== null;
+    const customerHint = ({
+      refuse: 'Клиент хочет отказаться от кроссовок, отметь их на отказ, затем кликни на обозначения, отмеченные стрелками.',
+      payment: 'Сверь с клиентом количество товара, и сумму к оплате. После готовности оплаты нажми Оплатить и выдать.',
+    })[customerHandoverStep];
     const available = products.filter(p => ['issue', 'checked'].includes(states.get(p.shk)) || (courier && !states.has(p.shk)));
     const unpaid = available.filter(p => !isPrepaid(p));
     const eligible = products.filter(p => !['missing', 'defect'].includes(states.get(p.shk)));
@@ -236,20 +351,23 @@ window.customerTraining = (() => {
         (courier ? '<div class="ho-info"><b>Рекомендуемое количество пакетов для выдачи:</b><br>Средний пакет: 1</div>' :
           '<p>К оплате<strong class="' + (customer.star ? 'ho-wallet' : '') + '">' + (customer.star ? icon('wallet.svg', '') : '') + money(amount) + '</strong>' + button('payment', 'Детали оплаты ›', 'ho-link') + (customer.star ? icon('wallet.svg', '') : '') + '</p>' + controls) + '</div>' +
         '<section class="ho-work">' + (!courier && !bannerHidden ? '<div class="ho-info ' + (needsCheck ? 'ho-warm' : '') + '">' + icon(needsCheck ? 'notification_bell.svg' : 'info_circle.svg', '') + button('dismiss', '×') + '<div><b>Особые условия проверки товаров</b><br>' + (needsCheck ? 'Не все товары из этого заказа надо проверять до примерки' : 'Товары в этом заказе не надо проверять до примерки') + '</div></div>' : '') +
-        (!courier ? '<div class="ho-bulk">' + button('all-issue', 'Выдать все', eligible.every(p => available.includes(p)) && eligible.length ? 'ho-soft' : '', !eligible.length) + button('all-refuse', 'Отменить все', eligible.length && eligible.filter(p => !isPrepaid(p)).every(p => states.get(p.shk) === 'refuse') ? 'ho-soft' : '', !eligible.some(p => !isPrepaid(p))) + '</div>' : '') +
+        (!courier ? '<div class="ho-bulk">' + button('all-issue', 'Выдать все', eligible.every(p => available.includes(p)) && eligible.length ? 'ho-soft' : '', !eligible.length) + button('all-refuse', 'Отменить все', eligible.length && eligible.filter(p => !isPrepaid(p)).every(p => states.get(p.shk) === 'refuse') ? 'ho-soft' : '', !eligible.some(p => !isPrepaid(p))) + (customerHint ? '<p class="customer-handover-hint" aria-label="' + customerHint + '"></p>' : '') + '</div>' : '') +
         '<div class="ho-grid">' + cards + (guidedHandover ?
           '<p class="courier-handover-hint" aria-label="Сложи все товары в пакет и отдай его курьеру. Не забудь провести выдачу, иначе курьер не сможет закрыть заказ!"></p>' :
           '') + '</div></section></div></div></div>';
     }
 
-    if (guidedHandover || guidedRating || guidedCompletion) {
+    if (guidedHandover || guidedRating || guidedCompletion || guidedCustomerHandover) {
       nav.inert = true;
       home.querySelector(':scope > aside').inert = true;
       document.querySelector('#virtual-scanner').inert = true;
-      for (const element of order.querySelectorAll('.ho-clients,.ho-order,.ho-card,[data-handover="pause"]')) {
-        element.inert = true;
+      if (!guidedCustomerHandover) {
+        for (const element of order.querySelectorAll('.ho-clients,.ho-order,.ho-card,[data-handover="pause"]')) {
+          element.inert = true;
+        }
       }
     }
+    if (guidedCustomerHandover) restrictCustomerHandover();
     if (guidedHandover) {
       typeLessonText(order.querySelector('.courier-handover-hint'), () => {});
       order.querySelector('.ho-courier-header [data-handover="finish"]').focus();
@@ -297,10 +415,21 @@ window.customerTraining = (() => {
       return dialog;
     };
 
+    order.onkeydown = guidedCustomerHandover ? event => {
+      const target = event.target.closest('[data-handover^="explain:"]');
+      if (target && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        target.click();
+      }
+    } : null;
     order.onclick = event => {
       const target = event.target.closest('[data-handover]');
-      if (!target) return;
+      if (!target || target.inert) return;
       const [action, id] = target.dataset.handover.split(':');
+      if (guidedCustomerHandover && action === 'explain' && customerHandoverStep === 'badges') {
+        showCustomerBadgeHelp(id, target);
+        return;
+      }
       if (guidedHandover && action !== 'finish') return;
       if (guidedRating && action !== 'rate' && action !== 'submit-rating') return;
       if (guidedCompletion) {
@@ -315,6 +444,7 @@ window.customerTraining = (() => {
         case 'copy': navigator.clipboard?.writeText(id).catch(() => {}); return;
         case 'refuse':
           if (courier || isPrepaid(p)) return;
+          if (guidedCustomerHandover) customerHandoverStep = 'badges';
           states.set(id, action);
           break;
         case 'issue':
@@ -351,6 +481,12 @@ window.customerTraining = (() => {
         }
         case 'finish':
           if (guidedHandover) courierLessonStep = 'rating';
+          if (guidedCustomerHandover) {
+            customerHandoverStep = null;
+            nav.inert = false;
+            home.querySelector(':scope > aside').inert = false;
+            document.querySelector('#virtual-scanner').inert = false;
+          }
           issue.querySelector('[role=status]').classList.remove('ho-order-notice');
           for (const product of products) {
             const status = states.get(product.shk);
