@@ -293,8 +293,8 @@ window.customerTraining = (() => {
     const courier = customer.courier;
     const guidedHandover = courier && courierLessonStep === 'handover';
     const guidedRating = courier && courierLessonStep === 'rating';
-    const guidedCompletion = courier && courierLessonStep === 'complete';
-    const guidedCustomerHandover = !courier && customerHandoverStep !== null;
+    const guidedCompletion = (courier ? courierLessonStep : customerHandoverStep) === 'complete';
+    const guidedCustomerHandover = !courier && customerHandoverStep !== null && !guidedCompletion;
     const customerHint = ({
       refuse: 'Клиент хочет отказаться от кроссовок, отметь их на отказ, затем кликни на обозначения, отмеченные стрелками.',
       payment: 'Сверь с клиентом количество товара, и сумму к оплате. После готовности оплаты нажми Оплатить и выдать.',
@@ -315,7 +315,7 @@ window.customerTraining = (() => {
         '<div><dt>Выдано</dt><dd>' + products.filter(p => states.get(p.shk) === 'issued').length + '</dd></div>' +
         (courier ? '' : '<div><dt>Отменено</dt><dd>' + products.filter(p => ['refused', 'defect'].includes(states.get(p.shk))).length + '</dd></div>') +
         '<div><dt>' + (courier ? 'Не найдено' : 'Надо найти') + '</dt><dd>' + products.filter(p => states.get(p.shk) === 'missing').length + '</dd></div></dl>' +
-        (!courier ? '<div class="ho-info ho-summary-note"><img src="info_circle.svg" alt=""><div>Не торопитесь сразу после выдачи сканировать отменённые товары в возвратную коробку. Клиент может передумать и забрать товар до его добавления в коробку.</div></div>' + button('returns', 'Перейти к возврату', 'ho-soft') : '') +
+        (!courier ? '<div class="ho-info ho-summary-note"><img src="info_circle.svg" alt=""><div>Не торопитесь сразу после выдачи сканировать отменённые товары в возвратную коробку. Клиент может передумать и забрать товар до его добавления в коробку.</div></div>' + button('returns', 'Перейти к возврату', 'ho-soft', guidedCompletion) : '') +
         (courier && !ratingDone ? '<h3>Оцените курьера</h3><div class="ho-rating">' + [1, 2, 3, 4, 5].map(n => button('rate:' + n, icon(n <= rating ? 'star-filled.svg' : 'star-empty.svg', n + ' из 5'))).join('') + '</div>' + (guidedRating ?
           '<div class="courier-review"><textarea aria-label="Комментарий к оценке" placeholder=" " required></textarea><div data-rating-hint></div></div>' :
           '<textarea aria-label="Комментарий к оценке"></textarea>') + '<div>' +
@@ -485,12 +485,7 @@ window.customerTraining = (() => {
         }
         case 'finish':
           if (guidedHandover) courierLessonStep = 'rating';
-          if (guidedCustomerHandover) {
-            customerHandoverStep = null;
-            nav.inert = false;
-            home.querySelector(':scope > aside').inert = false;
-            document.querySelector('#virtual-scanner').inert = false;
-          }
+          if (guidedCustomerHandover) customerHandoverStep = 'complete';
           issue.querySelector('[role=status]').classList.remove('ho-order-notice');
           for (const product of products) {
             const status = states.get(product.shk);
