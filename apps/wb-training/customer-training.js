@@ -61,7 +61,7 @@ window.customerTraining = (() => {
   const issuedStates = new Map();
   let identified = false;
   let completed = false;
-  let lessonCourierPreparation = false;
+  let courierLessonStep = null;
   let candidate;
   let activeTab = 'Выдача'; let scanNotice='', scanError=false, special=true, unpaidOnly=false; const scannedOrder=[];
 
@@ -124,7 +124,7 @@ window.customerTraining = (() => {
       acknowledge.focus();
     });
     acknowledge.addEventListener('click', () => {
-      lessonCourierPreparation = false;
+      courierLessonStep = 'handover';
       home.inert = false;
       dialog.close();
       renderOrder();
@@ -135,7 +135,7 @@ window.customerTraining = (() => {
     order.hidden = !identified;
     const remaining=products.filter(p=>!states.has(p.shk));
     if (!identified) return;
-    const courierPreparation = customer.courier && lessonCourierPreparation;
+    const courierPreparation = customer.courier && courierLessonStep === 'scan';
     if ((!remaining.length && !courierPreparation) || (customer.courier && !courierPreparation) || completed) {
       renderHandover();
       return;
@@ -166,6 +166,7 @@ window.customerTraining = (() => {
 
   function renderHandover() {
     const courier = customer.courier;
+    const guidedHandover = courier && courierLessonStep === 'handover';
     const available = products.filter(p => ['issue', 'checked'].includes(states.get(p.shk)) || (courier && !states.has(p.shk)));
     const unpaid = available.filter(p => !isPrepaid(p));
     const eligible = products.filter(p => !['missing', 'defect'].includes(states.get(p.shk)));
@@ -220,7 +221,20 @@ window.customerTraining = (() => {
           '<p>К оплате<strong class="' + (customer.star ? 'ho-wallet' : '') + '">' + (customer.star ? icon('wallet.svg', '') : '') + money(amount) + '</strong>' + button('payment', 'Детали оплаты ›', 'ho-link') + (customer.star ? icon('wallet.svg', '') : '') + '</p>' + controls) + '</div>' +
         '<section class="ho-work">' + (!courier && !bannerHidden ? '<div class="ho-info ' + (needsCheck ? 'ho-warm' : '') + '">' + icon(needsCheck ? 'notification_bell.svg' : 'info_circle.svg', '') + button('dismiss', '×') + '<div><b>Особые условия проверки товаров</b><br>' + (needsCheck ? 'Не все товары из этого заказа надо проверять до примерки' : 'Товары в этом заказе не надо проверять до примерки') + '</div></div>' : '') +
         (!courier ? '<div class="ho-bulk">' + button('all-issue', 'Выдать все', eligible.every(p => available.includes(p)) && eligible.length ? 'ho-soft' : '', !eligible.length) + button('all-refuse', 'Отменить все', eligible.length && eligible.filter(p => !isPrepaid(p)).every(p => states.get(p.shk) === 'refuse') ? 'ho-soft' : '', !eligible.some(p => !isPrepaid(p))) + '</div>' : '') +
-        '<div class="ho-grid">' + cards + '</div></section></div></div></div>';
+        '<div class="ho-grid">' + cards + (guidedHandover ?
+          '<p class="courier-handover-hint" aria-label="Сложи все товары в пакет и отдай его курьеру. Не забудь провести выдачу, иначе курьер не сможет закрыть заказ!"></p>' :
+          '') + '</div></section></div></div></div>';
+    }
+
+    if (guidedHandover) {
+      nav.inert = true;
+      home.querySelector(':scope > aside').inert = true;
+      document.querySelector('#virtual-scanner').inert = true;
+      for (const element of order.querySelectorAll('.ho-clients,.ho-order,.ho-card,[data-handover="pause"]')) {
+        element.inert = true;
+      }
+      typeLessonText(order.querySelector('.courier-handover-hint'), () => {});
+      order.querySelector('.ho-courier-header [data-handover="finish"]').focus();
     }
 
     const modal = (title, body, confirm, action) => {
@@ -248,6 +262,7 @@ window.customerTraining = (() => {
       const target = event.target.closest('[data-handover]');
       if (!target) return;
       const [action, id] = target.dataset.handover.split(':');
+      if (guidedHandover && action !== 'finish') return;
       const p = products.find(product => product.shk === id);
       switch (action) {
         case 'order': identify(id); return;
@@ -291,6 +306,12 @@ window.customerTraining = (() => {
           return;
         }
         case 'finish':
+          if (guidedHandover) {
+            courierLessonStep = null;
+            nav.inert = false;
+            home.querySelector(':scope > aside').inert = false;
+            document.querySelector('#virtual-scanner').inert = false;
+          }
           issue.querySelector('[role=status]').classList.remove('ho-order-notice');
           for (const product of products) {
             const status = states.get(product.shk);
@@ -841,7 +862,7 @@ window.customerTraining = (() => {
     if (!identified || completed) {
       return { panel: identified ? issue : landing, options: clientOptions, scan: identify };
     }
-    const requiresCourierScan = customer.courier && lessonCourierPreparation;
+    const requiresCourierScan = customer.courier && courierLessonStep === 'scan';
     const scanProducts = requiresCourierScan ? products.filter(p => !states.has(p.shk)) : products;
     return {
       panel: issue,
@@ -916,7 +937,7 @@ window.customerTraining = (() => {
 `;document.head.append(itStyle);
   function scanCourierLesson(code) {
     if (!clientForCode(code)?.courier) return;
-    lessonCourierPreparation = true;
+    courierLessonStep = 'scan';
     identify(code);
   }
 
