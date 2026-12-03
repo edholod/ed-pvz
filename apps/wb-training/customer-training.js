@@ -23,6 +23,9 @@ window.customerTraining = (() => {
   let products = customer.items.map(i => issueCatalog[i]);
   let bags = [], handoverMenu = '', bannerHidden = false, rating = 0, ratingDone = false, completedAmount = 0;
   const sessions = new Map();
+  const queuedClients = new Set();
+  const completedClients = new Set();
+  const clientForCode = code => customers.find(c => c.phone === code || c.qr === code);
 
   const issue = document.createElement('section');
   const returns = document.createElement('section');
@@ -48,14 +51,9 @@ window.customerTraining = (() => {
   const find = document.createElement('button');
   find.textContent = 'Найти клиента';
   find.className = 'purple';
-  const demo = document.createElement('button');
-  demo.type = 'button';
-  demo.textContent = 'Учебный клиент';
-  const help = document.createElement('p');
-  help.textContent = 'Учебные клиенты: 2486, 2497, 2351, 2452, 2462. Для курьера используйте учебный сканер.';
   const lookupStatus = document.createElement('p');
   lookupStatus.setAttribute('role', 'status');
-  const qrButton=document.createElement('button');qrButton.type='button';qrButton.textContent='QR-код тестового клиента';qrButton.onclick=()=>{const d=document.createElement('dialog');d.style.cssText='border:1px solid #ddd;border-radius:16px;padding:24px;text-align:center;background:white;color:#222';d.innerHTML='<h2>QR-код тестового клиента</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="290" height="290" shape-rendering="crispEdges"><rect width="29" height="29" fill="white"/><path fill="black" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM24 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM12 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM24 12h1v1h-1zM4 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM23 16h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM4 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM24 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z"/></svg><p>Код получения: 2486</p><button type="button" class="purple">Закрыть</button>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal()};lookup.append(phone, find, demo, qrButton, help, lookupStatus);
+  lookup.append(phone, find, lookupStatus);
 
   const order = issue.querySelector('[data-order]');
   const accept = returns.querySelector('[data-accept]');
@@ -103,7 +101,7 @@ window.customerTraining = (() => {
   function issueRail() {
     return '<div class="ho-clients" role="navigation" aria-label="Учебные заказы">' +
       '<button data-handover="next" class="ho-add-client"><img src="add-user.svg" alt="Добавить клиента"></button>' +
-      customers.map(c => '<button data-handover="order:' + c.phone + '" class="' + (c === customer ? 'active' : '') + '">' +
+      [...queuedClients].map(c => '<button data-handover="order:' + c.phone + '" class="' + (c === customer ? 'active' : '') + '">' +
         (c.courier ? '<img src="courier-backpack.svg" alt="Курьер">' : c.star ? '<span class="ho-rail-star"><img src="vip.png" alt="Клиент со звёздочкой"></span>' : '') +
         c.cell + '<sup>' + c.items.length + '</sup></button>').join('') + '</div>';
   }
@@ -223,7 +221,7 @@ window.customerTraining = (() => {
           modal('Отметить товар как утерянный?', '<p>У вас будет 48 часов на поиск. Клиента можно отпустить.</p><p>Если найдёте товар, отсканируйте его в разделе «Приёмка». Мы отправим уведомление покупателю о том, что его можно забрать.</p><details><summary>Как быть, если у товара истекает срок хранения</summary><p>Если осталось меньше 2 дней, отметьте товар как утерянный. Тогда срок продлится ещё на 48 часов.</p></details>', 'Да, найду его позже', () => {states.set(id, 'missing'); renderOrder();});
           return;
         case 'defect':
-          modal('Отметить товар ' + id + ' как бракованный?', '', 'Подтвердить', () => {
+          modal('Отметить товар ' + id + ' как<br>бракованный?', '', 'Подтвердить', () => {
             states.set(id, 'defect');
             handoverMenu = '';
             renderOrder();
@@ -241,6 +239,7 @@ window.customerTraining = (() => {
           return;
         }
         case 'finish':
+          issue.querySelector('[role=status]').classList.remove('ho-order-notice');
           for (const product of products) {
             const status = states.get(product.shk);
             if (status === 'checked' || status === 'issue' || (courier && !status)) {
@@ -251,6 +250,8 @@ window.customerTraining = (() => {
           }
           completedAmount = courier ? 0 : amount;
           completed = true;
+          completedClients.add(customer);
+          queuedClients.delete(customer);
           if (available.length) trainingAudio.play('woman/thanks_for_order_rate_pickpoint', {setting: 'phrase-0'});
           break;
         case 'returns': nav.querySelector('[aria-label="Возврат"]').click(); return;
@@ -275,16 +276,27 @@ window.customerTraining = (() => {
   }
 
   function identify(code) {
-    const match = customers.find(c => c.phone === code || c.qr === code);
+    const match = clientForCode(code);
     if (!match) {
       message(landing, 'Учебный заказ не найден. Выберите код в учебном сканере.');
       return;
     }
-    sessions.set(customer.phone, {states, completed, bags, completedAmount, ratingDone, rating});
+    if (completedClients.has(match)) {
+      if (identified) issue.querySelector('[role=status]').classList.add('ho-order-notice');
+      message(identified ? issue : landing, 'Заказ уже обработан.');
+      return;
+    }
+    if (identified && match === customer) return;
+    sessions.set(customer.phone, {states, bags, scanned: scannedOrder.slice()});
+    queuedClients.add(match);
     customer = match;
     products = match.items.map(i => issueCatalog[i]);
-    ({states = new Map(), completed = false, bags = [], completedAmount = 0, ratingDone = false, rating = 0} = sessions.get(match.phone) ?? {});
-    scannedOrder.length = 0;
+    const session = sessions.get(match.phone);
+    states = session?.states ?? new Map();
+    bags = session?.bags ?? [];
+    scannedOrder.splice(0, scannedOrder.length, ...(session?.scanned ?? []));
+    completed = ratingDone = false;
+    completedAmount = rating = 0;
     scanNotice = '';
     scanError = false;
     special = true;
@@ -293,6 +305,9 @@ window.customerTraining = (() => {
     bannerHidden = false;
     identified = true;
     message(landing, '');
+    issue.querySelector('[role=status]').classList.remove('ho-order-notice');
+    message(issue, '');
+    lookup.reset();
     nav.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.getAttribute('aria-label') === 'Выдача'));
     open('Выдача');
     renderOrder();
@@ -317,7 +332,6 @@ window.customerTraining = (() => {
     event.preventDefault();
     identify(event.currentTarget.elements.phone.value.trim());
   };
-  demo.onclick = () => identify(customers[0].qr);
   returns.querySelector('form').onsubmit = event => {
     event.preventDefault();
     checkReturn(event.currentTarget.elements.shk.value.trim());
@@ -771,14 +785,16 @@ window.customerTraining = (() => {
     if (!workspace.hidden) return {panel:workspace,options:[['TRBX'+String(Math.max(999,...boxes.map(b=>Number(b.id)||999))+1),'Новая учебная коробка'],...boxes.map(b=>[b.id,'Учебная коробка']),...pending().map(p=>[p.shk,p.name])],scan:scanWorkspace};
     if (!returns.hidden) return {panel:returns,options:crStep===1?[[customer.qr,'QR учебного клиента']]:products.map(({shk,name})=>[shk,name]),scan:crScan};
     if (activeTab !== 'Выдача') return null;
+    const clientOptions = customers.filter(c => !completedClients.has(c)).map(c => [c.qr, c.courier ? 'Курьер · ' + c.cell : 'Клиент · ' + c.cell]);
     if (!identified || completed) {
-      return { panel: identified ? issue : landing, options: customers.map(c => [c.qr, c.courier ? 'Курьер · ' + c.cell : 'Клиент · ' + c.cell]), scan: identify };
+      return { panel: identified ? issue : landing, options: clientOptions, scan: identify };
     }
     return {
       panel: issue,
-      options: [...products.map(({shk, name}) => [shk, name]), ...customers.map(c => [c.qr, c.courier ? 'Курьер · ' + c.cell : 'Клиент · ' + c.cell])],
+      options: [...products.map(({shk, name}) => [shk, name]), ...clientOptions],
       scan(code) {
-        if (customers.some(c => c.qr === code)) return identify(code);
+        if (clientForCode(code)) return identify(code);
+        issue.querySelector('[role=status]').classList.remove('ho-order-notice');
         const product = products.find(({shk}) => shk === code || String(200000000000 + Number(shk)) === code);
         if (!product) {
           scanError=true;scanNotice='<b>Товар другого клиента</b><p>Товар принадлежит другому клиенту. Положите его на ячейку 153</p>';renderOrder();

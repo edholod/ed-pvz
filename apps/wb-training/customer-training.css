@@ -355,3 +355,24 @@
 .ho-defect-dialog .ho-close { display: none; }
 .ho-defect-dialog footer { margin-top: 20px; }
 .ho-defect-dialog footer button, .ho-missing-dialog footer button { border-radius: 22px; }
+
+.launch-wb-codes { display: block; color: #554b60; font-size: 15px; line-height: 1.65; }
+.launch-wb-codes strong { display: inline-block; margin-bottom: 6px; color: #7400d5; }
+#wb-home > .handover-training > [role="status"]:empty { display: none; }
+#wb-home > .handover-training > .ho-order-notice:not(:empty) {
+  display: block;
+  position: fixed;
+  z-index: 102;
+  bottom: 86px;
+  right: 24px;
+  max-width: calc(100vw - 48px);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #f0defa;
+  color: #652498;
+}
+.ho-modal.ho-defect-dialog { width: min(508px, 94vw); border-radius: 11px; }
+.ho-defect-dialog footer button { border-radius: 24px; font-size: 14px; }
+.ho-refusal:has(img) { background: #252525; color: #fff; }
+.ho-refusal img { filter: brightness(0) invert(1); }
