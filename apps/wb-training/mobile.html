@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Тренажёр WB ПВЗ</title>
+  <style>
+    html,body{height:100%;margin:0;overflow:hidden;background:#eeeff3}
+    #training-viewport{
+      position:fixed;
+      inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+        env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+      overflow:hidden;
+    }
+    #training-screen{
+      position:absolute;
+      top:50%;
+      left:50%;
+      width:0;
+      height:0;
+      border:0;
+      transform-origin:center;
+    }
+  </style>
+</head>
+<body>
+  <div id="training-viewport">
+    <iframe id="training-screen" title="Тренажёр WB ПВЗ" allow="clipboard-read; clipboard-write"></iframe>
+  </div>
+  <script>
+    const viewport = document.getElementById('training-viewport');
+    const screenFrame = document.getElementById('training-screen');
+
+    function fitTrainingScreen() {
+      const { clientWidth, clientHeight } = viewport;
+      if (!clientWidth || !clientHeight) return;
+      const rotate = clientHeight > clientWidth;
+      const width = rotate ? clientHeight : clientWidth;
+      const height = rotate ? clientWidth : clientHeight;
+      const scale = Math.min(width / 1600, height / 900, 1);
+      screenFrame.style.width = Math.floor(width / scale) + 'px';
+      screenFrame.style.height = Math.floor(height / scale) + 'px';
+      screenFrame.style.transform =
+        'translate(-50%, -50%) rotate(' + (rotate ? 90 : 0) + 'deg) scale(' + scale + ')';
+    }
+
+    new ResizeObserver(fitTrainingScreen).observe(viewport);
+    fitTrainingScreen();
+    const trainer = new URL('./', location.href);
+    trainer.search = location.search;
+    trainer.searchParams.set('desktop-layout', '1');
+    trainer.hash = location.hash;
+    screenFrame.src = trainer.href;
+  </script>
+</body>
+</html>
