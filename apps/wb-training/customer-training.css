@@ -376,3 +376,56 @@
 .ho-defect-dialog footer button { border-radius: 24px; font-size: 14px; }
 .ho-refusal:has(img) { background: #252525; color: #fff; }
 .ho-refusal img { filter: brightness(0) invert(1); }
+
+#wb-home .ho-badge { position: relative; }
+#wb-home .ho-badges { z-index: 3; }
+.ho-badge-tooltip {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  translate: 0 -50%;
+  width: max-content;
+  max-width: 180px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #252525;
+  color: #fff;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.25;
+  pointer-events: none;
+}
+.ho-badge:hover .ho-badge-tooltip, .ho-badge:focus-visible .ho-badge-tooltip { display: block; }
+.ho-unpaid.ho-paid, .ho-detail-status.ho-paid { background: #149247; }
+#wb-home .ho-card-actions button.ho-item-menu { display: flex; align-items: center; gap: 8px; }
+#wb-home .ho-card-actions button.ho-item-menu img { width: 18px; flex-shrink: 0; }
+#wb-home .ho-bulk button:disabled { background: #edf0f3; color: #a3a4b0; border-color: #e2e4e9; opacity: 1; }
+.ho-payment-dialog { width: min(390px, 94vw); }
+.ho-payment-dialog h2 { font-size: 21px; }
+.ho-payment { margin-bottom: 0; }
+.ho-payment > div:last-child { margin-top: 12px; padding-top: 12px; font-size: 1.1em; }
+#wb-home .ho-rating button img { filter: opacity(.45); }
+#wb-home .ho-rating button:has(img[src="star-filled.svg"]) img { filter: none; }
+@media (hover: hover) {
+  #wb-home .ho-bulk button:hover:not(:disabled), #wb-home .ho-decisions button:not(.ho-green,.ho-red):hover:not(:disabled) {
+    background: #eed6fc;
+    color: #9524e3;
+    border-color: transparent;
+  }
+  #wb-home .ho-card-actions button.ho-item-menu:hover,
+  #wb-home .ho-card-actions [data-handover^="detail:"]:hover,
+  #wb-home .ho-decisions button:hover:not(:disabled),
+  #wb-home .ho-bulk button:hover:not(:disabled),
+  #wb-home .ho-card-actions button.ho-danger:hover,
+  #wb-home .ho-card-actions button.ho-found:hover {
+    scale: 1;
+    filter: none;
+  }
+  #wb-home .ho-rating:has(button:hover) button:is(:hover, :has(~ button:hover)) img { filter: none; }
+  #wb-home .ho-rating button:hover { background: #f7eafd; border-radius: 50%; }
+  #wb-home .handover-training .it-actions button:not(:last-child):hover:not(:disabled) { background: #242424; color: #fff; }
+  #wb-home .handover-training .it-actions button:last-child:hover:not(:disabled) { background: #ce7889; border-color: #ce7889; color: #fff; filter: none; }
+  #wb-home .handover-training .it-tabs button:hover:not(:disabled),
+  #wb-home .handover-training .it-next:hover:not(:disabled) { background: #e5c4fa; color: #9229e5; }
+}

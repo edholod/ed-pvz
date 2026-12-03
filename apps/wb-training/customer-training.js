@@ -71,6 +71,10 @@ window.customerTraining = (() => {
   const handoverColors = ['графитовый', 'белый', 'серый', 'синий', 'чёрный', 'чёрный', 'серебристый', 'лиловый', 'чёрный'];
   const handoverSizes = ['48', 'M', '42', '32', '0', '0', '0', 'M', '0'];
 
+  function isPrepaid(product) {
+    return customer.phone === '2486' && product.shk === '60000000000';
+  }
+
   function issuePicture(product) {
     const index = issueCatalog.indexOf(product);
     return '<span class="ho-product-photo" role="img" style="--photo-x:' + (index % 3) * 50 + '%;--photo-y:' + Math.floor(index / 3) * 50 + '%" aria-label="' + product.name + '"></span>';
@@ -85,7 +89,7 @@ window.customerTraining = (() => {
     const dialog = document.createElement('dialog');
     dialog.className = 'ho-modal ho-detail-modal';
     dialog.innerHTML = '<div class="ho-detail-photo">' + issuePicture(product) + '<span class="ho-badge ' + (product.returnable ? 'ho-returnable' : 'ho-nonreturnable') + '"><img src="' + (product.returnable ? 'return-arrow.svg' : 'no-return.svg') + '" alt="' + (product.returnable ? 'Возвратный товар' : 'Невозвратный товар') + '"></span><span class="ho-photo-counter">1/1</span></div>' +
-      '<section class="ho-detail-data"><button class="ho-close" aria-label="Закрыть">×</button><span class="ho-detail-status">Не оплачен</span>' +
+      '<section class="ho-detail-data"><button class="ho-close" aria-label="Закрыть">×</button><span class="ho-detail-status ' + (isPrepaid(product) ? 'ho-paid' : '') + '">' + (isPrepaid(product) ? 'Оплачен' : 'Не оплачен') + '</span>' +
       '<p><label>Время приёмки:</label> ' + received + '</p><p><label>Ячейка:</label> ' + customer.cell + '　<label>Штрихкод:</label> ' + product.shk + ' ' + copy(product.shk) + '</p>' +
       '<p class="ho-detail-price"><img src="wallet.svg" alt=""> ' + price + '</p><p>' + product.name + '</p><p><label>Размер:</label> ' + handoverSizes[index] + '</p>' +
       '<p><label>Цвет:</label> ' + handoverColors[index] + '</p><p><label>Баркод:</label> ' + barcode + ' ' + copy(barcode) + '</p><p><label>Комплектация:</label> 1 шт.</p></section>';
@@ -115,17 +119,22 @@ window.customerTraining = (() => {
       return;
     }
     const done=products.length-remaining.length;
+    const unpaidRemaining=remaining.filter(p=>!isPrepaid(p));
+    const visibleRemaining=unpaidOnly?unpaidRemaining:remaining;
     const card=(p,actions)=>`<article class="it-card"><div class="it-photo">${issuePicture(p)}<button data-detail="${p.shk}" aria-label="Увеличить"><span class="it-zoom"></span></button></div><div><strong>${p.shk.slice(0,-4)} <b>${p.shk.slice(-4)}</b></strong> <button data-copy-it="${p.shk}"><img src="copy.svg"></button><p>${p.name}</p><p>Размер: 0</p><p>Баркод: ${200000000000+Number(p.shk)} <button data-copy-it="${200000000000+Number(p.shk)}"><img src="copy.svg"></button></p><p>Комплектация: -</p><span class="it-tag">${p.check ? "Проверьте до примерки" : "Не требует проверки"}</span>${actions?'<div class="it-actions"><button data-skip="'+p.shk+'" '+(p.check?'disabled':'')+'>Не сканировать</button><button data-missing="'+p.shk+'">Не могу найти</button></div>':''}</div></article>`;
-    order.innerHTML=`${issueRail()}<div class="it-grid"><section><div class="it-heading">Отсканируйте товары перед примеркой: <b>${done} из ${products.length}</b></div>${special && !products.some(p => p.check)?'<div class="it-info"><button data-dismiss-it>×</button><b><i class="it-info-icon">i</i> Особые условия проверки товаров</b><p>Товары в этом заказе не надо проверять до примерки</p></div>':''}<div class="it-cell">Ячейка: <strong>${customer.cell}</strong></div>${scanNotice?'<div class="it-notice '+(scanError?'error':'')+'">'+scanNotice+'</div>':''}<div class="it-list">${scannedOrder.length?scannedOrder.slice().reverse().map(p=>card(p,false)).join(''):'<div class="it-qr-area"><div class="rw-prep-qr"><img src="good_qr.svg"><span></span></div></div>'}</div></section><section><h2>Список товаров для сканирования:</h2><div class="it-unpaid">Есть неоплаченные товары</div><div class="it-tabs"><button data-filter-it="all" class="${!unpaidOnly?'selected':''}">Все товары (${remaining.length})</button><button data-filter-it="unpaid" class="${unpaidOnly?'selected':''}">Неоплаченные (${remaining.length})</button></div><div class="it-list">${remaining.map(p=>card(p,true)).join('')}</div><button data-skip-all class="it-next" ${remaining.every(p => p.check) ? "disabled" : ""}>${remaining.length?'Пропустить все':'Продолжить'}</button></section></div>`;
+    order.innerHTML=`${issueRail()}<div class="it-grid"><section><div class="it-heading">Отсканируйте товары перед примеркой: <b>${done} из ${products.length}</b></div>${special && !products.some(p => p.check)?'<div class="it-info"><button data-dismiss-it>×</button><b><i class="it-info-icon">i</i> Особые условия проверки товаров</b><p>Товары в этом заказе не надо проверять до примерки</p></div>':''}<div class="it-cell">Ячейка: <strong>${customer.cell}</strong></div>${scanNotice?'<div class="it-notice '+(scanError?'error':'')+'">'+scanNotice+'</div>':''}<div class="it-list">${scannedOrder.length?scannedOrder.slice().reverse().map(p=>card(p,false)).join(''):'<div class="it-qr-area"><div class="rw-prep-qr"><img src="good_qr.svg"><span></span></div></div>'}</div></section><section><h2>Список товаров для сканирования:</h2>${unpaidRemaining.length ? '<div class="it-unpaid">Есть неоплаченные товары</div>' : ''}<div class="it-tabs"><button data-filter-it="all" class="${!unpaidOnly?'selected':''}">Все товары (${remaining.length})</button><button data-filter-it="unpaid" class="${unpaidOnly?'selected':''}">Неоплаченные (${unpaidRemaining.length})</button></div><div class="it-list">${visibleRemaining.map(p=>card(p,true)).join('')}</div><button data-skip-all class="it-next" ${remaining.every(p => p.check) ? "disabled" : ""}>${remaining.length?'Пропустить все':'Продолжить'}</button></section></div>`;
     order.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.handover==='next'){identified=false;open(activeTab)}else if(d.handover?.startsWith('order:')){identify(d.handover.slice(6))}else if(d.dismissIt!==undefined){special=false;renderOrder()}else if(d.filterIt){unpaidOnly=d.filterIt==='unpaid';renderOrder()}else if(d.copyIt){navigator.clipboard?.writeText(d.copyIt)}else if(d.skip||d.missing){const p=products.find(p=>p.shk===(d.skip||d.missing));states.set(p.shk,d.skip?'checked':'missing');if(d.missing)handoverMenu=p.shk;if(d.skip)scannedOrder.push(p);renderOrder()}else if(d.skipAll!==undefined){remaining.filter(p=>!p.check).forEach(p=>states.set(p.shk,'checked'));renderOrder()}else if(d.detail){showIssueDetail(products.find(p=>p.shk===d.detail));}};
   }
 
   function renderHandover() {
     const courier = customer.courier;
     const available = products.filter(p => ['issue', 'checked'].includes(states.get(p.shk)) || (courier && !states.has(p.shk)));
-    const amount = available.reduce((sum, p) => sum + p.price, 0) + bags.reduce((sum, bag) => sum + bag.price, 0);
+    const unpaid = available.filter(p => !isPrepaid(p));
+    const eligible = products.filter(p => !['missing', 'defect'].includes(states.get(p.shk)));
+    const amount = unpaid.reduce((sum, p) => sum + p.price, 0) + bags.reduce((sum, bag) => sum + bag.price, 0);
     const money = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
     const icon = (src, label) => '<img src="' + src + '" alt="' + label + '" title="' + label + '">';
+    const badge = (cls, src, label) => '<span class="ho-badge ' + cls + '" tabindex="0" aria-label="' + label + '"><img src="' + src + '" alt=""><span class="ho-badge-tooltip" aria-hidden="true">' + label + '</span></span>';
     const button = (action, label, cls = '', disabled = false) => '<button type="button" class="' + cls + '" data-handover="' + action + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
 
     order.onclick = null;
@@ -145,20 +154,21 @@ window.customerTraining = (() => {
         const opened = handoverMenu === p.shk;
         return '<article class="ho-card ' + (refusing ? 'ho-refusing' : '') + (status === 'missing' ? ' ho-missing' : '') + '"><div class="ho-image ' + (opened ? 'ho-menu-open' : '') + '">' + issuePicture(p) +
           '<div class="ho-decisions">' + button('issue:' + p.shk, 'Выдать', refusing ? '' : 'ho-green', locked) +
-          button('refuse:' + p.shk, 'Отменить', refusing ? 'ho-red' : '', locked) + '</div>' +
-          '<div class="ho-badges">' + '<span class="ho-badge ' + (p.returnable ? 'ho-returnable' : 'ho-nonreturnable') + '">' +
-          icon(p.returnable ? 'return-arrow.svg' : 'no-return.svg', p.returnable ? 'Возвратный товар' : 'Невозвратный товар') + '</span>' +
-          (courier ? '' : '<span class="ho-badge ' + (p.check ? 'ho-must-check' : 'ho-can-skip') + '">' + icon('customer-package-box.svg', p.check ? 'Проверьте товар перед примеркой' : 'Не требует проверки') + '</span>') + '</div>' +
-          (!courier ? '<span class="ho-unpaid">Не оплачен</span>' : '') + (refusing ? '<span class="ho-refusal">' + (status === 'defect' ? icon('defect.svg', '') + 'Брак' : 'Отказ') + '</span>' : '') +
+          button('refuse:' + p.shk, 'Отменить', refusing ? 'ho-red' : '', locked || isPrepaid(p)) + '</div>' +
+          '<div class="ho-badges">' + badge(p.returnable ? 'ho-returnable' : 'ho-nonreturnable',
+            p.returnable ? 'return-arrow.svg' : 'no-return.svg', p.returnable ? 'Возвратный товар' : 'Невозвратный товар') +
+          (courier ? '' : badge(p.check ? 'ho-must-check' : 'ho-can-skip', 'customer-package-box.svg',
+            p.check ? 'Проверьте товар перед примеркой' : 'Не требует проверки')) + '</div>' +
+          (!courier ? '<span class="ho-unpaid ' + (isPrepaid(p) ? 'ho-paid' : '') + '">' + (isPrepaid(p) ? 'Оплачен' : 'Не оплачен') + '</span>' : '') + (refusing ? '<span class="ho-refusal">' + (status === 'defect' ? icon('defect.svg', '') + 'Брак' : 'Отказ') + '</span>' : '') +
           (status === 'missing' ? '<span class="ho-stamp"><span aria-hidden="true">НАДО НАЙТИ　</span>НАДО НАЙТИ<span aria-hidden="true">　НАДО НАЙТИ</span></span>' : '') +
           '<div class="ho-card-actions">' + (opened ? (status === 'missing' ? button('found:' + p.shk, 'Получилось найти', 'ho-found') : button('missing:' + p.shk, 'Не могу найти', 'ho-danger') + (status === 'refuse' ? button('defect:' + p.shk, 'Отметить брак', 'ho-danger') : '')) : '') +
-          '<div>' + (courier ? '' : button('menu:' + p.shk, opened ? '×　Скрыть' : '⋮　Действия с товаром', opened ? 'ho-hide' : 'ho-item-menu')) + button('detail:' + p.shk, icon('zoom.svg', 'Увеличить')) + '</div></div></div>' +
+          '<div>' + (courier ? '' : button('menu:' + p.shk, opened ? '×　Скрыть' : icon('vertical_dots.svg', '') + 'Действия с товаром', opened ? 'ho-hide' : 'ho-item-menu')) + button('detail:' + p.shk, icon('zoom.svg', 'Увеличить')) + '</div></div></div>' +
           '<div class="ho-data"><div class="ho-code"><strong><span>' + p.shk.slice(0, -4) + '</span> ' + p.shk.slice(-4) + '</strong>' + button('copy:' + p.shk, icon('copy.svg', 'Скопировать ШК'), 'ho-copy') + '</div>' +
           '<p>' + p.name + '</p><b class="ho-price">' + (customer.star || courier ? icon('wallet.svg', '') : '') + money(p.price) + '</b><p><label>Размер:</label> ' + handoverSizes[issueCatalog.indexOf(p)] + '　<label>Цвет:</label> ' + handoverColors[issueCatalog.indexOf(p)] +
           '</p><p><label>Баркод:</label> ' + (200000000000 + Number(p.shk)) + button('copy:' + (200000000000 + Number(p.shk)), icon('copy.svg', 'Скопировать баркод'), 'ho-copy') + '</p><p><label>Комплектация:</label> 1 шт.</p></div></article>';
       }).join('');
       const controls = '<div class="ho-controls">' +
-        button('finish', courier ? 'Выдать' : available.length ? 'Оплатить и выдать' : 'Провести отмену', available.length ? 'ho-primary' : 'ho-outline') +
+        button('finish', courier ? 'Выдать' : available.length ? amount ? 'Оплатить и выдать' : 'Выдать' : 'Провести отмену', available.length ? 'ho-primary' : 'ho-outline') +
         button('pause', 'Снять с примерки', 'ho-outline') + '</div>';
       const needsCheck = products.some(p => p.check);
       order.innerHTML = '<div class="ho-shell ' + (courier ? 'ho-courier' : '') + '">' + issueRail() + '<div class="ho-main">' +
@@ -171,7 +181,7 @@ window.customerTraining = (() => {
         (courier ? '<div class="ho-info"><b>Рекомендуемое количество пакетов для выдачи:</b><br>Средний пакет: 1</div>' :
           '<p>К оплате<strong class="' + (customer.star ? 'ho-wallet' : '') + '">' + (customer.star ? icon('wallet.svg', '') : '') + money(amount) + '</strong>' + button('payment', 'Детали оплаты ›', 'ho-link') + (customer.star ? icon('wallet.svg', '') : '') + '</p>' + controls) + '</div>' +
         '<section class="ho-work">' + (!courier && !bannerHidden ? '<div class="ho-info ' + (needsCheck ? 'ho-warm' : '') + '">' + icon(needsCheck ? 'notification_bell.svg' : 'info_circle.svg', '') + button('dismiss', '×') + '<div><b>Особые условия проверки товаров</b><br>' + (needsCheck ? 'Не все товары из этого заказа надо проверять до примерки' : 'Товары в этом заказе не надо проверять до примерки') + '</div></div>' : '') +
-        (!courier ? '<div class="ho-bulk">' + button('all-issue', 'Выдать все', products.every(p => available.includes(p)) ? 'ho-soft' : '') + button('all-refuse', 'Отменить все') + '</div>' : '') +
+        (!courier ? '<div class="ho-bulk">' + button('all-issue', 'Выдать все', eligible.every(p => available.includes(p)) && eligible.length ? 'ho-soft' : '', !eligible.length) + button('all-refuse', 'Отменить все', eligible.length && eligible.filter(p => !isPrepaid(p)).every(p => states.get(p.shk) === 'refuse') ? 'ho-soft' : '', !eligible.some(p => !isPrepaid(p))) + '</div>' : '') +
         '<div class="ho-grid">' + cards + '</div></section></div></div></div>';
     }
 
@@ -213,6 +223,7 @@ window.customerTraining = (() => {
         case 'all-issue':
         case 'all-refuse':
           for (const product of products) {
+            if (action === 'all-refuse' && isPrepaid(product)) continue;
             if (['checked', 'issue', 'refuse'].includes(states.get(product.shk))) states.set(product.shk, action.slice(4));
           }
           break;
@@ -229,7 +240,7 @@ window.customerTraining = (() => {
           return;
         case 'detail': showIssueDetail(p); return;
         case 'payment':
-          modal('Детали оплаты', '<dl class="ho-payment"><div><dt>WB кошелёк</dt><dd>' + (customer.star ? money(amount) : '0 ₽') + '</dd></div><div><dt>Другие способы</dt><dd>' + (customer.star ? '0 ₽' : money(amount)) + '</dd></div><div><dt>Итого</dt><dd>' + money(amount) + '</dd></div></dl>');
+          modal('Детали оплаты', '<dl class="ho-payment"><div><dt>WB кошелёк</dt><dd>' + (customer.star ? money(amount) : '0 ₽') + '</dd></div><div><dt>Другие способы</dt><dd>' + (customer.star ? '0 ₽' : money(amount)) + '</dd></div><div><dt>Итого</dt><dd>' + money(amount) + '</dd></div></dl>').classList.add('ho-payment-dialog');
           return;
         case 'bags': {
           const options = [{name:'Пакет-майка', image:'small_bag.png', price: 5}, {name:'Средний', image:'medium_bag.png', price: 9}, {name:'Большой пакет', image:'big_bag.png', price: 15}];
