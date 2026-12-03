@@ -13,13 +13,23 @@ window.trainingAudio = (() => {
     }
   }
 
-  function play(clip, { setting, speed } = {}) {
+  function play(clip, { setting, speed, onFinished } = {}) {
     if (!clip || (setting && preference(setting, 'true') !== 'true')) return;
     current?.pause();
     const audio = new Audio(new URL(clip + '.mp3', baseUrl));
     if (speed !== undefined) audio.playbackRate = speed;
     current = audio;
-    audio.play().catch(() => {});
+    let finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      onFinished?.();
+    }
+    if (onFinished) {
+      audio.addEventListener('ended', finish, { once: true });
+      audio.addEventListener('error', finish, { once: true });
+    }
+    audio.play().catch(finish);
   }
 
   function playCell(cell, options = {}) {
