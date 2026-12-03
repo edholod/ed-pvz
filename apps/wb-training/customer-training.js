@@ -62,6 +62,8 @@ window.customerTraining = (() => {
   let identified = false;
   let completed = false;
   let courierLessonStep = null;
+  let courierReview = '';
+  let courierRatingHint;
   let candidate;
   let activeTab = 'Выдача'; let scanNotice='', scanError=false, special=true, unpaidOnly=false; const scannedOrder=[];
 
@@ -167,6 +169,7 @@ window.customerTraining = (() => {
   function renderHandover() {
     const courier = customer.courier;
     const guidedHandover = courier && courierLessonStep === 'handover';
+    const guidedRating = courier && courierLessonStep === 'rating';
     const available = products.filter(p => ['issue', 'checked'].includes(states.get(p.shk)) || (courier && !states.has(p.shk)));
     const unpaid = available.filter(p => !isPrepaid(p));
     const eligible = products.filter(p => !['missing', 'defect'].includes(states.get(p.shk)));
@@ -184,7 +187,10 @@ window.customerTraining = (() => {
         (courier ? '' : '<div><dt>Отменено</dt><dd>' + products.filter(p => ['refused', 'defect'].includes(states.get(p.shk))).length + '</dd></div>') +
         '<div><dt>' + (courier ? 'Не найдено' : 'Надо найти') + '</dt><dd>' + products.filter(p => states.get(p.shk) === 'missing').length + '</dd></div></dl>' +
         (!courier ? '<div class="ho-info ho-summary-note"><img src="info_circle.svg" alt=""><div>Не торопитесь сразу после выдачи сканировать отменённые товары в возвратную коробку. Клиент может передумать и забрать товар до его добавления в коробку.</div></div>' + button('returns', 'Перейти к возврату', 'ho-soft') : '') +
-        (courier && !ratingDone ? '<h3>Оцените курьера</h3><div class="ho-rating">' + [1, 2, 3, 4, 5].map(n => button('rate:' + n, icon(n <= rating ? 'star-filled.svg' : 'star-empty.svg', n + ' из 5'))).join('') + '</div><textarea aria-label="Комментарий к оценке"></textarea><div>' + button('skip-rating', 'Пропустить', 'ho-soft') + button('submit-rating', 'Отправить', 'ho-primary', !rating) + '</div>' : button('next', 'Следующий клиент', 'ho-primary')) + '</div></div>';
+        (courier && !ratingDone ? '<h3>Оцените курьера</h3><div class="ho-rating">' + [1, 2, 3, 4, 5].map(n => button('rate:' + n, icon(n <= rating ? 'star-filled.svg' : 'star-empty.svg', n + ' из 5'))).join('') + '</div>' + (guidedRating ?
+          '<div class="courier-review"><textarea aria-label="Комментарий к оценке" placeholder=" " required></textarea><div data-rating-hint></div></div>' :
+          '<textarea aria-label="Комментарий к оценке"></textarea>') + '<div>' +
+          button('skip-rating', 'Пропустить', 'ho-soft', guidedRating) + button('submit-rating', 'Отправить', 'ho-primary', !rating || (guidedRating && !courierReview.trim())) + '</div>' : button('next', 'Следующий клиент', 'ho-primary')) + '</div></div>';
     } else {
       const cards = products.map(p => {
         const status = states.get(p.shk);
@@ -226,15 +232,35 @@ window.customerTraining = (() => {
           '') + '</div></section></div></div></div>';
     }
 
-    if (guidedHandover) {
+    if (guidedHandover || guidedRating) {
       nav.inert = true;
       home.querySelector(':scope > aside').inert = true;
       document.querySelector('#virtual-scanner').inert = true;
       for (const element of order.querySelectorAll('.ho-clients,.ho-order,.ho-card,[data-handover="pause"]')) {
         element.inert = true;
       }
+    }
+    if (guidedHandover) {
       typeLessonText(order.querySelector('.courier-handover-hint'), () => {});
       order.querySelector('.ho-courier-header [data-handover="finish"]').focus();
+    }
+
+    if (guidedRating) {
+      const field = order.querySelector('textarea');
+      const hintSlot = order.querySelector('[data-rating-hint]');
+      if (!courierRatingHint) {
+        courierRatingHint = document.createElement('p');
+        courierRatingHint.setAttribute('aria-label', 'Обязательно поставь курьеру оценку и напиши краткий отзыв в это окне');
+        hintSlot.append(courierRatingHint);
+        typeLessonText(courierRatingHint, () => {});
+      } else {
+        hintSlot.append(courierRatingHint);
+      }
+      field.value = courierReview;
+      field.addEventListener('input', () => {
+        courierReview = field.value;
+        order.querySelector('[data-handover="submit-rating"]').disabled = !rating || !courierReview.trim();
+      });
     }
 
     const modal = (title, body, confirm, action) => {
@@ -263,6 +289,7 @@ window.customerTraining = (() => {
       if (!target) return;
       const [action, id] = target.dataset.handover.split(':');
       if (guidedHandover && action !== 'finish') return;
+      if (guidedRating && action !== 'rate' && action !== 'submit-rating') return;
       const p = products.find(product => product.shk === id);
       switch (action) {
         case 'order': identify(id); return;
@@ -306,12 +333,7 @@ window.customerTraining = (() => {
           return;
         }
         case 'finish':
-          if (guidedHandover) {
-            courierLessonStep = null;
-            nav.inert = false;
-            home.querySelector(':scope > aside').inert = false;
-            document.querySelector('#virtual-scanner').inert = false;
-          }
+          if (guidedHandover) courierLessonStep = 'rating';
           issue.querySelector('[role=status]').classList.remove('ho-order-notice');
           for (const product of products) {
             const status = states.get(product.shk);
@@ -341,8 +363,17 @@ window.customerTraining = (() => {
           order.querySelectorAll('.ho-rating button')[rating - 1].focus();
           return;
         }
-        case 'skip-rating':
-        case 'submit-rating': ratingDone = true; break;
+        case 'submit-rating':
+          if (guidedRating) {
+            if (!rating || !courierReview.trim()) return;
+            courierLessonStep = null;
+            nav.inert = false;
+            home.querySelector(':scope > aside').inert = false;
+            document.querySelector('#virtual-scanner').inert = false;
+          }
+          ratingDone = true;
+          break;
+        case 'skip-rating': ratingDone = true; break;
       }
       renderOrder();
     };
