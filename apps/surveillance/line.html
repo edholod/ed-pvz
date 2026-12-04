@@ -33,7 +33,7 @@
     <h2 id="line-server-title">Камеры «Линия»</h2>
     <p><strong>Тестовая интеграция.</strong> Корректность работы с реальными серверами и камерами «Линии» пока не проверена.</p>
     <p>Укажи адрес веб-сервера из кабинета «Линии» или адрес своего регистратора. Для адреса без протокола используется HTTPS. Если регистратор работает по HTTP, укажи <code>http://</code> явно.</p>
-    <form id="line-server-form">
+    <form id="line-server-form"><label for="line-add-point">ПВЗ для новых камер</label><select id="line-add-point"><option value="">Выберите ПВЗ</option></select>
       <label for="line-server-address">Адрес веб-сервера</label>
       <input id="line-server-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="512" placeholder="Например, https://server.example.com:9786" required disabled>
       <label for="line-server-login">Логин сервера «Линия»</label>
@@ -337,6 +337,7 @@
         } catch {}
       }
       ownedPoints = points;
+      const addPoint=document.getElementById("line-add-point");const previous=addPoint.value;addPoint.replaceChildren(new Option("Выберите ПВЗ",""),...ownedPoints.map(p=>new Option(p.name||p.point_id,p.point_id)));addPoint.value=previous;
       renderCameras();
       loadedUser = user;
       try {
@@ -369,8 +370,8 @@
     const current = revision;
     disable(true);
     const importing = event.submitter === importButton;
-    const chosenPoint=new URLSearchParams(location.search).get('point')||'';
-    if(importing&&!ownedPoints.some(p=>p.point_id===chosenPoint)){status.textContent='Выбери ПВЗ через «Добавить камеру» на главном экране видеонаблюдения.';disable(false);return;}
+    const chosenPoint=document.getElementById('line-add-point').value;
+    if(importing&&!ownedPoints.some(p=>p.point_id===chosenPoint)){status.textContent='Выбери ПВЗ в форме подключения.';disable(false);return;}
     const watching = event.submitter === watch;
     try {
       if (watching) {
