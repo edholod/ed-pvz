@@ -331,8 +331,12 @@ $('ipeye-token-form').onsubmit = async event => {
   control.disabled = true;
   status.textContent = 'Проверяем токен в iPEYE…';
   try {
+    const chosenPoint=new URLSearchParams(location.search).get('point')||'';
+    if(!points.some(p=>p.point_id===chosenPoint))throw Error('Выбери ПВЗ через «Добавить камеру» на главном экране видеонаблюдения.');
     const result = await request('connect', { token: $('ipeye-token').value, label: $('ipeye-label').value });
     if (account.user?.id !== user) return;
+    const group=await request('cameras',{connectionId:result.id});
+    for(const camera of group.cameras){if(account.user?.id!==user)return;if(!camera.point)await request('assign',{connectionId:result.id,cameraId:camera.id,pointId:chosenPoint});}
     form.reset();
     await refresh();
     if (account.user?.id === user && !status.textContent) status.textContent = 'Камер доступно: ' + result.count + '.';
