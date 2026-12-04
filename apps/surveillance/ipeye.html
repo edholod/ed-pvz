@@ -7,7 +7,7 @@
   <title>IPEYE — Видеонаблюдение · Эд ПВЗ</title>
   <link rel="stylesheet" href="surveillance.css?v=camera-layout-4">
   <script defer src="../../assets/account.js?v=ipeye-token-1"></script>
-  <script type="module" src="ipeye-token.mjs?v=4"></script>
+  <script type="module" src="ipeye-token.mjs?v=5"></script>
   <script type="module" src="surveillance.mjs?v=ipeye-cabinet-1"></script>
   <style>
     #ipeye-connections .camera-list > li { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem }
@@ -49,7 +49,7 @@
         <details class="camera-connections" id="ipeye-connection-settings">
           <summary>Подключения iPEYE</summary>
     <p>В iPEYE создай псевдопользователя с правами на эфир и архив нужных камер. Выпусти для него токен в разделе «Интеграции».</p>
-    <form id="ipeye-token-form">
+    <form id="ipeye-token-form"><label for="ipeye-add-point">ПВЗ для новых камер</label><select id="ipeye-add-point" required><option value="">Выберите ПВЗ</option></select>
       <label for="ipeye-token">Токен интеграции</label>
       <input id="ipeye-token" type="password" maxlength="512" required autocomplete="off" spellcheck="false">
       <label for="ipeye-label">Название подключения</label>
