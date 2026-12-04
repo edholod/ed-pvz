@@ -45,7 +45,7 @@
   <section class="panel camera-panel" aria-labelledby="ivideon-check-heading">
     <h2 id="ivideon-check-heading">Камеры</h2>
     <details id="ivideon-connections" class="camera-connections"><summary>Подключения Ivideon</summary>
-    <form id="ivideon-check">
+    <form id="ivideon-check"><label for="ivideon-add-point">ПВЗ для новых камер</label><select id="ivideon-add-point" required><option value="">Выберите ПВЗ</option></select>
       <label for="ivideon-key">Ключ доступа к API</label>
       <input id="ivideon-key" type="password" required maxlength="517" autocomplete="off" spellcheck="false" placeholder="xtok-…">
       <label for="ivideon-account-label">Название аккаунта Ivideon</label>
@@ -608,9 +608,9 @@
     button.disabled = disconnect.disabled = true;
     status.textContent = action === 'disconnect' ? 'Отключаем аккаунт…' : 'Загружаем камеры…';
     try {
-      const chosenPoint=new URLSearchParams(location.search).get('point')||'';
+      const chosenPoint=document.getElementById('ivideon-add-point').value;
       const existingIds=new Set(cameraRows.map(({camera})=>camera.id));
-      if(action==='add'){const owned=await window.EdPVZAccount.readTable('edpvz_points?select=point_id&owner_id=eq.'+encodeURIComponent(accountId));if(!owned.some(p=>p.point_id===chosenPoint))throw Error('Выбери ПВЗ через «Добавить камеру» на главном экране видеонаблюдения.');}
+      if(action==='add'){const owned=await window.EdPVZAccount.readTable('edpvz_points?select=point_id&owner_id=eq.'+encodeURIComponent(accountId));if(!owned.some(p=>p.point_id===chosenPoint))throw Error('Выбери ПВЗ в форме подключения.');}
       if (action !== 'load') await checkIvideon(action, key, options);
       if (check !== generation) return;
       const account = window.EdPVZAccount;
@@ -626,6 +626,7 @@
       const loaded = await Promise.allSettled(extras.map(entry => checkIvideon('load', undefined, {connectionId:entry.id})));
       if (check !== generation) return;
       const points = locations.value;
+      const addPoint=document.getElementById('ivideon-add-point');const previous=addPoint.value;addPoint.replaceChildren(new Option('Выберите ПВЗ',''),...(points||[]).map(p=>new Option(p.name||p.point_id,p.point_id)));addPoint.value=previous;
       const byCamera = new Map((settings.value || []).map(item => [item.camera_id,item]));
       const connections = [{label:'Основной аккаунт', result:primary}, ...extras.map((entry,index) => ({...entry,result:loaded[index]}))];
       const seen = new Set();
