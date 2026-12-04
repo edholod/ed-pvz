@@ -1,6 +1,56 @@
 {
-  "updated": "2026-12-04T08:23:00.244Z",
+  "updated": "2026-12-04T17:23:54.869Z",
   "items": [
+    {
+      "id": "wb-pvz-bb3dd8feedecbeb7a0fee2d3",
+      "title": "Как использовать сейф-пакеты для подготовки товаров к возврату на склад",
+      "content": "Мы заметили, что во время подготовки товаров к возврату на склад в разных ПВЗ могут делать одни и те же ошибки. Например, применять рваные сейф-пакеты или не отмечать использованные расходники в программе.\n\nВ картинках к посту собрали общие советы по применению сейф-пакетов и рассказали, для чего нужно отмечать каждый использованный пакет. Сохраните картинки и используйте их как подсказки.\n\nИли изучите наши инструкции и памятку по подготовке товара к возврату на склад: https://lnk.wb.ru/qbMUW\n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-12-04T13:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-bb3dd8feedecbeb7a0fee2d3",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners",
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://lnk.wb.ru/qbMUW",
+          "url": "https://lnk.wb.ru/qbMUW"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/d98364d3-efbc-11f1-aa8b-569a94c69185.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/d98364d3-efbc-11f1-aa8b-569a94c69185.webp",
+        "https://pvz-infra.wb.ru/static/29/1/123/ddfa2229-efbc-11f1-8f2a-0a0355399222.webp",
+        "https://pvz-infra.wb.ru/static/29/1/123/e157719d-efbc-11f1-a49a-76d5d2f20ec0.webp"
+      ],
+      "origin": "my-pvz"
+    },
+    {
+      "id": "wb-pvz-c61db5c07fa237b6faa4f883",
+      "title": "Новый курс-тренажёр по подготовке товаров к возврату",
+      "content": "В курсе вы отработаете практические задания и столкнётесь с разными ситуациями, которые могут возникнуть при подготовке товаров к возврату на склад.\n\nНапример:\n\n- подготовить к возврату товар в зип-пакете;\n\n- оформить возврат, если клиент отказался от товара в целом сейф-пакете;\n\n- обработать возврат товара с браком;\n\n- подготовить к возврату крупногабаритный товар без брака.\n\nПереходите в учебный центр и получайте знания в интерактивном формате: https://linkwb.ru/ktOmP\n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-12-04T11:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-c61db5c07fa237b6faa4f883",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners",
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://linkwb.ru/ktOmP",
+          "url": "https://linkwb.ru/ktOmP"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/33321dbb-efb9-11f1-a49a-76d5d2f20ec0.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/33321dbb-efb9-11f1-a49a-76d5d2f20ec0.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-364f5e61c67cceb6bd40e05c",
       "title": "Вебинар «Подмены»",
@@ -1918,7 +1968,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-04T08:23:00.260Z",
+    "checked": "2026-12-04T17:23:54.881Z",
     "intervalMinutes": 30
   }
 }
