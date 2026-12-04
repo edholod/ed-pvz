@@ -600,7 +600,7 @@
       if (current !== revision || account.user?.id !== user || main.hidden) return;
       cameras = Array.isArray(saved?.payload?.cameras) ? saved.payload.cameras : [];
       points = entries;
-      fillPoints(get('point'));
+      fillPoints(get('point'),new URLSearchParams(location.search).get('point')||'');
       render();
       owner = user;
       fields.disabled = false;
@@ -624,6 +624,7 @@
     let address;
     try { address = normalizeAddress(get('address').value); }
     catch { status.textContent = 'Укажи адрес rtsp:// или rtsps:// без логина, пароля и параметров.'; return; }
+    if (!points.some(p=>p.point_id===get('point').value)) {status.textContent='Выбери ПВЗ.';return;}
     if (!name) { status.textContent = 'Укажи название камеры.'; return; }
     if (cameras.some(camera => camera.address === address)) {
       status.textContent = 'Камера с таким адресом уже добавлена.';
