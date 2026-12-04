@@ -369,6 +369,8 @@
     const current = revision;
     disable(true);
     const importing = event.submitter === importButton;
+    const chosenPoint=new URLSearchParams(location.search).get('point')||'';
+    if(importing&&!ownedPoints.some(p=>p.point_id===chosenPoint)){status.textContent='Выбери ПВЗ через «Добавить камеру» на главном экране видеонаблюдения.';disable(false);return;}
     const watching = event.submitter === watch;
     try {
       if (watching) {
@@ -406,7 +408,7 @@
           }
         }
         const next = {address, cameras: result.cameras.map(camera => ({
-          name: camera.name, pointId: names.get(camera.name)?.shift() || '',
+          name: camera.name, pointId: names.get(camera.name)?.shift() || chosenPoint,
         }))};
         await account.save(namespace, next);
         if (current !== revision) return;
