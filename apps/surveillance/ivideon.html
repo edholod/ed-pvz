@@ -608,6 +608,9 @@
     button.disabled = disconnect.disabled = true;
     status.textContent = action === 'disconnect' ? 'Отключаем аккаунт…' : 'Загружаем камеры…';
     try {
+      const chosenPoint=new URLSearchParams(location.search).get('point')||'';
+      const existingIds=new Set(cameraRows.map(({camera})=>camera.id));
+      if(action==='add'){const owned=await window.EdPVZAccount.readTable('edpvz_points?select=point_id&owner_id=eq.'+encodeURIComponent(accountId));if(!owned.some(p=>p.point_id===chosenPoint))throw Error('Выбери ПВЗ через «Добавить камеру» на главном экране видеонаблюдения.');}
       if (action !== 'load') await checkIvideon(action, key, options);
       if (check !== generation) return;
       const account = window.EdPVZAccount;
@@ -643,6 +646,7 @@
           if (!item.id || seen.has(item.id)) continue;
           seen.add(item.id);
           const camera = {...item, connectionId:entry.id, accountName:entry.label};
+          if(action==='add'&&!existingIds.has(camera.id)&&!byCamera.get(camera.id)?.point_id){await account.rpc('edpvz_ivideon_save_camera',{p_camera_id:camera.id,p_display_name:byCamera.get(camera.id)?.display_name||'',p_point_id:chosenPoint});byCamera.set(camera.id,{...byCamera.get(camera.id),point_id:chosenPoint});}
           cameraRows.push({camera,points,row:renderCamera(camera,byCamera.get(camera.id),points)});
         }
       }
