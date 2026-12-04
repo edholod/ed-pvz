@@ -298,6 +298,7 @@ async function refresh() {
     const groups = await Promise.allSettled(result.connections.map(c => request('cameras', { connectionId: c.id })));
     if (current !== revision) return;
     points = result.points;
+    const addPoint=$('ipeye-add-point');const previous=addPoint.value;addPoint.replaceChildren(new Option('Выберите ПВЗ',''),...points.map(p=>new Option(p.name||p.point_id,p.point_id)));addPoint.value=previous;
     const errors = [];
     for (const [index, connection] of result.connections.entries()) {
       const group = groups[index];
@@ -331,8 +332,8 @@ $('ipeye-token-form').onsubmit = async event => {
   control.disabled = true;
   status.textContent = 'Проверяем токен в iPEYE…';
   try {
-    const chosenPoint=new URLSearchParams(location.search).get('point')||'';
-    if(!points.some(p=>p.point_id===chosenPoint))throw Error('Выбери ПВЗ через «Добавить камеру» на главном экране видеонаблюдения.');
+    const chosenPoint=$('ipeye-add-point').value;
+    if(!points.some(p=>p.point_id===chosenPoint))throw Error('Выбери ПВЗ в форме подключения.');
     const result = await request('connect', { token: $('ipeye-token').value, label: $('ipeye-label').value });
     if (account.user?.id !== user) return;
     const group=await request('cameras',{connectionId:result.id});
