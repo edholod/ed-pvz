@@ -45,7 +45,7 @@
     <div id="cloud-providers"></div>
     <p id="cloud-feedback" role="status">Проверяем подключение…</p>
   </section>
-<dialog id="provider-dialog" class="panel provider-dialog" aria-labelledby="provider-title"><div class="provider-dialog-head"><h2 id="provider-title">Подключение видеонаблюдения</h2><button type="button" class="secondary" id="provider-close" aria-label="Закрыть">×</button></div>  <label for="add-point">Выберите ПВЗ</label><select id="add-point" required></select><p id="add-point-status" role="status"></p><div id="point-providers" class="provider-grid" aria-label="Сервисы видеонаблюдения" hidden>
+<dialog id="provider-dialog" class="panel provider-dialog" aria-labelledby="provider-title"><div class="provider-dialog-head"><h2 id="provider-title">Подключение видеонаблюдения</h2><button type="button" class="secondary" id="provider-close" aria-label="Закрыть">×</button></div>  <div class="provider-grid" aria-label="Сервисы видеонаблюдения">
     <div class="provider-pair">    <a class="panel provider" href="ipeye.html">
       <img src="../../logos/ipeye.webp" alt="" width="44" height="44">
       <div><h2>IPEYE</h2><p>Подключение по токену, эфир и архив</p></div>
@@ -111,11 +111,9 @@
   dialog.addEventListener("click",event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}});
   dialog.querySelector("[data-trassir-details]").onclick=event=>{event.preventDefault();trassir.hidden=false;trassir.scrollIntoView({block:"nearest"});};
   new MutationObserver(()=>{if(panel.hidden&&dialog.open)dialog.close();}).observe(panel,{attributes:true,attributeFilter:["hidden"]});
-  let ownedPoints=[];const groups=new Map();const pointSelect=document.getElementById("add-point");const providerGrid=document.getElementById("point-providers");const pointStatus=document.getElementById("add-point-status");
-  function selectPoint(value=""){pointSelect.replaceChildren(new Option("Выберите пункт выдачи",""),...ownedPoints.map(p=>new Option(p.name||p.point_id,p.point_id)));pointSelect.value=value;providerGrid.hidden=!pointSelect.value;pointStatus.textContent=ownedPoints.length?"":"Нет доступных ПВЗ. Добавьте пункт в личном кабинете.";}pointSelect.onchange=()=>{providerGrid.hidden=!pointSelect.value;trassir.hidden=true;};
-  dialog.addEventListener("click",event=>{const link=event.target.closest("a.provider, #trassir-cloud a.primary");if(!link||link.hasAttribute("data-trassir-details"))return;if(!pointSelect.value){event.preventDefault();return;}const url=new URL(link.href,location.href);if(url.origin===location.origin){event.preventDefault();url.searchParams.set("point",pointSelect.value);location.assign(url.href);}});
+  let ownedPoints=[];const groups=new Map();
   function groupFor(id){const key=ownedPoints.some(p=>p.point_id===id)?id:"";if(groups.has(key))return groups.get(key);const section=document.createElement("section");section.className="camera-point-group";const title=document.createElement("h3");title.textContent=ownedPoints.find(p=>p.point_id===key)?.name||key||"Без ПВЗ";const grid=document.createElement("div");grid.className="surveillance-camera-grid";section.append(title,grid);list.append(section);groups.set(key,grid);return grid;}
-  function addTile(){const button=document.createElement("button");button.type="button";button.className="surveillance-camera-tile camera-add";button.innerHTML="<span aria-hidden=\"true\">+</span><strong>Добавить камеру</strong>";button.onclick=()=>{trassir.hidden=true;selectPoint();dialog.showModal();};list.append(button);}
+  function addTile(){const button=document.createElement("button");button.type="button";button.className="surveillance-camera-tile camera-add";button.innerHTML="<span aria-hidden=\"true\">+</span><strong>Добавить камеру</strong>";button.onclick=()=>{trassir.hidden=true;dialog.showModal();};list.append(button);}
   let revision=0;
   let stopStream;
   function stopCurrent(){stopStream?.();stopStream=undefined;list.querySelectorAll('.surveillance-inline-player').forEach(el=>el.remove());}
@@ -222,7 +220,7 @@
       account.readTable('edpvz_points?select=point_id,name&owner_id=eq.'+encodeURIComponent(user)+'&order=name.asc')
     ]);
     if(current!==revision||account.user?.id!==user||panel.hidden)return;
-    ownedPoints=locations.status==="fulfilled"?locations.value:[];if(dialog.open)selectPoint();
+    ownedPoints=locations.status==="fulfilled"?locations.value:[];
     const extras=directory.status==='fulfilled'?(directory.value.accounts||[]):[];
     const extraResults=await Promise.allSettled(extras.map(entry=>
       account.checkIvideon(undefined,undefined,undefined,'load',{connectionId:entry.id})));
