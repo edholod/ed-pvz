@@ -15,6 +15,7 @@ app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 CHANNELS=['pvz_zamena','mskpodmena','marketplacepvz','whitelistpvz','zamena_vPVZ','OZONpvzArh','rabotapvz','pvz889','OnlinePvz','rabotapvzoff','pvzrabota','pvzzamena','Rabota_Zamena_PVZ','spbpvz','rabota_v_pvz','tochka_pvz','wildberries_ozone_help','pvzworks','rabotapvz39']
 # Message links supplied by the portal owner. These are message IDs, not necessarily topic IDs.
 SEED_MESSAGES={
+    'spbpvz':[6,9,244893,12,51998,71036,361577],
     'pvz_zamena':[8984,6854,911,5626,912,910,546],
     'Rabota_Zamena_PVZ':[265771,265773],
     'marketplacepvz':[77922,99104,99101,99107,99102,99105,99109,99108,99113,99112],
