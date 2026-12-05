@@ -170,10 +170,48 @@ byId('filter').onsubmit = event => {event.preventDefault();search(cityField.valu
 byId('reset').onclick = () => {
   for (const key of filterKeys) byId(key).value = '';
   search('','');
+  for (const field of [cityField,byId('schedule')]) field.dispatchEvent(new Event('reset-options'));
 };
 byId('prev').onclick = () => void load(cursors.slice(0,-1),city,address,filters);
 byId('next').onclick = () => void load([...cursors,nextCursor],city,address,filters);
 cityField.onchange = () => search(cityField.value);
+// Keep native dropdowns small while allowing search across every available value.
+function searchableOptions(field, options, placeholder) {
+  const limit = 80;
+  const initial = field.options[0].textContent;
+  const query = node('input');
+  query.type = 'search';
+  query.placeholder = placeholder;
+  query.setAttribute('aria-label', placeholder);
+  const hint = node('small');
+  hint.setAttribute('role','status');
+  field.before(query);
+  field.after(hint);
+  const fold = value => value.toLocaleLowerCase('ru').replaceAll('ё','е');
+  const indexed = options.map(([value,label]) => ({value,label,search:fold(label)}));
+  const byValue = new Map(indexed.map(option => [option.value,option]));
+  const render = () => {
+    const current = field.value;
+    const term = fold(query.value.trim());
+    const matches = term ? indexed.filter(option => option.search.includes(term)) : indexed;
+    const visible = matches.slice(0,limit);
+    const selected = byValue.get(current);
+    if (current && !visible.some(option => option.value === current)) {
+      visible.unshift(selected || {value:current,label:current});
+    }
+    field.replaceChildren(new Option(initial,''), ...visible.map(({label,value}) => new Option(label,value)));
+    field.value = current;
+    hint.textContent = matches.length > limit ? 'Первые ' + limit + ' из ' + matches.length + '. Уточните поиск.' :
+      matches.length === 0 ? 'Совпадений нет.' : '';
+  };
+  query.addEventListener('input',render);
+  query.addEventListener('keydown',event => {
+    if (event.key === 'Enter') { event.preventDefault(); field.focus(); }
+  });
+  field.addEventListener('reset-options',() => { query.value = ''; render(); });
+  render();
+}
+
 async function loadCities() {
   const hint = byId('city-status');
   try {
@@ -186,9 +224,12 @@ async function loadCities() {
     if (!Array.isArray(names)) throw new Error('Unexpected cities');
     const current = cityField.value.toLocaleLowerCase('ru');
     names.sort(new Intl.Collator('ru',{sensitivity:'base',numeric:true}).compare);
-    cityField.replaceChildren(new Option('Все города и населённые пункты',''), ...names.map(name => new Option(name,name)));
     const selected = names.find(name => name.toLocaleLowerCase('ru') === current);
-    if (selected) cityField.value = selected;
+    if (selected && selected !== cityField.value) {
+      cityField.add(new Option(selected,selected));
+      cityField.value = selected;
+    }
+    searchableOptions(cityField,names.map(name => [name,name]),'Найти город или населённый пункт');
   } catch {
     hint.textContent = 'Список городов временно недоступен. Поиск по адресу работает.';
   }
@@ -217,13 +258,15 @@ async function loadFilters() {
     if (!response.ok) throw new Error('Filters unavailable');
     const values = await response.json();
     const number = new Intl.NumberFormat('ru');
+    const scheduleOrder = new Intl.Collator('ru',{numeric:true});
     for (const key of filterKeys) {
       const field = byId(key);
       const options = key === 'schedule' ? values[key].map(value => [value,scheduleLabel(value)])
-        .filter(([,label]) => label).sort((a,b) => a[1].localeCompare(b[1],'ru',{numeric:true}))
+        .filter(([,label]) => label).sort((a,b) => scheduleOrder.compare(a[1],b[1]))
         : values[key].sort((a,b) => key === 'rating' ? Number(b)-Number(a) : Number(a)-Number(b))
           .map(value => [value,key === 'rating' ? '★ ' + number.format(Number(value)) : number.format(Number(value))]);
-      for (const [value,label] of options) field.add(new Option(label,value));
+      if (key === 'schedule') searchableOptions(field,options,'Найти график работы');
+      else for (const [value,label] of options) field.add(new Option(label,value));
       field.onchange = () => search(cityField.value);
     }
     box.disabled = false;
