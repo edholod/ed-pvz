@@ -204,16 +204,43 @@ function closeBetaWindow() {
   return true;
 }
 function requestBetaClose() {
+  const section = history.state?.section || viewer.contentWindow.location.href;
+  const path = new URL(section,location.href).pathname;
+  if (['/apps/news/','/apps/wall/'].some(prefix=>path.startsWith(prefix))) {
+    home();
+    return;
+  }
   if (betaHomeHistory && history.state?.betaWindow) {
     history.go(-history.state.betaWindow);
   } else {
     home();
   }
 }
-let betaBackdropDown=false;
-function betaOutside(e){const r=betaWindow.getBoundingClientRect();return e.target===betaWindow&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)}
-betaWindow.addEventListener('pointerdown',e=>{betaBackdropDown=betaOutside(e)});
-betaWindow.addEventListener('click',e=>{if(betaBackdropDown&&betaOutside(e)){e.preventDefault();e.stopPropagation();requestBetaClose()}betaBackdropDown=false});
+let betaBackdropPointer;
+function betaOutside(event){
+  const bounds=betaWindow.getBoundingClientRect();
+  return event.clientX<bounds.left||event.clientX>=bounds.right||
+    event.clientY<bounds.top||event.clientY>=bounds.bottom;
+}
+betaWindow.addEventListener('pointerdown',event=>{
+  if(event.button===0)betaBackdropPointer=betaOutside(event)?event.pointerId:undefined;
+});
+betaWindow.addEventListener('pointercancel',()=>{betaBackdropPointer=undefined});
+betaWindow.addEventListener('pointerup',event=>{
+  const close=event.pointerId===betaBackdropPointer&&betaOutside(event);
+  betaBackdropPointer=undefined;
+  if(close){event.preventDefault();requestBetaClose()}
+});
+const pvzWindowColors=Object.freeze({'all': '#f0ecf4', 'wb': '#fce7f1', 'ozon': '#e4efff', 'market': '#fff4cc', 'avito': '#e2f8ed', 'cdek': '#e6f4d8', 'max': '#eee8ff'});
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==viewer.contentWindow||event.data?.type!=='edpvz-section-theme')return;
+  const path=viewer.contentWindow.location.pathname;
+  if(!['/apps/news/','/apps/news/index.html','/apps/wall/','/apps/wall/index.html'].includes(path))return;
+  const theme=event.data.theme;
+  if(typeof theme==='string'&&Object.hasOwn(pvzWindowColors,theme)){
+    betaWindow.style.setProperty('--pvz-window-bg',pvzWindowColors[theme]);
+  }
+});
 betaWindow.addEventListener('cancel', event => {
   event.preventDefault();
   requestBetaClose();
@@ -225,7 +252,7 @@ function home(){
     if (location.hash.startsWith('#section=')) history.replaceState(null,'',location.pathname+location.search);
     return;
   }
-  document.body.classList.remove('in-app');viewer.removeAttribute('src');viewTitle.textContent='';document.title='Эд ПВЗ by @edholod';if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)}function openSection(url,title,push=true){if(!allowed.has(url)&&!window.EdPVZPortalNavigation?.isApp(url))return;viewTitle.textContent=title;const freshUrl=url.includes('/apps/management/')?url.replace(/\/apps\/management\/(?=\?|#|$)/,'/apps/management/index.html').replace(/(?=#|$)/,url.includes('?')?'&ui=20261124-1835':'?ui=20261124-1835'):url.includes('/apps/print/')?url+(url.includes('?')?'&':'?')+'layout=accordion-20261108':url;external.href=freshUrl;
+  document.body.classList.remove('in-app');viewer.removeAttribute('src');viewTitle.textContent='';document.title='Эд ПВЗ by @edholod';if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)}function openSection(url,title,push=true){if(!allowed.has(url)&&!window.EdPVZPortalNavigation?.isApp(url))return;betaWindow.style.removeProperty('--pvz-window-bg');viewTitle.textContent=title;const freshUrl=url.includes('/apps/management/')?url.replace(/\/apps\/management\/(?=\?|#|$)/,'/apps/management/index.html').replace(/(?=#|$)/,url.includes('?')?'&ui=20261124-1835':'?ui=20261124-1835'):url.includes('/apps/print/')?url+(url.includes('?')?'&':'?')+'layout=accordion-20261108':url;external.href=freshUrl;
 const isWbDirectory = new URL(url,location.href).pathname.startsWith(new URL('./apps/wb-directory/',location.href).pathname);
 if ((isWbDirectory || document.body.classList.contains('desktop-beta')) && !document.body.classList.contains('in-app')) {
   betaWindow.classList.toggle('wb-directory-window',isWbDirectory);
@@ -658,4 +685,4 @@ body.desktop-beta:not(.in-app):not(.services-mode)>main>#pvz-wall-tile{
 body.desktop-beta:not(.in-app):not(.services-mode)>main>#pvz-wall-tile b{font-size:clamp(15px,1.35vw,22px)!important}
 body.desktop-beta:not(.in-app):not(.services-mode)>main>#pvz-wall-tile small{white-space:normal!important;overflow-wrap:normal!important}
 }
-</style></body></html>
+</style><style>body.desktop-beta #desktop-beta-window[open][style*="--pvz-window-bg"]{background:var(--pvz-window-bg)!important}body.desktop-beta #desktop-beta-window[open][style*="--pvz-window-bg"] .appbar{background:color-mix(in srgb,#302653 79%,var(--pvz-window-bg))!important}</style></body></html>

@@ -16,7 +16,7 @@ nav a[aria-current="page"]{box-shadow:inset 0 0 0 1px currentColor}nav a:focus-v
 section{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}section h2{margin:0 0 .35em;font-size:1.15rem}section p{margin:0}
 @media(max-width:540px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-</head>
+<style>:root[data-pvz-theme="all"]{--pvz-window-bg:#f0ecf4}:root[data-pvz-theme="wb"]{--pvz-window-bg:#fce7f1}:root[data-pvz-theme="ozon"]{--pvz-window-bg:#e4efff}:root[data-pvz-theme="market"]{--pvz-window-bg:#fff4cc}:root[data-pvz-theme="avito"]{--pvz-window-bg:#e2f8ed}:root[data-pvz-theme="cdek"]{--pvz-window-bg:#e6f4d8}:root[data-pvz-theme="max"]{--pvz-window-bg:#eee8ff}@media(prefers-color-scheme:dark){:root[data-pvz-theme="all"]{--pvz-window-bg:#251e30}:root[data-pvz-theme="wb"]{--pvz-window-bg:#381b31}:root[data-pvz-theme="ozon"]{--pvz-window-bg:#172a46}:root[data-pvz-theme="market"]{--pvz-window-bg:#342a18}:root[data-pvz-theme="avito"]{--pvz-window-bg:#18342c}:root[data-pvz-theme="cdek"]{--pvz-window-bg:#25341d}:root[data-pvz-theme="max"]{--pvz-window-bg:#2e2146}}:root[data-pvz-theme]{--background:var(--pvz-window-bg)}</style></head>
 <body><main>
 <a href="../../">← На главную Эд ПВЗ</a>
 <h1>Стена ПВЗ</h1>
@@ -43,7 +43,16 @@ function selectSection() {
     else link.removeAttribute('aria-current');
   }
   heading.textContent = selected.textContent;
+  const theme = selected.hash.slice(1);
+  document.documentElement.dataset.pvzTheme = theme;
+  if (window.parent !== window) window.parent.postMessage({type:'edpvz-section-theme',theme},location.origin);
 }
+for (const link of links) link.addEventListener('click', event => {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  history.replaceState(null,'',link.hash);
+  selectSection();
+});
 window.addEventListener('hashchange',selectSection);
 selectSection();
 </script></body>
