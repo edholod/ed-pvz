@@ -40,6 +40,7 @@ const cards = byId('cards');
 const status = byId('status');
 const cityField = byId('city');
 const addressField = byId('address');
+const pageSize = 20;
 const filterKeys = ['schedule','rooms','rating','radius'];
 let filters = {};
 let address = new URLSearchParams(location.search).get('address')?.slice(0,160) || '';
@@ -135,7 +136,7 @@ async function load(target, newCity, newAddress, newFilters) {
   updateNavigation();
   status.textContent = 'Загружаем пункты…';
   try {
-    const response = await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/edpvz_wb_public_catalog_with_area', {
+    const response = await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/edpvz_wb_public_catalog_with_area?limit=' + (pageSize + 1), {
       method:'POST', headers:{apikey:'sb_publishable_fKE2S2rAz7VMa54rgO4uvQ_vyzFPwmV','Content-Type':'application/json'},
       body:JSON.stringify({p_city:newCity,p_after:target.at(-1),p_address:newAddress,p_filters:newFilters}),
       signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])
@@ -143,8 +144,8 @@ async function load(target, newCity, newAddress, newFilters) {
     if (!response.ok) throw new Error('Catalog unavailable');
     const rows = await response.json();
     if (request !== controller) return;
-    const visible = rows.slice(0,24);
-    nextCursor = rows.length > 24 ? visible.at(-1).wb_id : undefined;
+    const visible = rows.slice(0,pageSize);
+    nextCursor = rows.length > pageSize ? visible.at(-1).wb_id : undefined;
     cursors = target;
     city = newCity;
     address = newAddress;
