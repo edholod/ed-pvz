@@ -19,18 +19,18 @@ article header{display:flex;gap:10px;align-items:start}.logo{background:#8328b7;
 h2{font-size:1rem;margin:0}small{color:var(--muted)}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:7px;margin:12px 0}
 dl div{padding:7px 9px;border-radius:9px;background:var(--tint)}dt{font-size:.77rem;color:var(--muted)}dd{margin:1px 0 0;font-weight:650;white-space:pre-line}
 details summary{color:var(--accent);cursor:pointer}nav{justify-content:center;margin:20px auto}
-.catalog-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 12px;width:100%;margin:2px 0 0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:13px}.catalog-filters legend{padding:0 6px;color:var(--muted);font-size:.875rem}
+#catalog-details{width:100%}.catalog-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 12px;width:100%;margin:2px 0 0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:13px}.catalog-filters legend{padding:0 6px;color:var(--muted);font-size:.875rem}
 </style>
 </head>
 <body><main>
 <a href="../../">← На главную Эд ПВЗ</a>
 <h1>Пункты выдачи Wildberries</h1>
-<form id="filter"><label>Город или населённый пункт <select id="city"><option value="">Все города и населённые пункты</option></select></label><label>Адрес ПВЗ <input id="address" type="search" maxlength="160" placeholder="Например, Пресненская набережная, 4"></label><fieldset class="catalog-filters" id="catalog-filters" disabled><legend>Характеристики ПВЗ</legend>
+<form id="filter"><label>Город или населённый пункт <select id="city"><option value="">Все города и населённые пункты</option></select></label><label>Адрес ПВЗ <input id="address" type="search" maxlength="160" placeholder="Например, Пресненская набережная, 4"></label><details id="catalog-details"><summary>Характеристики ПВЗ</summary><fieldset class="catalog-filters" id="catalog-filters" disabled><legend>Характеристики ПВЗ</legend>
 <label>График работы<select id="schedule"><option value="">Любой</option></select></label>
 <label>Количество примерочных<select id="rooms"><option value="">Любое</option></select></label>
 <label>Рейтинг<select id="rating"><option value="">Любой</option></select></label>
 <label>Радиус доставки<select id="radius"><option value="">Любой</option></select></label>
-</fieldset><button type="submit">Найти</button><button type="button" id="reset">Все пункты</button></form>
+</fieldset></details><button type="submit">Найти</button><button type="button" id="reset">Все пункты</button></form>
 <small class="city-status" id="city-status"></small>
 <p id="status" role="status"></p><section class="cards" id="cards" aria-label="Карточки ПВЗ"></section>
 <nav aria-label="Страницы каталога"><button type="button" id="prev">← Назад</button><span id="page"></span><button type="button" id="next">Дальше →</button></nav>
@@ -89,6 +89,17 @@ function card(point) {
   if (primary.childElementCount) article.append(primary);
 
   const more = node('details');
+  more.append(node('summary','Все данные пункта'));
+  more.addEventListener('toggle',function populate(){
+    if (!more.open) return;
+    more.removeEventListener('toggle',populate);
+    addDetails(more,point,data,hours,daily);
+  });
+  article.append(more);
+  return article;
+}
+
+function addDetails(more,point,data,hours,daily) {
   const fields = node('dl');
   if (!daily) field(fields,'График работы',hours.map((value,i) => value && labels[i] + ' · ' + value).filter(Boolean).join('\n'));
   if (!hours.some(Boolean) && typeof data.schedule_raw === 'string') field(fields,'График · данные WB',data.schedule_raw);
@@ -109,9 +120,7 @@ function card(point) {
   map.href = 'https://yandex.ru/maps/?pt=' + encodeURIComponent(point.longitude + ',' + point.latitude) + '&z=17';
   map.target = '_blank';
   map.rel = 'noopener noreferrer';
-  more.append(node('summary','Все данные пункта'),fields,map);
-  article.append(more);
-  return article;
+  more.append(fields,map);
 }
 
 function updateNavigation() {
@@ -275,7 +284,12 @@ async function loadFilters() {
   }
 }
 search(city,address);
-void loadCities();
-void loadFilters();
+cityField.addEventListener('focus',loadCities,{once:true});
+const catalogDetails = byId('catalog-details');
+catalogDetails.addEventListener('toggle',function loadOnOpen(){
+  if (!catalogDetails.open) return;
+  catalogDetails.removeEventListener('toggle',loadOnOpen);
+  void loadFilters();
+});
 </script></body>
 </html>
