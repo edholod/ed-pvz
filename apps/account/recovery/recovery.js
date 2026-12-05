@@ -3,7 +3,7 @@
 const element = id => document.getElementById(id);
 const fragment = location.hash.slice(1);
 const link = /^(confirm|reset)=([a-f0-9]{64})$/.exec(fragment);
-if (fragment) history.replaceState(null, '', location.pathname);
+if (fragment && !link) history.replaceState(null, '', location.pathname);
 
 const mode = link?.[1] || 'request';
 const form = element(mode);
@@ -28,10 +28,13 @@ form.addEventListener('submit', async event => {
   status.textContent = '';
   button.disabled = true;
   try {
-    const { message } = await window.EdPVZAccount.recovery(mode, fields, mode === 'confirm');
+    const { message } = await window.EdPVZAccount.recovery(mode, fields);
     status.textContent = message;
     form.reset();
-    if (mode !== 'request') form.hidden = true;
+    if (link) {
+      history.replaceState(null, '', location.pathname);
+      form.hidden = true;
+    }
   } catch (error) {
     status.textContent = error.message;
   } finally {

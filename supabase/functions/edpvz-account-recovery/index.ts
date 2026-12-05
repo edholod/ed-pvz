@@ -103,7 +103,7 @@ Deno.serve(async req => {
     }
 
     let actor: string | null = null;
-    if (["status", "link", "confirm"].includes(action)) {
+    if (["status", "link"].includes(action)) {
       const jwt = req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
       if (!jwt) return reply({ error: "Войдите в аккаунт." }, 401);
       const { data, error } = await admin.auth.getUser(jwt);
@@ -136,7 +136,7 @@ Deno.serve(async req => {
       return reply({ error: "Пароль должен содержать минимум 10 символов и занимать до 72 байт." }, 400);
     }
     const { data: userId, error } = await admin.rpc("edpvz_recovery_redeem", {
-      digest: await hash(input.token), token_purpose: action, actor,
+      digest: await hash(input.token), token_purpose: action,
     });
     if (error) throw error;
     if (!userId) return reply({ error: "Ссылка недействительна, просрочена или уже использована." }, 400);

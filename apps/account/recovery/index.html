@@ -18,7 +18,7 @@ button:disabled{opacity:.55}
 a{color:#803168}
 </style>
 <script src="/assets/account.js?v=account-recovery-20261205" defer></script>
-<script src="./recovery.js" defer></script>
+<script src="./recovery.js?v=cross-browser-20261205" defer></script>
 </head>
 <body>
 <main>
@@ -30,9 +30,8 @@ a{color:#803168}
 <button>Отправить письмо</button>
 </form>
 <form id="confirm" hidden>
-<p>Войдите в тот же аккаунт Эд ПВЗ, в котором запросили подтверждение, и нажмите кнопку ниже.</p>
+<p>Если вы сами запросили привязку этой почты в профиле Эд ПВЗ, нажмите кнопку ниже. Вход в аккаунт не требуется.</p>
 <button>Подтвердить почту</button>
-<a href="/apps/account/" target="_blank" rel="noopener">Открыть вход в новой вкладке</a>
 </form>
 <form id="reset" hidden>
 <label for="password">Новый пароль</label>
