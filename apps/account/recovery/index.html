@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Восстановление пароля · Эд ПВЗ</title>
+<style>
+body{margin:0;padding:24px;background:#f8f2f7;color:#33233a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:6vh auto;background:white;border-radius:20px;padding:24px;box-shadow:0 12px 40px #4e275516}
+h1{font-size:clamp(22px,6vw,30px);line-height:1.2}
+form:not([hidden]){display:grid;gap:12px}
+input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:10px;padding:12px}
+input{border:1px solid #aa90a6}
+button{border:0;background:#803168;color:white;font-weight:650;cursor:pointer}
+button:disabled{opacity:.55}
+a{color:#803168}
+</style>
+<script src="/assets/account.js?v=account-recovery-20261205" defer></script>
+<script src="./recovery.js" defer></script>
+</head>
+<body>
+<main>
+<a href="/apps/account/">Вход в Эд ПВЗ</a>
+<h1 id="heading">Восстановление пароля</h1>
+<form id="request" hidden>
+<label for="login">Логин Эд ПВЗ</label>
+<input id="login" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}">
+<button>Отправить письмо</button>
+</form>
+<form id="confirm" hidden>
+<p>Войдите в тот же аккаунт Эд ПВЗ, в котором запросили подтверждение, и нажмите кнопку ниже.</p>
+<button>Подтвердить почту</button>
+<a href="/apps/account/" target="_blank" rel="noopener">Открыть вход в новой вкладке</a>
+</form>
+<form id="reset" hidden>
+<label for="password">Новый пароль</label>
+<input id="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+<label for="repeat">Повторите пароль</label>
+<input id="repeat" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+<button>Задать новый пароль</button>
+</form>
+<p id="status" role="status"></p>
+</main>
+</body>
+</html>

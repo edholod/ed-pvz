@@ -69,6 +69,16 @@ async function ensure(){
  }
  return session;
 }
+async function recovery(action, fields={}, authenticated=false){
+ if(authenticated){await ensure();if(!session?.access_token)throw Error('Войдите в аккаунт.');}
+ const response=await fetch(URL+'/functions/v1/edpvz-account-recovery',{
+  method:'POST', headers:headers(authenticated?session.access_token:null),
+  body:JSON.stringify({action,...fields}), signal:AbortSignal.timeout(20000)
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data.error||'Восстановление по почте пока недоступно.');
+ return data;
+}
 async function updateOwnPassword(password){
  const active=await ensure();
  if(!active?.access_token)throw Error('Для смены пароля нужна действующая сессия Эд ПВЗ.');
@@ -213,7 +223,7 @@ async function archiveRequest(path,body){
   return data;
  }catch(error){if(error.name==='AbortError')throw Error('Сервер архива не ответил вовремя. Повтори запрос.');throw error;}finally{clearTimeout(timer);}
 }
-async function presencePing(){await ensure();if(!session?.user)return;return request('/rest/v1/edpvz_presence?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:session.user.id,username:''})})}async function presenceRead(names){await ensure();if(!session||!names.length)return [];return request('/rest/v1/edpvz_presence?select=username,last_seen&username=in.('+encodeURIComponent(names.map(n=>'"'+n.replace(/["\\]/g,'')+'"').join(','))+')')}window.EdPVZAccount={updateOwnPassword,presencePing,presenceRead,archiveRequest,checkIvideon,checkIpeye,rpc,createPoint,readTable,signUp,registerUsername,signIn,signInWithTelegram,registerWithTelegram,beginGithubOAuth,beginGithubLink,consumeGithubOAuth,githubProfile,githubIdentity,beginGoogleOAuth,beginGoogleLink,consumeGoogleOAuth,googleProfile,googleIdentity,appleOAuthEnabled,beginOAuth,consumeOAuth,oauthIdentity,vkOAuthConfigured,signOut,refresh,ensure,load,save,get user(){return session?.user||null},get signedIn(){return !!session?.access_token}}})();
+async function presencePing(){await ensure();if(!session?.user)return;return request('/rest/v1/edpvz_presence?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:session.user.id,username:''})})}async function presenceRead(names){await ensure();if(!session||!names.length)return [];return request('/rest/v1/edpvz_presence?select=username,last_seen&username=in.('+encodeURIComponent(names.map(n=>'"'+n.replace(/["\\]/g,'')+'"').join(','))+')')}window.EdPVZAccount={recovery,updateOwnPassword,presencePing,presenceRead,archiveRequest,checkIvideon,checkIpeye,rpc,createPoint,readTable,signUp,registerUsername,signIn,signInWithTelegram,registerWithTelegram,beginGithubOAuth,beginGithubLink,consumeGithubOAuth,githubProfile,githubIdentity,beginGoogleOAuth,beginGoogleLink,consumeGoogleOAuth,googleProfile,googleIdentity,appleOAuthEnabled,beginOAuth,consumeOAuth,oauthIdentity,vkOAuthConfigured,signOut,refresh,ensure,load,save,get user(){return session?.user||null},get signedIn(){return !!session?.access_token}}})();
 /* Shared tile motion: mouse only, no layout shifts. */
 (()=>{if(document.getElementById('edpvz-tile-motion'))return;const style=document.createElement('style');style.id='edpvz-tile-motion';style.textContent=`@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){:is(.tile,.market-card,.settings-tile,.service-tile,.category-tile,.tool-tile,.menu-tile,.app-tile,.libTile,.tiles>button,.tiles>a,[data-tile]){transition:translate .22s cubic-bezier(.2,.75,.25,1),scale .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,filter .22s ease}:is(.tile,.market-card,.settings-tile,.service-tile,.category-tile,.tool-tile,.menu-tile,.app-tile,.libTile,.tiles>button,.tiles>a,[data-tile]):not(:disabled):not([aria-disabled=true]):hover{translate:0 -3px;scale:1.015;box-shadow:0 9px 22px #30243d24;filter:brightness(1.035)}:is(.tile,.market-card,.settings-tile,.service-tile,.category-tile,.tool-tile,.menu-tile,.app-tile,.libTile,.tiles>button,.tiles>a,[data-tile]):not(:disabled):not([aria-disabled=true]):active{translate:0 0;scale:.985;box-shadow:0 2px 6px #30243d15}:is(.tile,.market-card,.settings-tile,.service-tile,.category-tile,.tool-tile,.menu-tile,.app-tile,.libTile,.tiles>button,.tiles>a,[data-tile]) :is(.tile-icon,.tile-art,.tile-symbol,.edpvz-svg-icon,.brandMark){transition:rotate .24s ease,scale .24s ease}:is(.tile,.market-card,.settings-tile,.service-tile,.category-tile,.tool-tile,.menu-tile,.app-tile,.libTile,.tiles>button,.tiles>a,[data-tile]):hover :is(.tile-icon,.tile-art,.tile-symbol,.edpvz-svg-icon,.brandMark){rotate:-4deg;scale:1.07}}`;document.head.append(style)})();
 
