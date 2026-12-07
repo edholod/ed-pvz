@@ -1,5 +1,5 @@
 import os, asyncio, time, re, json, secrets, html, logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from telethon import TelegramClient
@@ -49,6 +49,73 @@ async def get_client():
 @app.get('/health')
 async def health():
     return {'ok':True,'configured':bool(API_ID and API_HASH),'authorized':state['authorized'],'last_sync':state['last_sync'],'count':state['count'],'channels':state['channels'],'error':state['error']}
+
+WALL_GROUP = 'baraholkapvz'
+WALL_AD = re.compile(
+    r'прода[мюе]|куплю|покупк|продаж|сдам|сда[её]тся|аренд|'
+    r'уступлю|переуступ|цена\s*[:—-]|отдам|обменяю',
+    re.IGNORECASE,
+)
+wall_lock = asyncio.Lock()
+wall_cache = None
+wall_cache_until = 0
+
+
+async def read_wall_ads(telegram):
+    entity = await telegram.get_entity(WALL_GROUP)
+    if (not isinstance(entity, Channel) or not entity.megagroup
+            or (entity.username or '').lower() != WALL_GROUP
+            or getattr(entity, 'noforwards', False)):
+        raise ValueError('Public group history is unavailable')
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=14)
+    items = []
+    async for message in telegram.iter_messages(entity, limit=200):
+        if not message.date:
+            continue
+        if message.date < cutoff:
+            break
+        if getattr(message, 'noforwards', False):
+            continue
+        reply = getattr(message, 'reply_to', None)
+        if reply and (not getattr(reply, 'forum_topic', False) or getattr(reply, 'reply_to_top_id', None)):
+            continue
+        body = (message.message or '').strip()
+        if len(body) < 30 or not WALL_AD.search(body):
+            continue
+        items.append({
+            'id': message.id,
+            'date': message.date.isoformat(),
+            'content': body[:4000],
+            'video': bool(message.video or message.video_note),
+        })
+    return items
+
+
+@app.get('/wall/baraholkapvz')
+async def wall_ads():
+    global wall_cache, wall_cache_until
+    async with wall_lock:
+        if time.monotonic() < wall_cache_until:
+            if wall_cache is not None:
+                return wall_cache
+            raise HTTPException(503, 'Group history temporarily unavailable')
+
+        try:
+            telegram = client
+            if telegram is None or not await asyncio.wait_for(telegram.is_user_authorized(), timeout=6):
+                raise ValueError('Telegram account is not authorized')
+            items = await asyncio.wait_for(read_wall_ads(telegram), timeout=28)
+        except Exception as error:
+            logger.warning('Wall group %s: %s', WALL_GROUP, type(error).__name__)
+            wall_cache = None
+            wall_cache_until = time.monotonic() + 30
+            raise HTTPException(503, 'Group history temporarily unavailable') from error
+
+        wall_cache = {'items': items}
+        wall_cache_until = time.monotonic() + 300
+        return wall_cache
+
 
 @app.post('/admin/send-code')
 async def send_code(request:Request):

@@ -7,10 +7,13 @@ import json
 import re
 import unicodedata
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 from update_news import ROOT, fetch_telegram
 
 OUT = ROOT / "data" / "wb-wall.json"
+WALL_GROUP = "baraholkapvz"
+WALL_GROUP_URL = "https://edpvz-telegram-collector.onrender.com/wall/" + WALL_GROUP
 CHANNELS = (
     ("learningWBPoint", "Обучение WB Point", "pvz"),
     ("pvzhelp", "Библиотечка ПВЗ", "pvz"),
@@ -81,9 +84,37 @@ def deduplicate(items):
     return sorted(result, key=lambda item: item["date"], reverse=True)
 
 
+def fetch_group(source_name, category):
+    with urlopen(WALL_GROUP_URL, timeout=100) as response:
+        payload = json.loads(response.read(4_000_000))
+    if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+        raise ValueError("Invalid group feed")
+
+    items = []
+    for row in payload["items"]:
+        if (not isinstance(row, dict) or type(row.get("id")) is not int
+                or row["id"] <= 0 or not isinstance(row.get("content"), str)
+                or not isinstance(row.get("date"), str)):
+            continue
+        date = datetime.fromisoformat(row["date"]).astimezone(timezone.utc)
+        body = row["content"].strip()
+        if not body:
+            continue
+        items.append({
+            "title": body[:180], "content": body, "date": date.isoformat(),
+            "channel": WALL_GROUP, "source": source_name, "category": category,
+            "url": f"https://t.me/{WALL_GROUP}/{row['id']}",
+            "video": row.get("video") is True,
+            "images": [],
+        })
+    return items
+
+
 def collect(source):
     channel, name, category = source
     try:
+        if channel == WALL_GROUP:
+            return fetch_group(name, category), None
         return fetch_telegram(channel, name, wall_category=category), None
     except (OSError, ValueError) as error:
         print(f"@{channel}: {error}")
