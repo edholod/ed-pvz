@@ -35,11 +35,13 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
 .photo-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
 .photo-stage.zoomed{display:block}
 .photo-stage.zoomed img{max-width:none;max-height:none;cursor:zoom-out}
-.wall-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0}
 .wall-player{margin:10px 0;max-width:100%;overflow:auto}
 .wall-player video{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;border-radius:12px;background:#000;object-fit:contain;margin-bottom:8px}
 .wall-player video[hidden]{display:none}
 .wall-video-frame{position:relative}
+.wall-video-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;border-radius:12px;background:#17141d}
+.wall-video-cover{opacity:0}
+.wall-video-cover[data-ready]{opacity:1}
 .wall-play{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:56px;height:56px;border:1px solid #ffffff8c;border-radius:50%;background:#15121acc;color:white;font:22px/1 system-ui;cursor:pointer;box-shadow:0 2px 10px #0006}
 .wall-play[hidden]{display:none}
 .wall-play:focus-visible{outline:2px solid white;outline-offset:3px}
@@ -199,30 +201,20 @@ function renderPhotos(urls) {
 }
 
 const mediaBase = 'https://edpvz-telegram-collector.onrender.com/wall/';
-const posterObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    const video = entry.target;
-    posterObserver.unobserve(video);
-    loadPoster(video);
-  }
-}, {rootMargin:'180px'}) : null;
-
-function loadPoster(video) {
-  function showFirstFrame() {
-    if (video.paused && !video.currentTime && !video.poster) {
-      video.preload = 'metadata';
-      video.src = video.src.split('#')[0] + '#t=0.1';
+function loadCover(cover, url, fallback) {
+  let retried = false;
+  cover.addEventListener('load', () => { cover.dataset.ready = ''; });
+  cover.addEventListener('error', () => {
+    delete cover.dataset.ready;
+    if (!retried) {
+      retried = true;
+      if (fallback) cover.src = fallback;
+      else setTimeout(() => {
+        if (cover.isConnected) cover.src = url + '?retry=1';
+      }, 2500);
     }
-  }
-  if (!video.dataset.poster) {
-    showFirstFrame();
-    return;
-  }
-  const cover = new Image();
-  cover.onload = () => { video.poster = cover.src; };
-  cover.onerror = showFirstFrame;
-  cover.src = video.dataset.poster;
+  });
+  cover.src = url;
 }
 
 function renderVideo(post, key, poster) {
@@ -237,14 +229,16 @@ function renderVideo(post, key, poster) {
     video.controls = true;
     video.playsInline = true;
     video.preload = 'none';
-    if (index === 0) video.dataset.poster = mediaBase + 'poster/' + key;
-    if (poster && index === 0) video.poster = poster;
     const frame = element('div', 'wall-video-frame');
     const play = element('button', 'wall-play', '▶');
     play.type = 'button';
     play.setAttribute('aria-label', 'Воспроизвести видео');
     play.addEventListener('click', () => { video.play().catch(() => {}); });
-    video.addEventListener('playing', () => { play.hidden = true; });
+    const cover = index === 0 ? element('img', 'wall-video-cover') : null;
+    video.addEventListener('playing', () => {
+      play.hidden = true;
+      cover?.remove();
+    });
     let started = false;
     video.addEventListener('play', () => { started = true; });
     video.addEventListener('error', () => {
@@ -254,13 +248,18 @@ function renderVideo(post, key, poster) {
         return;
       }
       frame.hidden = true;
-      player.append(element('p', 'wall-video-error', 'Видео не загрузилось. Откройте оригинал в Telegram.'));
+      player.append(element('p', 'wall-video-error', 'Видео не загрузилось.'));
     });
     video.src = url;
-    frame.append(video, play);
+    frame.append(video);
+    if (cover) {
+      cover.alt = '';
+      cover.loading = 'lazy';
+      frame.append(cover);
+      loadCover(cover, mediaBase + 'poster/' + key, poster);
+    }
+    frame.append(play);
     player.append(frame);
-    if (posterObserver) posterObserver.observe(video);
-    else loadPoster(video);
   });
   return player;
 }
@@ -276,18 +275,11 @@ function renderPost(post) {
 
   const key = /^https:\/\/t\.me\/([A-Za-z0-9_]+\/\d+)$/.exec(post.url)?.[1];
   if (!key) return card;
-  const original = element('a', '', 'Открыть в Telegram');
-  original.href = 'https://t.me/' + key;
-  original.target = '_blank';
-  original.rel = 'noopener noreferrer';
   const urls = [...new Set((post.images || []).filter(url =>
     typeof url === 'string' && url.startsWith('https://')
   ))];
   if (post.video) card.append(renderVideo(post, key, urls[0]));
   if (urls.length) card.append(renderPhotos(urls));
-  const actions = element('div', 'wall-actions');
-  actions.append(original);
-  card.append(actions);
   return card;
 }
 
