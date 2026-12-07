@@ -36,9 +36,10 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
 .photo-stage.zoomed{display:block}
 .photo-stage.zoomed img{max-width:none;max-height:none;cursor:zoom-out}
 .wall-player{margin:10px 0;max-width:100%;overflow:auto}
-.wall-player video{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;border-radius:12px;background:#000;object-fit:contain;margin-bottom:8px}
+.wall-player video{position:absolute;inset:0;display:block;width:100%;height:100%;background:#000;object-fit:contain}
 .wall-player video[hidden]{display:none}
-.wall-video-frame{position:relative}
+.wall-video-frame{--media-ratio:1.777778;--media-height:82vh;position:relative;width:min(100%,calc(var(--media-height) * var(--media-ratio)));aspect-ratio:var(--media-ratio);margin:0 auto 8px;overflow:hidden;border-radius:12px;background:#17141d}
+@supports(height:1svh){.wall-video-frame{--media-height:82svh}}
 .wall-video-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;border-radius:12px;background:#17141d}
 .wall-video-cover{opacity:0}
 .wall-video-cover[data-ready]{opacity:1}
@@ -230,6 +231,10 @@ function renderVideo(post, key, poster) {
     video.playsInline = true;
     video.preload = 'none';
     const frame = element('div', 'wall-video-frame');
+    function sizeToMedia(width, height) {
+      if (width > 0 && height > 0) frame.style.setProperty('--media-ratio', String(width / height));
+    }
+    video.addEventListener('loadedmetadata', () => sizeToMedia(video.videoWidth, video.videoHeight));
     const play = element('button', 'wall-play', '▶');
     play.type = 'button';
     play.setAttribute('aria-label', 'Воспроизвести видео');
@@ -255,6 +260,9 @@ function renderVideo(post, key, poster) {
     if (cover) {
       cover.alt = '';
       cover.loading = 'lazy';
+      cover.addEventListener('load', () => {
+        if (!video.videoWidth) sizeToMedia(cover.naturalWidth, cover.naturalHeight);
+      });
       frame.append(cover);
       loadCover(cover, mediaBase + 'poster/' + key, poster);
     }
