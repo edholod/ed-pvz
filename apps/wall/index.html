@@ -39,6 +39,10 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
 .wall-player{margin:10px 0;max-width:100%;overflow:auto}
 .wall-player video{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;border-radius:12px;background:#000;object-fit:contain;margin-bottom:8px}
 .wall-player video[hidden]{display:none}
+.wall-video-frame{position:relative}
+.wall-play{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:56px;height:56px;border:1px solid #ffffff8c;border-radius:50%;background:#15121acc;color:white;font:22px/1 system-ui;cursor:pointer;box-shadow:0 2px 10px #0006}
+.wall-play[hidden]{display:none}
+.wall-play:focus-visible{outline:2px solid white;outline-offset:3px}
 .wall-player .wall-video-error{padding:9px 0}
 #wall-more,#wall-sources{margin-top:12px}
 @media(max-width:540px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -196,9 +200,36 @@ function renderPhotos(urls) {
   return images;
 }
 
+const mediaBase = 'https://edpvz-telegram-collector.onrender.com/wall/';
+const posterObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const video = entry.target;
+    posterObserver.unobserve(video);
+    loadPoster(video);
+  }
+}, {rootMargin:'180px'}) : null;
+
+function loadPoster(video) {
+  function showFirstFrame() {
+    if (video.paused && !video.currentTime && !video.poster) {
+      video.preload = 'metadata';
+      video.src = video.src.split('#')[0] + '#t=0.1';
+    }
+  }
+  if (!video.dataset.poster) {
+    showFirstFrame();
+    return;
+  }
+  const cover = new Image();
+  cover.onload = () => { video.poster = cover.src; };
+  cover.onerror = showFirstFrame;
+  cover.src = video.dataset.poster;
+}
+
 function renderVideo(post, key, poster) {
   const player = element('div', 'wall-player');
-  const relay = 'https://edpvz-telegram-collector.onrender.com/wall/video/' + key;
+  const relay = mediaBase + 'video/' + key;
   const direct = (post.videos || []).filter(url => typeof url === 'string' &&
     /^https:\/\/[a-z0-9.-]+\.(?:telesco\.pe|cdn-telegram\.org)\//i.test(url)
   );
@@ -208,20 +239,30 @@ function renderVideo(post, key, poster) {
     video.controls = true;
     video.playsInline = true;
     video.preload = 'none';
-    if (poster) video.poster = poster;
+    if (index === 0) video.dataset.poster = mediaBase + 'poster/' + key;
+    if (poster && index === 0) video.poster = poster;
+    const frame = element('div', 'wall-video-frame');
+    const play = element('button', 'wall-play', '▶');
+    play.type = 'button';
+    play.setAttribute('aria-label', 'Воспроизвести видео');
+    play.addEventListener('click', () => { video.play().catch(() => {}); });
+    video.addEventListener('playing', () => { play.hidden = true; });
     let started = false;
     video.addEventListener('play', () => { started = true; });
     video.addEventListener('error', () => {
-      if (index === 0 && video.src !== relay) {
+      if (index === 0 && video.src.split('#')[0] !== relay) {
         video.src = relay;
         if (started) video.play().catch(() => {});
         return;
       }
-      video.hidden = true;
+      frame.hidden = true;
       player.append(element('p', 'wall-video-error', 'Видео не загрузилось. Откройте оригинал в Telegram.'));
     });
     video.src = url;
-    player.append(video);
+    frame.append(video, play);
+    player.append(frame);
+    if (posterObserver) posterObserver.observe(video);
+    else loadPoster(video);
   });
   return player;
 }

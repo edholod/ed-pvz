@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from telethon import TelegramClient
 from telethon.sessions import StringSession
-from telethon.tl.types import User, Channel
+from telethon.tl.types import User, Channel, InputDocumentFileLocation, PhotoSize, PhotoSizeProgressive
 from telethon.tl.functions.channels import GetForumTopicsRequest
 from telethon.errors import RPCError, SessionPasswordNeededError, PhoneCodeInvalidError, PhoneCodeExpiredError
 import httpx
@@ -181,8 +181,7 @@ async def stream_video(telegram, document, start, end):
         await chunks.close()
 
 
-@app.api_route('/wall/video/{channel}/{post_id}', methods=['GET', 'HEAD'])
-async def wall_video(channel: str, post_id: int, request: Request):
+async def get_wall_video(channel, post_id):
     channel = channel.lower()
     if channel not in WALL_VIDEO_CHANNELS or not 1 <= post_id <= 2_147_483_647:
         raise HTTPException(404, 'Video unavailable')
@@ -198,10 +197,46 @@ async def wall_video(channel: str, post_id: int, request: Request):
     except (OSError, TimeoutError):
         raise HTTPException(503, 'Telegram temporarily unavailable') from None
     if (not document or document.mime_type not in {'video/mp4', 'video/webm'}
-            or not 0 < document.size <= WALL_VIDEO_LIMIT):
+            or document.size <= 0):
         raise HTTPException(404, 'Video unavailable')
+    return telegram, document
 
+
+@app.get('/wall/poster/{channel}/{post_id}')
+async def wall_poster(channel: str, post_id: int):
+    telegram, document = await get_wall_video(channel, post_id)
+    sizes = [size for size in document.thumbs or []
+             if isinstance(size, (PhotoSize, PhotoSizeProgressive))]
+    if not sizes:
+        raise HTTPException(404, 'Poster unavailable')
+    thumbnail = max(sizes, key=lambda size: size.w * size.h)
+    byte_size = thumbnail.size if isinstance(thumbnail, PhotoSize) else max(thumbnail.sizes, default=0)
+    if not 0 < byte_size <= 1024 * 1024:
+        raise HTTPException(404, 'Poster unavailable')
+    location = InputDocumentFileLocation(
+        id=document.id, access_hash=document.access_hash,
+        file_reference=document.file_reference, thumb_size=thumbnail.type,
+    )
+    try:
+        async with asyncio.timeout(12):
+            async with wall_video_slots:
+                data = await telegram.download_file(
+                    location, file=bytes, dc_id=document.dc_id, file_size=byte_size,
+                )
+    except (RPCError, OSError, TimeoutError):
+        raise HTTPException(503, 'Poster temporarily unavailable') from None
+    if not data or not data.startswith(b'\xff\xd8'):
+        raise HTTPException(404, 'Poster unavailable')
+    return Response(data, media_type='image/jpeg',
+                    headers={'Cache-Control': 'public, max-age=3600'})
+
+
+@app.api_route('/wall/video/{channel}/{post_id}', methods=['GET', 'HEAD'])
+async def wall_video(channel: str, post_id: int, request: Request):
+    telegram, document = await get_wall_video(channel, post_id)
     size = document.size
+    if size > WALL_VIDEO_LIMIT:
+        raise HTTPException(404, 'Video unavailable')
     range_header = request.headers.get('range')
     interval = video_range(range_header, size)
     headers = {'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store'}
