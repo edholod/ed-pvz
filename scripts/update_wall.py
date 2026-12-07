@@ -72,6 +72,10 @@ def deduplicate(items):
     result = []
     for item, keys in groups:
         public_item = {key: value for key, value in item.items() if key != "media"}
+        public_item["videos"] = [
+            url for url in item.get("media", item.get("videos", []))
+            if re.fullmatch(r"https://[a-z0-9.-]+\.(?:telesco\.pe|cdn-telegram\.org)/[^\s]+", url, re.I)
+        ]
         public_item["duplicate_keys"] = sorted(keys)
         result.append(public_item)
     return sorted(result, key=lambda item: item["date"], reverse=True)
