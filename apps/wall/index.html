@@ -126,7 +126,7 @@ function renderPost(post) {
         showEmbed();
         return;
       }
-      const videos = urls.map(url => {
+      const videos = [...new Set(urls)].map(url => {
         const video = element('video');
         video.controls = true;
         video.playsInline = true;
