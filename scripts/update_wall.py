@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Wildberries wall from public Telegram channel previews."""
+"""Build the marketplace wall from public Telegram posts."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -27,6 +27,74 @@ CHANNELS = (
     ("baraholkapvz", "Барахолка ПВЗ", "ads"),
     ("tovarzaotzi", "Товары за отзывы", "ads"),
 )
+
+
+# Fixed brand scopes also cover posts that do not name their marketplace.
+EDITORIAL = {
+    "pvzjestka": ("ПВЗ Жесть", "stories", ("wb", "ozon", "market"), "humor"),
+    "wb_russia": ("Подслушано Вайлдберриз", "stories", ("wb",), "stories"),
+    "pvzcase": ("Случай на ПВЗ", "stories", ("wb", "ozon", "market"), "humor"),
+    "wbsmex": ("Смешные отзывы с WB и Ozon", "humor", ("wb", "ozon"), "humor"),
+    "apvzozonlearning": ("Ozon Универ ПВЗ", "pvz", ("ozon",), "practice"),
+    "ruminblog": ("Упал, поднялся", "stories", ("wb", "ozon", "market"), "pvz"),
+    "monopolizator": ("Сергей Иванов про маркетплейсы", "seller", ("wb", "ozon"), "practice"),
+    "academyecom": ("Academy‑E", "seller", ("wb", "ozon", "market", "megamarket"), "practice"),
+    "magnitmarket_seller": ("Константин Киммериец", "seller", ("magnit",), "practice"),
+    "avitolog_gorbachev": ("Александр Горбачёв | Я — Авитолог", "seller", ("avito",), "practice"),
+    "Finds_Lamoda": ("Стильные находки на Lamoda", "finds", ("lamoda",), "finds"),
+    "aliexpressofficial_channel": ("AliExpress", "finds", ("ali",), "finds"),
+}
+INVITE_SOURCE = {
+    "name": "СмехАвито", "category": "humor", "marketplaces": ["avito"],
+    "invite": "https://t.me/+Pwcpjn4MmUEwM2Vi",
+}
+MARKETPLACES = {
+    "wb": r"(?<!\w)(?:wb|вб)(?!\w)|wildberries|ва[йи]лдбер",
+    "ozon": r"ozon|озон",
+    "market": r"яндекс[ .-]*маркет|(?<!\w)ям(?!\w)",
+    "avito": r"авито|avito",
+    "megamarket": r"мега[ -]?маркет|megamarket",
+    "magnit": r"магнит[ -]?маркет|magnit[ -]?market|kazanexpress",
+    "lamoda": r"lamoda|ламода",
+    "ali": r"aliexpress|алиэкспресс",
+}
+NEWS = re.compile(
+    r"(?im)^\s*(?:[^\w\n]{0,8})(?:новости|дайджест|срочно|анонс|важное обновление)\b"
+    r"|(?:поднял[аи]?|повысил[аи]?|снизил[аи]?|меняет|изменил[аи]?|обновил[аи]?)[^.!?\n]{0,22}(?:тариф|комисси|правил)"
+    r"|массовый сбой|работа портала ozon learning", re.I,
+)
+PROMO = re.compile(
+    r"(?im)^\s*(?:[^\w\n]{0,8})(?:реклама|розыгрыш|промокод|распродажа)\b"
+    r"|\b(?:erid|промокод на скидку|регистрируйтесь на вебинар)\b",
+)
+PRACTICE = re.compile(
+    r"\bкак\b|кейс|разбор|пошагов|чек.?лист|инструкц|ошибок|ошибк|совет|опыт|лайфхак|пример|памятк",
+    re.I,
+)
+
+
+def editorial_post(item, channel):
+    _, _, scope, mode = EDITORIAL[channel]
+    body = item.get("content", "")
+    if NEWS.search(body) or PROMO.search(body):
+        return None
+    if mode == "pvz" and not re.search(r"\bпвз\b|пункт\w* выдачи", body, re.I):
+        return None
+    if mode == "practice" and not PRACTICE.search(body):
+        return None
+    if mode == "stories" and not (item.get("images") or item.get("video") or len(body) >= 55):
+        return None
+    if mode == "finds" and not re.search(
+            r"подборк|находк|обзор|образ|сочет|артикул|примерк|купила|заказала", body, re.I):
+        return None
+    named = [market for market in scope if re.search(MARKETPLACES[market], body, re.I)]
+    item["marketplaces"] = named or list(scope)
+    return item
+
+
+def source_details(channel, name, category):
+    scope = EDITORIAL[channel][2] if channel in EDITORIAL else ("wb",)
+    return {"channel": channel, "name": name, "category": category, "marketplaces": scope}
 
 
 def post_key(url):
@@ -60,16 +128,23 @@ def post_keys(item):
 def deduplicate(items):
     groups = []
     # Prefer playable copies, then the original over a forwarded copy.
-    preferred = sorted(items, key=lambda item: (not item.get("video"), bool(item.get("forwarded_url"))))
+    preferred = sorted(items, key=lambda item: (
+        not bool(item.get("media") or item.get("videos")),
+        not item.get("video"), item.get("category") == "market", bool(item.get("forwarded_url")),
+    ))
     for item in preferred:
         keys = post_keys(item)
         matches = [group for group in groups if keys & group[1]]
         if matches:
             winner, merged = matches[0]
             merged.update(keys)
+            # A shared post remains visible under every relevant marketplace.
+            marketplaces = set(winner.get("marketplaces", ["wb"])) | set(item.get("marketplaces", ["wb"]))
             for match in matches[1:]:
                 merged.update(match[1])
+                marketplaces.update(match[0].get("marketplaces", ["wb"]))
                 groups.remove(match)
+            winner["marketplaces"] = sorted(marketplaces)
         else:
             groups.append((item, keys))
     result = []
@@ -115,7 +190,10 @@ def collect(source):
     try:
         if channel == WALL_GROUP:
             return fetch_group(name, category), None
-        return fetch_telegram(channel, name, wall_category=category), None
+        items = fetch_telegram(channel, name, wall_category=category)
+        if channel in EDITORIAL:
+            items = [post for item in items if (post := editorial_post(item, channel)) is not None]
+        return items, None
     except (OSError, ValueError) as error:
         print(f"@{channel}: {error}")
         return [], channel
@@ -125,27 +203,32 @@ def main():
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(days=14)).isoformat()
+    editorial_cutoff = (now - timedelta(days=60)).isoformat()
+
+    def recent_enough(item):
+        return item["date"] >= (editorial_cutoff if item.get("channel") in EDITORIAL else cutoff)
+
     recent = {post_key(item["url"]): item for item in old.get("items", [])
-              if item["date"] >= cutoff}
+              if recent_enough(item)}
     errors = []
+    channels = CHANNELS + tuple((key, name, category) for key, (name, category, _, _) in EDITORIAL.items())
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for items, failed in pool.map(collect, CHANNELS):
+        for items, failed in pool.map(collect, channels):
             if failed:
                 errors.append(failed)
             for item in items:
-                if item["date"] >= cutoff:
+                if recent_enough(item):
                     key = post_key(item["url"])
                     previous = recent.get(key, {})
                     if item.get("content") == previous.get("content"):
                         item["duplicate_keys"] = previous.get("duplicate_keys", [])
                     recent[key] = item
-    if len(errors) == len(CHANNELS):
+    if len(errors) == len(channels):
         raise SystemExit("Все источники стены недоступны. Сохранена прежняя лента.")
     data = {
         "updated": now.isoformat(),
         "items": deduplicate(recent.values()),
-        "sources": [{"channel": channel, "name": name, "category": category}
-                    for channel, name, category in CHANNELS],
+        "sources": [source_details(*source) for source in channels] + [INVITE_SOURCE],
         "unavailable": errors,
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

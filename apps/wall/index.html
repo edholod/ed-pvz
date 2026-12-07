@@ -44,6 +44,10 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
   <a class="market" href="#market">Яндекс.Маркет</a>
   <a class="avito" href="#avito">Авито</a>
   <a class="cdek" href="#cdek">СДЭК</a>
+  <a class="market" href="#megamarket">Мегамаркет</a>
+  <a class="cdek" href="#magnit">Магнит Маркет</a>
+  <a class="all" href="#lamoda">Lamoda</a>
+  <a class="wb" href="#ali">AliExpress</a>
 </nav>
 <section aria-labelledby="wall-section">
   <h2 id="wall-section">Все ПВЗ</h2>
@@ -58,7 +62,10 @@ const links = [...document.querySelectorAll('nav a')];
 const heading = document.getElementById('wall-section');
 const categories = new Map([
   ['all', 'Все темы'],
+  ['stories', 'Истории и будни ПВЗ'],
+  ['humor', 'Юмор и отзывы'],
   ['pvz', 'Работа ПВЗ и обучение'],
+  ['finds', 'Находки и обзоры'],
   ['market', 'Новости и рынок'],
   ['seller', 'Советы продавцам и продвижение'],
   ['ads', 'Объявления и предложения'],
@@ -173,10 +180,6 @@ async function renderFeed(theme) {
   more.hidden = true;
   sources.hidden = true;
   status.hidden = false;
-  if (theme !== 'wb' && theme !== 'all') {
-    status.textContent = 'Публикаций пока нет.';
-    return;
-  }
   status.textContent = 'Загружаем публикации…';
   feedRequest ??= fetch('../../data/wb-wall.json', {cache:'no-cache'}).then(response => {
     if (!response.ok) throw new Error('Лента недоступна');
@@ -193,24 +196,33 @@ async function renderFeed(theme) {
     return;
   }
   if (activeTheme !== theme) return;
+  const inSection = item => theme === 'all' || (item.marketplaces || ['wb']).includes(theme);
+  const sectionPosts = feed.items.filter(inSection);
+  const sectionSources = (feed.sources || []).filter(inSection);
+  const sectionCategories = new Set([...sectionPosts, ...sectionSources].map(item => item.category));
+  if (!sectionCategories.has(category)) category = 'all';
   function applyCategory() {
-    visible = feed.items.filter(post => category === 'all' || post.category === category);
+    visible = sectionPosts.filter(post => category === 'all' || post.category === category);
     posts.replaceChildren();
     status.hidden = Boolean(visible.length);
     status.textContent = 'В этой теме пока нет публикаций.';
     for (const button of filters.children) {
       button.setAttribute('aria-pressed', String(button.dataset.category === category));
     }
-    const sourceLinks = (feed.sources || []).filter(source =>
-      /^[A-Za-z0-9_]+$/.test(source.channel) && (category === 'all' || source.category === category)
-    ).map(source => {
+    const sourceLinks = sectionSources.filter(source =>
+      category === 'all' || source.category === category
+    ).flatMap(source => {
+      const url = source.invite && /^https:\/\/t\.me\/\+[A-Za-z0-9_-]+$/.test(source.invite)
+        ? source.invite
+        : source.channel && /^[A-Za-z0-9_]+$/.test(source.channel) ? 'https://t.me/' + source.channel : '';
+      if (!url) return [];
       const row = element('li');
-      const link = element('a', '', source.name);
-      link.href = 'https://t.me/' + source.channel;
+      const link = element('a', '', source.invite ? source.name + ' · по приглашению' : source.name);
+      link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       row.append(link);
-      row.title = '@' + source.channel;
+      if (source.channel) row.title = '@' + source.channel;
       return row;
     });
     sources.querySelector('ul').replaceChildren(...sourceLinks);
@@ -219,6 +231,7 @@ async function renderFeed(theme) {
   }
   filters.replaceChildren();
   for (const [key, name] of categories) {
+    if (key !== 'all' && !sectionCategories.has(key)) continue;
     const button = element('button', '', name);
     button.type = 'button';
     button.dataset.category = key;
@@ -228,7 +241,7 @@ async function renderFeed(theme) {
     });
     filters.append(button);
   }
-  filters.hidden = false;
+  filters.hidden = !sectionCategories.size;
   applyCategory();
 }
 more.addEventListener('click', showMore);
