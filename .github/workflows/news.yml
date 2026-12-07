@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -32,5 +34,6 @@ jobs:
           git add data/news.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh Wildberries news feed"
+            git pull --rebase
             git push
           fi
