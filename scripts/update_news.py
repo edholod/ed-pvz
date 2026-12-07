@@ -85,7 +85,7 @@ class TelegramParser(HTMLParser):
         classes = a.get("class", "").split()
         if self.message is None:
             if tag == "div" and "tgme_widget_message_wrap" in classes:
-                self.message = {"url": "", "date": "", "text": "", "links": [], "images": []}
+                self.message = {"url": "", "date": "", "text": "", "links": [], "images": [], "video": False, "forwarded_url": "", "media": []}
                 self.depth = 1
             return
         if tag == "div":
@@ -96,6 +96,15 @@ class TelegramParser(HTMLParser):
             self.message["url"] = a.get("href", "")
         if tag == "time":
             self.message["date"] = a.get("datetime", "")
+        if "tgme_widget_message_forwarded_from_name" in classes:
+            self.message["forwarded_url"] = a.get("href", "")
+        if tag == "video" or any(name in classes for name in (
+            "tgme_widget_message_video_player", "tgme_widget_message_video_wrap",
+            "tgme_widget_message_video_thumb", "tgme_widget_message_roundvideo_player",
+        )):
+            self.message["video"] = True
+        if tag in ("video", "source") and a.get("src", "").startswith("https://"):
+            self.message["media"].append(a["src"])
         image = ""
         if tag == "a" and ("tgme_widget_message_photo_wrap" in classes or "tgme_widget_message_video_thumb" in classes):
             match = re.search(r"""background-image:\s*url\(['"]?(https://[^'")]+)""", a.get("style", ""))
@@ -136,7 +145,7 @@ class TelegramParser(HTMLParser):
                 self.text_parts = []
                 self.active_link = None
 
-def fetch_telegram(channel, source_name):
+def fetch_telegram(channel, source_name, *, wall_category=None):
     url = "https://t.me/s/" + channel
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; EdPVZNews/1.0)",
@@ -152,19 +161,23 @@ def fetch_telegram(channel, source_name):
         if not re.fullmatch(r"https://t\.me/" + re.escape(channel) + r"/\d+", link, flags=re.IGNORECASE):
             continue
         body = msg["text"]
-        if not body and not msg["images"]:
+        if not body and not msg["images"] and not (wall_category and msg["video"]):
             continue
         title = body[:180].rsplit(" ", 1)[0] if len(body) > 180 else body
         if len(body) > 180:
             title += "…"
+        media_label = "Видео" if wall_category and msg["video"] else "Фото"
         result.append({
-            "title": title or "Фото из канала «" + source_name + "»", "url": link, "source": source_name,
+            "title": title or media_label + " из канала «" + source_name + "»", "url": link, "source": source_name,
             "category": "Каналы", "date": msg["date"],
             "channel": channel,
             "content": body,
             "links": msg["links"],
             "images": msg["images"],
         })
+        if wall_category:
+            result[-1].update(category=wall_category, video=msg["video"],
+                              forwarded_url=msg["forwarded_url"], media=msg["media"])
     if not result:
         raise ValueError("Публичные сообщения не обнаружены")
     return result

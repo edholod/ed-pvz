@@ -14,6 +14,19 @@ nav a{display:flex;align-items:center;min-height:60px;padding:12px 14px;border:1
 nav a[aria-current="page"]{box-shadow:inset 0 0 0 1px currentColor}nav a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .all{--tint:#f0ecf4;--ink:#493752}.wb{--tint:#fce7f1;--ink:#8b1755}.ozon{--tint:#e4efff;--ink:#164aa0}.market{--tint:#fff4cc;--ink:#6b4900}.avito{--tint:#e2f8ed;--ink:#135b43}.cdek{--tint:#e6f4d8;--ink:#315723}
 section{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}section h2{margin:0 0 .35em;font-size:1.15rem}section p{margin:0}
+.wall-filters:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wall-filters button,.wall-action{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
+.wall-filters [aria-pressed="true"]{font-weight:700;background:var(--tint,#fce7f1);color:var(--ink,#8b1755);border-color:currentColor}
+.wall-post{padding:16px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.wall-post:last-child{border-bottom:0}
+.wall-post h3{margin:8px 0;font-size:1.05rem}
+.wall-meta{font-size:.875rem}
+.wall-post .wall-body{white-space:pre-wrap;color:var(--text);margin:8px 0}
+.wall-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:10px 0}
+.wall-media img{width:100%;max-height:370px;object-fit:contain}
+.wall-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0}
+.wall-player{margin:10px 0;max-width:100%;overflow:auto}
+#wall-more,#wall-sources{margin-top:12px}
 @media(max-width:540px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>:root[data-pvz-theme="all"]{--pvz-window-bg:#f0ecf4}:root[data-pvz-theme="wb"]{--pvz-window-bg:#fce7f1}:root[data-pvz-theme="ozon"]{--pvz-window-bg:#e4efff}:root[data-pvz-theme="market"]{--pvz-window-bg:#fff4cc}:root[data-pvz-theme="avito"]{--pvz-window-bg:#e2f8ed}:root[data-pvz-theme="cdek"]{--pvz-window-bg:#e6f4d8}:root[data-pvz-theme="max"]{--pvz-window-bg:#eee8ff}@media(prefers-color-scheme:dark){:root[data-pvz-theme="all"]{--pvz-window-bg:#251e30}:root[data-pvz-theme="wb"]{--pvz-window-bg:#381b31}:root[data-pvz-theme="ozon"]{--pvz-window-bg:#172a46}:root[data-pvz-theme="market"]{--pvz-window-bg:#342a18}:root[data-pvz-theme="avito"]{--pvz-window-bg:#18342c}:root[data-pvz-theme="cdek"]{--pvz-window-bg:#25341d}:root[data-pvz-theme="max"]{--pvz-window-bg:#2e2146}}:root[data-pvz-theme]{--background:var(--pvz-window-bg)}</style></head>
@@ -31,11 +44,183 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
 </nav>
 <section aria-labelledby="wall-section">
   <h2 id="wall-section">Все ПВЗ</h2>
-  <p>Публикаций пока нет.</p>
+  <div class="wall-filters" id="wall-filters" aria-label="Темы публикаций" role="group" hidden></div>
+  <p id="wall-status" role="status">Публикаций пока нет.</p>
+  <div id="wall-posts"></div>
+  <details id="wall-sources" hidden><summary>Источники в Telegram</summary><ul></ul></details>
+  <button class="wall-action" id="wall-more" type="button" hidden>Показать ещё</button>
 </section>
 </main><script>
 const links = [...document.querySelectorAll('nav a')];
 const heading = document.getElementById('wall-section');
+const categories = new Map([
+  ['all', 'Все темы'],
+  ['pvz', 'Работа ПВЗ и обучение'],
+  ['market', 'Новости и рынок'],
+  ['seller', 'Советы продавцам и продвижение'],
+  ['ads', 'Объявления и предложения'],
+]);
+const filters = document.getElementById('wall-filters');
+const status = document.getElementById('wall-status');
+const posts = document.getElementById('wall-posts');
+const more = document.getElementById('wall-more');
+const sources = document.getElementById('wall-sources');
+const dateFormat = new Intl.DateTimeFormat('ru-RU', {dateStyle:'medium', timeStyle:'short'});
+const pageSize = 15;
+let feedRequest;
+let activeTheme;
+let category = 'all';
+let visible = [];
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value) node.textContent = value;
+  return node;
+}
+
+function renderPost(post) {
+  const card = element('article', 'wall-post');
+  const date = new Date(post.date);
+  const meta = [post.source, categories.get(post.category)];
+  if (Number.isFinite(date.getTime())) meta.push(dateFormat.format(date));
+  card.append(element('p', 'wall-meta', meta.filter(Boolean).join(' · ')));
+  if (post.content) card.append(element('p', 'wall-body', post.content));
+  else card.append(element('h3', '', post.title));
+
+  const key = /^https:\/\/t\.me\/([A-Za-z0-9_]+\/\d+)$/.exec(post.url)?.[1];
+  if (!key) return card;
+  const original = element('a', '', 'Открыть в Telegram');
+  original.href = 'https://t.me/' + key;
+  original.target = '_blank';
+  original.rel = 'noopener noreferrer';
+  const actions = element('div', 'wall-actions');
+  if (post.video) {
+    const play = element('button', 'wall-action', 'Смотреть видео');
+    play.type = 'button';
+    play.setAttribute('aria-expanded', 'false');
+    const player = element('div', 'wall-player');
+    play.addEventListener('click', () => {
+      if (play.getAttribute('aria-expanded') === 'true') {
+        player.replaceChildren();
+        play.setAttribute('aria-expanded', 'false');
+        play.textContent = 'Смотреть видео';
+        return;
+      }
+      play.disabled = true;
+      play.textContent = 'Загрузка видео…';
+      const widget = element('script');
+      widget.src = 'https://telegram.org/js/telegram-widget.js?22';
+      widget.async = true;
+      widget.dataset.telegramPost = key;
+      widget.dataset.width = '100%';
+      widget.dataset.dark = matchMedia('(prefers-color-scheme: dark)').matches ? '1' : '0';
+      widget.addEventListener('load', () => {
+        play.setAttribute('aria-expanded', 'true');
+        play.textContent = 'Свернуть видео';
+        play.disabled = false;
+      }, {once:true});
+      widget.addEventListener('error', () => {
+        player.textContent = 'Не удалось загрузить видео. Его можно открыть в Telegram.';
+        play.disabled = false;
+        play.textContent = 'Повторить загрузку';
+      }, {once:true});
+      player.replaceChildren(widget);
+    });
+    actions.append(play);
+    card.append(actions, player);
+  } else {
+    const images = element('div', 'wall-media');
+    for (const url of post.images || []) {
+      if (typeof url !== 'string' || !url.startsWith('https://')) continue;
+      const image = element('img');
+      image.src = url;
+      image.alt = 'Фото к публикации';
+      image.loading = 'lazy';
+      image.referrerPolicy = 'no-referrer';
+      images.append(image);
+    }
+    if (images.childElementCount) card.append(images);
+    card.append(actions);
+  }
+  actions.append(original);
+  return card;
+}
+
+function showMore() {
+  const start = posts.childElementCount;
+  posts.append(...visible.slice(start, start + pageSize).map(renderPost));
+  more.hidden = posts.childElementCount >= visible.length;
+}
+
+async function renderFeed(theme) {
+  if (activeTheme === theme) return;
+  activeTheme = theme;
+  posts.replaceChildren();
+  filters.hidden = true;
+  more.hidden = true;
+  sources.hidden = true;
+  status.hidden = false;
+  if (theme !== 'wb' && theme !== 'all') {
+    status.textContent = 'Публикаций пока нет.';
+    return;
+  }
+  status.textContent = 'Загружаем публикации…';
+  feedRequest ??= fetch('../../data/wb-wall.json', {cache:'no-cache'}).then(response => {
+    if (!response.ok) throw new Error('Лента недоступна');
+    return response.json();
+  }).catch(error => {
+    feedRequest = undefined;
+    throw error;
+  });
+  let feed;
+  try {
+    feed = await feedRequest;
+  } catch {
+    if (activeTheme === theme) status.textContent = 'Лента пока недоступна. Попробуйте обновить страницу.';
+    return;
+  }
+  if (activeTheme !== theme) return;
+  function applyCategory() {
+    visible = feed.items.filter(post => category === 'all' || post.category === category);
+    posts.replaceChildren();
+    status.hidden = Boolean(visible.length);
+    status.textContent = 'В этой теме пока нет публикаций.';
+    for (const button of filters.children) {
+      button.setAttribute('aria-pressed', String(button.dataset.category === category));
+    }
+    const sourceLinks = (feed.sources || []).filter(source =>
+      /^[A-Za-z0-9_]+$/.test(source.channel) && (category === 'all' || source.category === category)
+    ).map(source => {
+      const row = element('li');
+      const link = element('a', '', source.name);
+      link.href = 'https://t.me/' + source.channel;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      row.append(link);
+      row.title = '@' + source.channel;
+      return row;
+    });
+    sources.querySelector('ul').replaceChildren(...sourceLinks);
+    sources.hidden = !sourceLinks.length;
+    showMore();
+  }
+  filters.replaceChildren();
+  for (const [key, name] of categories) {
+    const button = element('button', '', name);
+    button.type = 'button';
+    button.dataset.category = key;
+    button.addEventListener('click', () => {
+      category = key;
+      applyCategory();
+    });
+    filters.append(button);
+  }
+  filters.hidden = false;
+  applyCategory();
+}
+more.addEventListener('click', showMore);
+
 function selectSection() {
   const selected = links.find(link => link.hash === location.hash) || links[0];
   for (const link of links) {
@@ -45,6 +230,7 @@ function selectSection() {
   heading.textContent = selected.textContent;
   const theme = selected.hash.slice(1);
   document.documentElement.dataset.pvzTheme = theme;
+  renderFeed(theme);
   if (window.parent !== window) window.parent.postMessage({type:'edpvz-section-theme',theme},location.origin);
 }
 for (const link of links) link.addEventListener('click', event => {
