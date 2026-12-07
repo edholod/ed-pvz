@@ -1,12 +1,12 @@
 import os, asyncio, time, re, json, secrets, html, logging
 from datetime import datetime, timedelta, timezone
 from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 from telethon.tl.types import User, Channel
 from telethon.tl.functions.channels import GetForumTopicsRequest
-from telethon.errors import SessionPasswordNeededError, PhoneCodeInvalidError, PhoneCodeExpiredError
+from telethon.errors import RPCError, SessionPasswordNeededError, PhoneCodeInvalidError, PhoneCodeExpiredError
 import httpx
 
 logger=logging.getLogger('edpvz.collector')
@@ -115,6 +115,110 @@ async def wall_ads():
         wall_cache = {'items': items}
         wall_cache_until = time.monotonic() + 300
         return wall_cache
+
+
+# Only public broadcasts configured on the wall can use the media relay.
+WALL_VIDEO_CHANNELS = frozenset({
+    'learningwbpoint', 'pvzhelp', 'podslushano_pvz', 'wb_week', 'b_retail',
+    'mplace', 'bespwb', 'vsedlyamp', 'seo_for_wb', 'tovarzaotzi',
+    'pvzjestka', 'wb_russia', 'pvzcase', 'wbsmex', 'apvzozonlearning',
+    'ruminblog', 'monopolizator', 'academyecom', 'magnitmarket_seller',
+    'avitolog_gorbachev', 'finds_lamoda', 'aliexpressofficial_channel',
+})
+WALL_VIDEO_CHUNK = 256 * 1024
+WALL_VIDEO_LIMIT = 128 * 1024 * 1024
+wall_video_slots = asyncio.Semaphore(4)
+
+
+def video_range(value, size):
+    if value is None:
+        return 0, size - 1
+    match = re.fullmatch(r'bytes=([0-9]{0,20})-([0-9]{0,20})', value.strip(), re.I)
+    if not match or not any(match.groups()):
+        return None
+    first, last = match.groups()
+    if not first:
+        suffix = int(last)
+        return (max(0, size - suffix), size - 1) if suffix else None
+    start = int(first)
+    end = min(int(last), size - 1) if last else size - 1
+    return (start, end) if start <= end else None
+
+
+async def wall_video_document(telegram, channel, post_id):
+    entity = await telegram.get_entity(channel)
+    if (not isinstance(entity, Channel) or not entity.broadcast
+            or (entity.username or '').lower() != channel or entity.noforwards):
+        return None
+    message = await telegram.get_messages(entity, ids=post_id)
+    if not message or getattr(message, 'noforwards', False):
+        return None
+    return message.video or message.video_note
+
+
+async def stream_video(telegram, document, start, end):
+    remaining = end - start + 1
+    chunk_size = WALL_VIDEO_CHUNK
+    # Request aligned offsets and trim the first and last chunks to the HTTP range.
+    aligned = start - start % chunk_size
+    skip = start - aligned
+    chunks = telegram.iter_download(
+        document, offset=aligned, request_size=chunk_size, file_size=document.size,
+    )
+    try:
+        while remaining:
+            async with wall_video_slots:
+                chunk = await asyncio.wait_for(anext(chunks), timeout=20)
+            data = bytes(chunk[skip:skip + remaining])
+            if not data:
+                break
+            yield data
+            remaining -= len(data)
+            skip = 0
+    except StopAsyncIteration:
+        return
+    finally:
+        await chunks.close()
+
+
+@app.api_route('/wall/video/{channel}/{post_id}', methods=['GET', 'HEAD'])
+async def wall_video(channel: str, post_id: int, request: Request):
+    channel = channel.lower()
+    if channel not in WALL_VIDEO_CHANNELS or not 1 <= post_id <= 2_147_483_647:
+        raise HTTPException(404, 'Video unavailable')
+    telegram = client
+    if telegram is None or not telegram.is_connected():
+        raise HTTPException(503, 'Telegram temporarily unavailable')
+    try:
+        async with asyncio.timeout(12):
+            async with wall_video_slots:
+                document = await wall_video_document(telegram, channel, post_id)
+    except (ValueError, RPCError):
+        raise HTTPException(404, 'Video unavailable') from None
+    except (OSError, TimeoutError):
+        raise HTTPException(503, 'Telegram temporarily unavailable') from None
+    if (not document or document.mime_type not in {'video/mp4', 'video/webm'}
+            or not 0 < document.size <= WALL_VIDEO_LIMIT):
+        raise HTTPException(404, 'Video unavailable')
+
+    size = document.size
+    range_header = request.headers.get('range')
+    interval = video_range(range_header, size)
+    headers = {'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store'}
+    if interval is None:
+        headers['Content-Range'] = f'bytes */{size}'
+        return Response(status_code=416, headers=headers)
+    start, end = interval
+    headers['Content-Length'] = str(end - start + 1)
+    if range_header is not None:
+        headers['Content-Range'] = f'bytes {start}-{end}/{size}'
+    code = 206 if range_header is not None else 200
+    if request.method == 'HEAD':
+        return Response(status_code=code, headers=headers, media_type=document.mime_type)
+    return StreamingResponse(
+        stream_video(telegram, document, start, end), status_code=code,
+        headers=headers, media_type=document.mime_type,
+    )
 
 
 @app.post('/admin/send-code')

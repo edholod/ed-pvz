@@ -23,12 +23,23 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
 .wall-meta{font-size:.875rem}
 .wall-post .wall-body{white-space:pre-wrap;color:var(--text);margin:8px 0}
 .wall-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:10px 0}
-.wall-media img{width:100%;max-height:370px;object-fit:contain}
+.wall-photo{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--background);overflow:hidden;cursor:zoom-in}
+.wall-media img{display:block;width:100%;max-height:370px;object-fit:contain}
+.photo-viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#111014;color:#fff}
+.photo-viewer[open]{display:flex;flex-direction:column}
+.photo-viewer:modal::backdrop{background:#111014}
+.photo-toolbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:12px;flex:none}
+.photo-toolbar .wall-action{background:#29272d;border-color:#59545e;color:#fff}
+.photo-toolbar button:disabled{opacity:.45;cursor:default}
+.photo-stage{flex:1;min-height:0;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain}
+.photo-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+.photo-stage.zoomed{display:block}
+.photo-stage.zoomed img{max-width:none;max-height:none;cursor:zoom-out}
 .wall-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0}
 .wall-player{margin:10px 0;max-width:100%;overflow:auto}
-.wall-player video,.wall-player iframe{display:block;width:100%;border:0;border-radius:12px}
-.wall-player video{max-height:70vh;background:#000}
-.wall-player iframe{height:min(68vh,520px)}
+.wall-player video{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;border-radius:12px;background:#000;object-fit:contain;margin-bottom:8px}
+.wall-player video[hidden]{display:none}
+.wall-player .wall-video-error{padding:9px 0}
 #wall-more,#wall-sources{margin-top:12px}
 @media(max-width:540px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -57,7 +68,17 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
   <details id="wall-sources" hidden><summary>Источники в Telegram</summary><ul></ul></details>
   <button class="wall-action" id="wall-more" type="button" hidden>Показать ещё</button>
 </section>
-</main><script>
+</main>
+<dialog class="photo-viewer" id="photo-viewer" aria-label="Просмотр фотографий">
+  <div class="photo-toolbar">
+    <button class="wall-action" type="button" id="photo-prev" aria-label="Предыдущая фотография">←</button>
+    <span id="photo-count" aria-live="polite"></span>
+    <button class="wall-action" type="button" id="photo-next" aria-label="Следующая фотография">→</button>
+    <button class="wall-action" type="button" id="photo-zoom" aria-pressed="false">Увеличить</button>
+    <button class="wall-action" type="button" id="photo-close" autofocus>Закрыть</button>
+  </div>
+  <div class="photo-stage" id="photo-stage"><img id="photo-full" alt=""></div>
+</dialog><script>
 const links = [...document.querySelectorAll('nav a')];
 const heading = document.getElementById('wall-section');
 const categories = new Map([
@@ -89,6 +110,122 @@ function element(tag, className, value) {
   return node;
 }
 
+const viewer = document.getElementById('photo-viewer');
+const stage = document.getElementById('photo-stage');
+const fullPhoto = document.getElementById('photo-full');
+const prevPhoto = document.getElementById('photo-prev');
+const nextPhoto = document.getElementById('photo-next');
+const photoCount = document.getElementById('photo-count');
+const zoomPhoto = document.getElementById('photo-zoom');
+let gallery = [];
+let photoIndex = 0;
+let photoOpener;
+
+function resetPhotoZoom() {
+  stage.classList.remove('zoomed');
+  fullPhoto.style.width = '';
+  stage.scrollTo(0, 0);
+  zoomPhoto.setAttribute('aria-pressed', 'false');
+  zoomPhoto.textContent = 'Увеличить';
+}
+
+function showPhoto(index) {
+  photoIndex = index;
+  resetPhotoZoom();
+  zoomPhoto.disabled = true;
+  fullPhoto.alt = 'Фотография ' + (index + 1);
+  fullPhoto.src = gallery[index];
+  if (fullPhoto.complete && fullPhoto.naturalWidth) zoomPhoto.disabled = false;
+  photoCount.textContent = (index + 1) + ' / ' + gallery.length;
+  prevPhoto.disabled = index === 0;
+  nextPhoto.disabled = index === gallery.length - 1;
+}
+
+function togglePhotoZoom() {
+  if (zoomPhoto.disabled) return;
+  if (stage.classList.contains('zoomed')) {
+    resetPhotoZoom();
+    return;
+  }
+  const fittedWidth = Math.min(stage.clientWidth, fullPhoto.naturalWidth,
+    stage.clientHeight * fullPhoto.naturalWidth / fullPhoto.naturalHeight);
+  fullPhoto.style.width = Math.round(fittedWidth * 2) + 'px';
+  stage.classList.add('zoomed');
+  zoomPhoto.setAttribute('aria-pressed', 'true');
+  zoomPhoto.textContent = 'Уменьшить';
+}
+
+fullPhoto.addEventListener('load', () => { zoomPhoto.disabled = false; });
+fullPhoto.addEventListener('click', togglePhotoZoom);
+zoomPhoto.addEventListener('click', togglePhotoZoom);
+prevPhoto.addEventListener('click', () => showPhoto(photoIndex - 1));
+nextPhoto.addEventListener('click', () => showPhoto(photoIndex + 1));
+document.getElementById('photo-close').addEventListener('click', () => viewer.close());
+stage.addEventListener('click', event => { if (event.target === stage) viewer.close(); });
+viewer.addEventListener('keydown', event => {
+  if (stage.classList.contains('zoomed')) return;
+  if (event.key === 'ArrowLeft' && !prevPhoto.disabled) showPhoto(photoIndex - 1);
+  if (event.key === 'ArrowRight' && !nextPhoto.disabled) showPhoto(photoIndex + 1);
+});
+viewer.addEventListener('close', () => {
+  fullPhoto.removeAttribute('src');
+  resetPhotoZoom();
+  photoOpener?.focus();
+});
+
+function renderPhotos(urls) {
+  const images = element('div', 'wall-media');
+  urls.forEach((url, index) => {
+    const button = element('button', 'wall-photo');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Увеличить фото ' + (index + 1));
+    const image = element('img');
+    image.src = url;
+    image.alt = '';
+    image.loading = 'lazy';
+    image.referrerPolicy = 'no-referrer';
+    button.append(image);
+    button.addEventListener('click', () => {
+      gallery = urls;
+      photoOpener = button;
+      viewer.showModal();
+      showPhoto(index);
+    });
+    images.append(button);
+  });
+  return images;
+}
+
+function renderVideo(post, key, poster) {
+  const player = element('div', 'wall-player');
+  const relay = 'https://edpvz-telegram-collector.onrender.com/wall/video/' + key;
+  const direct = (post.videos || []).filter(url => typeof url === 'string' &&
+    /^https:\/\/[a-z0-9.-]+\.(?:telesco\.pe|cdn-telegram\.org)\//i.test(url)
+  );
+  const urls = direct.length ? [...new Set(direct)] : [relay];
+  urls.forEach((url, index) => {
+    const video = element('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    if (poster) video.poster = poster;
+    let started = false;
+    video.addEventListener('play', () => { started = true; });
+    video.addEventListener('error', () => {
+      if (index === 0 && video.src !== relay) {
+        video.src = relay;
+        if (started) video.play().catch(() => {});
+        return;
+      }
+      video.hidden = true;
+      player.append(element('p', 'wall-video-error', 'Видео не загрузилось. Откройте оригинал в Telegram.'));
+    });
+    video.src = url;
+    player.append(video);
+  });
+  return player;
+}
+
 function renderPost(post) {
   const card = element('article', 'wall-post');
   const date = new Date(post.date);
@@ -104,65 +241,14 @@ function renderPost(post) {
   original.href = 'https://t.me/' + key;
   original.target = '_blank';
   original.rel = 'noopener noreferrer';
+  const urls = [...new Set((post.images || []).filter(url =>
+    typeof url === 'string' && url.startsWith('https://')
+  ))];
+  if (post.video) card.append(renderVideo(post, key, urls[0]));
+  if (urls.length) card.append(renderPhotos(urls));
   const actions = element('div', 'wall-actions');
-  if (post.video) {
-    const play = element('button', 'wall-action', 'Смотреть видео');
-    play.type = 'button';
-    play.setAttribute('aria-expanded', 'false');
-    const player = element('div', 'wall-player');
-    play.addEventListener('click', () => {
-      if (play.getAttribute('aria-expanded') === 'true') {
-        player.replaceChildren();
-        play.setAttribute('aria-expanded', 'false');
-        play.textContent = 'Смотреть видео';
-        return;
-      }
-      play.setAttribute('aria-expanded', 'true');
-      play.textContent = 'Свернуть видео';
-      function showEmbed() {
-        const iframe = element('iframe');
-        iframe.title = 'Видео из Telegram';
-        iframe.src = 'https://t.me/' + key + '?embed=1&mode=tme';
-        iframe.allowFullscreen = true;
-        player.replaceChildren(iframe);
-      }
-      const urls = (post.videos || []).filter(url => typeof url === 'string' &&
-        /^https:\/\/[a-z0-9.-]+\.(?:telesco\.pe|cdn-telegram\.org)\//i.test(url)
-      );
-      if (!urls.length) {
-        showEmbed();
-        return;
-      }
-      const videos = [...new Set(urls)].map(url => {
-        const video = element('video');
-        video.controls = true;
-        video.playsInline = true;
-        video.preload = 'metadata';
-        video.src = url;
-        video.addEventListener('error', () => {
-          if (player.contains(video)) showEmbed();
-        }, {once:true});
-        return video;
-      });
-      player.replaceChildren(...videos);
-    });
-    actions.append(play);
-    card.append(actions, player);
-  } else {
-    const images = element('div', 'wall-media');
-    for (const url of post.images || []) {
-      if (typeof url !== 'string' || !url.startsWith('https://')) continue;
-      const image = element('img');
-      image.src = url;
-      image.alt = 'Фото к публикации';
-      image.loading = 'lazy';
-      image.referrerPolicy = 'no-referrer';
-      images.append(image);
-    }
-    if (images.childElementCount) card.append(images);
-    card.append(actions);
-  }
   actions.append(original);
+  card.append(actions);
   return card;
 }
 
