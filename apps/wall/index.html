@@ -92,7 +92,7 @@ function element(tag, className, value) {
 function renderPost(post) {
   const card = element('article', 'wall-post');
   const date = new Date(post.date);
-  const meta = [post.source, categories.get(post.category)];
+  const meta = [post.source, categories.get(post.category), post.archived ? 'Из архива' : ''];
   if (Number.isFinite(date.getTime())) meta.push(dateFormat.format(date));
   card.append(element('p', 'wall-meta', meta.filter(Boolean).join(' · ')));
   if (post.content) card.append(element('p', 'wall-body', post.content));

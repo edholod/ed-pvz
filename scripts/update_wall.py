@@ -44,6 +44,7 @@ EDITORIAL = {
     "Finds_Lamoda": ("Стильные находки на Lamoda", "finds", ("lamoda",), "finds"),
     "aliexpressofficial_channel": ("AliExpress", "finds", ("ali",), "finds"),
 }
+EDITORIAL_SEEDS = {"ruminblog": 832}
 INVITE_SOURCE = {
     "name": "СмехАвито", "category": "humor", "marketplaces": ["avito"],
     "invite": "https://t.me/+Pwcpjn4MmUEwM2Vi",
@@ -85,7 +86,7 @@ def editorial_post(item, channel):
     if mode == "stories" and not (item.get("images") or item.get("video") or len(body) >= 55):
         return None
     if mode == "finds" and not re.search(
-            r"подборк|находк|обзор|образ|сочет|артикул|примерк|купила|заказала", body, re.I):
+            r"подборк|находк|обзор|образ|сочет|артикул|примерк|купила|заказала|ламод|lamoda|стилист", body, re.I):
         return None
     named = [market for market in scope if re.search(MARKETPLACES[market], body, re.I)]
     item["marketplaces"] = named or list(scope)
@@ -191,8 +192,12 @@ def collect(source):
         if channel == WALL_GROUP:
             return fetch_group(name, category), None
         items = fetch_telegram(channel, name, wall_category=category)
-        if channel in EDITORIAL:
-            items = [post for item in items if (post := editorial_post(item, channel)) is not None]
+        if channel not in EDITORIAL:
+            return items, None
+        items = [post for item in items if (post := editorial_post(item, channel)) is not None]
+        if not items and channel in EDITORIAL_SEEDS:
+            archived = fetch_telegram(channel, name, wall_category=category, post_id=EDITORIAL_SEEDS[channel])
+            items = [post for item in archived if (post := editorial_post(item, channel)) is not None]
         return items, None
     except (OSError, ValueError) as error:
         print(f"@{channel}: {error}")
@@ -206,7 +211,7 @@ def main():
     editorial_cutoff = (now - timedelta(days=60)).isoformat()
 
     def recent_enough(item):
-        return item["date"] >= (editorial_cutoff if item.get("channel") in EDITORIAL else cutoff)
+        return item.get("archived") or item["date"] >= (editorial_cutoff if item.get("channel") in EDITORIAL else cutoff)
 
     recent = {post_key(item["url"]): item for item in old.get("items", [])
               if recent_enough(item)}
@@ -216,7 +221,16 @@ def main():
         for items, failed in pool.map(collect, channels):
             if failed:
                 errors.append(failed)
-            for item in items:
+            current_items = [item for item in items if recent_enough(item)]
+            if items and items[0]["channel"] in EDITORIAL:
+                channel = items[0]["channel"]
+                for key in [key for key, post in recent.items() if post.get("channel") == channel and post.get("archived")]:
+                    del recent[key]
+                if not current_items and not any(post.get("channel") == channel for post in recent.values()):
+                    current_items = sorted(items, key=lambda item: item["date"], reverse=True)[:3]
+                    for item in current_items:
+                        item["archived"] = True
+            for item in current_items:
                 if recent_enough(item):
                     key = post_key(item["url"])
                     previous = recent.get(key, {})

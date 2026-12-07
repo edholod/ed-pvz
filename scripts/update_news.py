@@ -145,8 +145,10 @@ class TelegramParser(HTMLParser):
                 self.text_parts = []
                 self.active_link = None
 
-def fetch_telegram(channel, source_name, *, wall_category=None):
+def fetch_telegram(channel, source_name, *, wall_category=None, post_id=None):
     url = "https://t.me/s/" + channel
+    if post_id is not None:
+        url += "?" + urllib.parse.urlencode({"before": post_id + 1})
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; EdPVZNews/1.0)",
         "Accept-Language": "ru-RU,ru;q=0.9",
@@ -159,6 +161,8 @@ def fetch_telegram(channel, source_name, *, wall_category=None):
     for msg in parser.items:
         link = msg["url"]
         if not re.fullmatch(r"https://t\.me/" + re.escape(channel) + r"/\d+", link, flags=re.IGNORECASE):
+            continue
+        if post_id is not None and link.rsplit("/", 1)[-1] != str(post_id):
             continue
         body = msg["text"]
         if not body and not msg["images"] and not (wall_category and msg["video"]):
