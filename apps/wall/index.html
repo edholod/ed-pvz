@@ -44,7 +44,7 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
 .wall-play[hidden]{display:none}
 .wall-play:focus-visible{outline:2px solid white;outline-offset:3px}
 .wall-player .wall-video-error{padding:9px 0}
-#wall-more,#wall-sources{margin-top:12px}
+#wall-more{margin-top:12px}
 @media(max-width:540px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>:root[data-pvz-theme="all"]{--pvz-window-bg:#f0ecf4}:root[data-pvz-theme="wb"]{--pvz-window-bg:#fce7f1}:root[data-pvz-theme="ozon"]{--pvz-window-bg:#e4efff}:root[data-pvz-theme="market"]{--pvz-window-bg:#fff4cc}:root[data-pvz-theme="avito"]{--pvz-window-bg:#e2f8ed}:root[data-pvz-theme="cdek"]{--pvz-window-bg:#e6f4d8}:root[data-pvz-theme="max"]{--pvz-window-bg:#eee8ff}@media(prefers-color-scheme:dark){:root[data-pvz-theme="all"]{--pvz-window-bg:#251e30}:root[data-pvz-theme="wb"]{--pvz-window-bg:#381b31}:root[data-pvz-theme="ozon"]{--pvz-window-bg:#172a46}:root[data-pvz-theme="market"]{--pvz-window-bg:#342a18}:root[data-pvz-theme="avito"]{--pvz-window-bg:#18342c}:root[data-pvz-theme="cdek"]{--pvz-window-bg:#25341d}:root[data-pvz-theme="max"]{--pvz-window-bg:#2e2146}}:root[data-pvz-theme]{--background:var(--pvz-window-bg)}</style></head>
@@ -69,7 +69,6 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
   <div class="wall-filters" id="wall-filters" aria-label="Темы публикаций" role="group" hidden></div>
   <p id="wall-status" role="status">Публикаций пока нет.</p>
   <div id="wall-posts"></div>
-  <details id="wall-sources" hidden><summary>Источники в Telegram</summary><ul></ul></details>
   <button class="wall-action" id="wall-more" type="button" hidden>Показать ещё</button>
 </section>
 </main>
@@ -99,7 +98,6 @@ const filters = document.getElementById('wall-filters');
 const status = document.getElementById('wall-status');
 const posts = document.getElementById('wall-posts');
 const more = document.getElementById('wall-more');
-const sources = document.getElementById('wall-sources');
 const dateFormat = new Intl.DateTimeFormat('ru-RU', {dateStyle:'medium', timeStyle:'short'});
 const pageSize = 15;
 let feedRequest;
@@ -305,7 +303,6 @@ async function renderFeed(theme) {
   posts.replaceChildren();
   filters.hidden = true;
   more.hidden = true;
-  sources.hidden = true;
   status.hidden = false;
   status.textContent = 'Загружаем публикации…';
   feedRequest ??= fetch('../../data/wb-wall.json', {cache:'no-cache'}).then(response => {
@@ -325,8 +322,7 @@ async function renderFeed(theme) {
   if (activeTheme !== theme) return;
   const inSection = item => theme === 'all' || (item.marketplaces || ['wb']).includes(theme);
   const sectionPosts = feed.items.filter(inSection);
-  const sectionSources = (feed.sources || []).filter(inSection);
-  const sectionCategories = new Set([...sectionPosts, ...sectionSources].map(item => item.category));
+  const sectionCategories = new Set(sectionPosts.map(item => item.category));
   if (!sectionCategories.has(category)) category = 'all';
   function applyCategory() {
     visible = sectionPosts.filter(post => category === 'all' || post.category === category);
@@ -336,24 +332,6 @@ async function renderFeed(theme) {
     for (const button of filters.children) {
       button.setAttribute('aria-pressed', String(button.dataset.category === category));
     }
-    const sourceLinks = sectionSources.filter(source =>
-      category === 'all' || source.category === category
-    ).flatMap(source => {
-      const url = source.invite && /^https:\/\/t\.me\/\+[A-Za-z0-9_-]+$/.test(source.invite)
-        ? source.invite
-        : source.channel && /^[A-Za-z0-9_]+$/.test(source.channel) ? 'https://t.me/' + source.channel : '';
-      if (!url) return [];
-      const row = element('li');
-      const link = element('a', '', source.invite ? source.name + ' · по приглашению' : source.name);
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      row.append(link);
-      if (source.channel) row.title = '@' + source.channel;
-      return row;
-    });
-    sources.querySelector('ul').replaceChildren(...sourceLinks);
-    sources.hidden = !sourceLinks.length;
     showMore();
   }
   filters.replaceChildren();
