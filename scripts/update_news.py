@@ -31,6 +31,9 @@ CHANNELS = [
     ("wbpvzlearning", "WB ПВЗ Новости. Менеджеры"),
     ("AvitoPvzLive", "Avito ПВЗ Live"),
     ("ozonapvz", "Ozon и партнёры ПВЗ"),
+    ("pvznews", "ПВЗ Инфо"),
+    ("wbhelpnews", "Новости WB HELP"),
+    ("mp_simple_news", "Новости для селлеров | Кратко"),
 ]
 MAX_ITEMS = 200
 # Backfill the article reported missing during the RSS outage.

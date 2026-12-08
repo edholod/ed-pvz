@@ -123,7 +123,7 @@ WALL_VIDEO_CHANNELS = frozenset({
     'mplace', 'bespwb', 'vsedlyamp', 'seo_for_wb', 'tovarzaotzi',
     'pvzjestka', 'wb_russia', 'pvzcase', 'wbsmex', 'apvzozonlearning',
     'ruminblog', 'monopolizator', 'academyecom', 'magnitmarket_seller',
-    'avitolog_gorbachev', 'finds_lamoda', 'aliexpressofficial_channel',
+    'avitolog_gorbachev', 'finds_lamoda', 'aliexpressofficial_channel', 'russian_ecom',
 })
 WALL_VIDEO_CHUNK = 256 * 1024
 WALL_VIDEO_LIMIT = 128 * 1024 * 1024

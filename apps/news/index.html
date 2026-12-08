@@ -59,7 +59,7 @@ function matchesSource(item,source){
  if(!source)return true;
  if(source==='max')return item.category==='MAX';
  if(source==='wildberries'){
-  return item.category==='Мой ПВЗ'||['wbpolzapvz','wbpvzlearning'].includes(channel)||
+  return item.category==='Мой ПВЗ'||['wbpolzapvz','wbpvzlearning','wbhelpnews'].includes(channel)||
    (!channel&&['ПВЗ','Продавцы','Компания','API'].includes(item.category))||
    /(^|[^а-яa-z0-9])(wildberries|вай[л]?дберриз|wb|вб)(?=$|[^а-яa-z0-9])/i.test(item.title);
  }

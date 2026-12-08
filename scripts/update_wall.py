@@ -32,6 +32,7 @@ CHANNELS = (
 # Fixed brand scopes also cover posts that do not name their marketplace.
 EDITORIAL = {
     "pvzjestka": ("ПВЗ Жесть", "stories", ("wb", "ozon", "market"), "humor"),
+    "russian_ecom": ("Я другое заказывал", "stories", ("wb", "ozon", "market", "avito", "megamarket", "magnit", "lamoda", "ali"), "stories"),
     "wb_russia": ("Подслушано Вайлдберриз", "stories", ("wb",), "stories"),
     "pvzcase": ("Случай на ПВЗ", "stories", ("wb", "ozon", "market"), "humor"),
     "wbsmex": ("Смешные отзывы с WB и Ozon", "humor", ("wb", "ozon"), "humor"),
