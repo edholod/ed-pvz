@@ -1,5 +1,6 @@
+import { createHoldingArchive } from './holding-archive.mjs';
 import { holdingUpdateKeys, recentlyUpdated, syncCoverage, updateTime } from './update-time.mjs?v=sync-coverage';
-import { bindPointSections, renderPointSections } from './point-sections.mjs?v=personal-holding-archive-1';
+import { bindPointSections, renderPointSections } from './point-sections.mjs?v=synced-holding-archive-1';
 import { createTicketHistory } from './ticket-history.mjs';
 import { bindTicketArchive, personalTicketGroups, renderTicketArchive, groupPointTickets, renderPointTickets, renderUrgentTickets, updateReplyCountdowns } from './point-tickets.mjs?v=ticket-coverage-three-hours';
 import { showInvite } from './owner-invite.js?v=3';
@@ -9,7 +10,8 @@ let organizations=[],points=[],scopes=[],observations=[],notes=new Map(),drafts=
 let pointTickets = new Map(), pointTicketsFailed = false;
 const ticketTabs = new Map();
 const pointKey = id => JSON.stringify([selected, id]);
-const pointSections = bindPointSections($('view'), api, pointKey);
+const holdingArchive = createHoldingArchive(api, rest);
+const pointSections = bindPointSections($('view'), api, pointKey, holdingArchive);
 const chosen=new Set();
 const opened=new Set(),openedCards=new Set(),cacheKey='edpvz-dispute-drafts-v1:'+ADMIN;
 function permitted(){return api?.signedIn&&api.user?.id===ADMIN}
@@ -23,12 +25,6 @@ const ticketHistory = createTicketHistory(async id => {
 async function all(path){const rows=[];for(let offset=0;offset<100000;offset+=1000){const batch=await rest(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+offset);rows.push(...batch);if(batch.length<1000)return rows}throw Error('Слишком большой список')}
 function persist(){try{localStorage.setItem(cacheKey,JSON.stringify([...drafts]))}catch{$('load-error').textContent='Черновик не поместился на устройстве. Нажми «Сохранить» в карточке.'}}
 function note(id){return drafts.get(id)?.value||notes.get(id)||initialNote(observations.find(row=>row.id===id)||{})}
-function holdingArchiveKey() { return 'edpvz-holding-archive:' + api.user?.id; }
-function readHoldingArchive() {
-  if (!api.user?.id) return new Set();
-  try { return new Set(JSON.parse(localStorage.getItem(holdingArchiveKey()) || '[]')); }
-  catch { return new Set(); }
-}
 function holdingArchiveButton(rows) {
   const restoring = $('holding-archive').getAttribute('aria-pressed') === 'true';
   return '<button type="button" class="ticket-archive-action" data-holding-archive="' +
@@ -57,7 +53,7 @@ $('view').addEventListener('submit',async e=>{const form=e.target.closest('.grou
 function monthlyCards(rows){return monthGroups(rows,note).map(group=>'<section class="month-group"><h3 class="month-heading">'+esc(group.label)+' <span>'+group.rows.length+'</span></h3><div class="cases">'+groupedCards(group.rows)+'</div></section>').join('')}
 function updateMonths(){const select=$('month-filter'),previous=select.value;select.innerHTML='<option value="">Все месяцы</option>'+monthGroups(observations,note).map(g=>'<option value="'+esc(g.key)+'">'+esc(g.label)+'</option>').join('');select.value=[...select.options].some(o=>o.value===previous)?previous:''}
 function render(){const root=$('view');const before=[...root.querySelectorAll('[data-case],.point[data-point],.group-editor')].filter(el=>el.getClientRects().length&&el.getBoundingClientRect().bottom>0).sort((a,b)=>Math.abs(a.getBoundingClientRect().top)-Math.abs(b.getBoundingClientRect().top))[0];const attr=before&&['data-case','data-point','data-group-editor'].find(k=>before.hasAttribute(k));const key=attr&&before.getAttribute(attr),top=before?.getBoundingClientRect().top;try{renderView()}finally{if(attr&&key){const after=[...root.querySelectorAll('['+attr+']')].find(el=>el.getAttribute(attr)===key&&el.getClientRects().length);if(after){const delta=after.getBoundingClientRect().top-top;if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});}}}}
-function renderView(){if(selected&&selected!=='__all__'&&!organizations.some(o=>o.research_id===selected)){selected=null;document.activeElement?.blur()}if(document.activeElement?.closest('.case-form,.group-form')||groupChanges.size)return;showInvite(selected==='__all__'?null:selected);showManualForm();const archived=readHoldingArchive(), showArchived=$('holding-archive').getAttribute('aria-pressed')==='true';const eligible=observations.filter(row=>(selected!=='__all__'||row.source_namespace!=='manual:v1')&&(!selected||selected==='__all__'||row.organization_research_id===selected));const archivedCount=eligible.filter(row=>archived.has(String(row.id))).length;$('holding-archive').textContent='Архив удержаний · '+archivedCount;const rows=filtered().filter(row=>(selected!=='__all__'||row.source_namespace!=='manual:v1')&&archived.has(String(row.id))===showArchived);const visiblePoints=points.filter(point=>!selected||selected==='__all__'||point.organization_research_id===selected);const groupedTickets=personalTicketGroups(pointTickets,api.user?.id);const archive=renderTicketArchive(groupedTickets,visiblePoints,esc,$('view').querySelector('.personal-ticket-archive')?.open);const urgent=renderUrgentTickets(groupedTickets,visiblePoints,esc,pointTicketsFailed,scopes)+archive;$('filter-count').textContent=(showArchived?'В архиве по фильтрам: ':'По фильтрам: ')+rows.length+' из '+(showArchived?archivedCount:eligible.length-archivedCount)+' товаров';$('reset-filters').hidden=![$('search').value,$('status-filter').value,$('month-filter').value,$('wb-appeal-filter').value].some(Boolean);$('back').hidden=!selected;if(selected==='__all__'){$('back').hidden=false;$('filter-count').textContent=(showArchived?'В архиве: ':'Автоматически добавлено WB: ')+rows.length+' записей';$('view').innerHTML='<h2>Все автоматические удержания</h2>'+archive+'<p class="point-tickets-status">'+esc(updateTime(scopes,holdingUpdateKeys(points)))+'</p><p class="source-explanation">Общий список по всем собственникам и адресам. Ручные записи исключены. Правки сохраняются в общих карточках собственников.</p>'+monthGroups(rows,note).map(group=>'<section class="month-group"><h3 class="month-heading">'+esc(group.label)+' <span>'+group.rows.length+'</span></h3><div class="cases">'+group.rows.map(row=>{const org=organizations.find(o=>o.research_id===row.organization_research_id),point=points.find(p=>p.wb_point_id===row.wb_point_id);return '<div class="all-withholding-item"><div class="all-withholding-address"><strong>'+esc(point?.address_observed||'ПВЗ '+row.wb_point_id)+'</strong><small>'+esc(org?.name_exact||'')+' · ПВЗ '+esc(row.wb_point_id)+'</small></div>'+card(row)+'</div>'}).join('')+'</div></section>').join('');return}if(!selected){$('view').innerHTML=urgent+'<div class="owners">'+organizations.map(org=>ownerCard(org,rows.filter(row=>row.organization_research_id===org.research_id))).join('')+'</div>';return}const org=organizations.find(o=>o.research_id===selected);if(!org){selected=null;renderView();return}const pp=points.filter(p=>p.organization_research_id===selected);$('view').innerHTML=urgent+'<h2>'+esc(org.name_exact)+'</h2>'+pp.map(point=>{const rr=rows.filter(row=>row.wb_point_id===point.wb_point_id&&row.organization_research_id===selected),coverage=pointCoverage(point,scopes);const disputes = '<div class="point-months"><p class="point-tickets-status">Зависшие · '+esc(updateTime(scopes,holdingUpdateKeys([point],['hanging'])))+'</p>'+(coverage<3?'<p class="coverage-warning">ПВЗ проверен не полностью. Список ещё пополняется.</p>':'')+(rr.length?monthlyCards(rr):'<p class="empty">'+(coverage<3?'Данные этого ПВЗ ещё загружаются. Это не означает отсутствие удержаний.':'Нет товаров в работе по выбранным условиям.')+'</p>')+'</div>';
+function renderView(){if(selected&&selected!=='__all__'&&!organizations.some(o=>o.research_id===selected)){selected=null;document.activeElement?.blur()}if(document.activeElement?.closest('.case-form,.group-form')||groupChanges.size)return;showInvite(selected==='__all__'?null:selected);showManualForm();const archived={has:id=>holdingArchive.has('card:'+id)}, showArchived=$('holding-archive').getAttribute('aria-pressed')==='true';const eligible=observations.filter(row=>(selected!=='__all__'||row.source_namespace!=='manual:v1')&&(!selected||selected==='__all__'||row.organization_research_id===selected));const archivedCount=eligible.filter(row=>archived.has(String(row.id))).length;$('holding-archive').textContent='Архив удержаний · '+archivedCount;const rows=filtered().filter(row=>(selected!=='__all__'||row.source_namespace!=='manual:v1')&&archived.has(String(row.id))===showArchived);const visiblePoints=points.filter(point=>!selected||selected==='__all__'||point.organization_research_id===selected);const groupedTickets=personalTicketGroups(pointTickets,api.user?.id);const archive=renderTicketArchive(groupedTickets,visiblePoints,esc,$('view').querySelector('.personal-ticket-archive')?.open);const urgent=renderUrgentTickets(groupedTickets,visiblePoints,esc,pointTicketsFailed,scopes)+archive;$('filter-count').textContent=(showArchived?'В архиве по фильтрам: ':'По фильтрам: ')+rows.length+' из '+(showArchived?archivedCount:eligible.length-archivedCount)+' товаров';$('reset-filters').hidden=![$('search').value,$('status-filter').value,$('month-filter').value,$('wb-appeal-filter').value].some(Boolean);$('back').hidden=!selected;if(selected==='__all__'){$('back').hidden=false;$('filter-count').textContent=(showArchived?'В архиве: ':'Автоматически добавлено WB: ')+rows.length+' записей';$('view').innerHTML='<h2>Все автоматические удержания</h2>'+archive+'<p class="point-tickets-status">'+esc(updateTime(scopes,holdingUpdateKeys(points)))+'</p><p class="source-explanation">Общий список по всем собственникам и адресам. Ручные записи исключены. Правки сохраняются в общих карточках собственников.</p>'+monthGroups(rows,note).map(group=>'<section class="month-group"><h3 class="month-heading">'+esc(group.label)+' <span>'+group.rows.length+'</span></h3><div class="cases">'+group.rows.map(row=>{const org=organizations.find(o=>o.research_id===row.organization_research_id),point=points.find(p=>p.wb_point_id===row.wb_point_id);return '<div class="all-withholding-item"><div class="all-withholding-address"><strong>'+esc(point?.address_observed||'ПВЗ '+row.wb_point_id)+'</strong><small>'+esc(org?.name_exact||'')+' · ПВЗ '+esc(row.wb_point_id)+'</small></div>'+card(row)+'</div>'}).join('')+'</div></section>').join('');return}if(!selected){$('view').innerHTML=urgent+'<div class="owners">'+organizations.map(org=>ownerCard(org,rows.filter(row=>row.organization_research_id===org.research_id))).join('')+'</div>';return}const org=organizations.find(o=>o.research_id===selected);if(!org){selected=null;renderView();return}const pp=points.filter(p=>p.organization_research_id===selected);$('view').innerHTML=urgent+'<h2>'+esc(org.name_exact)+'</h2>'+pp.map(point=>{const rr=rows.filter(row=>row.wb_point_id===point.wb_point_id&&row.organization_research_id===selected),coverage=pointCoverage(point,scopes);const disputes = '<div class="point-months"><p class="point-tickets-status">Зависшие · '+esc(updateTime(scopes,holdingUpdateKeys([point],['hanging'])))+'</p>'+(coverage<3?'<p class="coverage-warning">ПВЗ проверен не полностью. Список ещё пополняется.</p>':'')+(rr.length?monthlyCards(rr):'<p class="empty">'+(coverage<3?'Данные этого ПВЗ ещё загружаются. Это не означает отсутствие удержаний.':'Нет товаров в работе по выбранным условиям.')+'</p>')+'</div>';
 const tickets = renderUrgentTickets(groupedTickets, [point], esc, pointTicketsFailed, scopes)
  + renderPointTickets(point, groupedTickets, scopes, pointTicketsFailed, ticketTabs.get(pointKey(point.wb_point_id)), esc, true);
 return '<details class="point" data-point="'+esc(point.wb_point_id)+'"'+(opened.has(point.wb_point_id)?' open':'')+'><summary><span><span class="point-title">'+esc(point.address_observed||'ПВЗ '+point.wb_point_id)+'</span><small>ПВЗ '+esc(point.wb_point_id)+' · проверено '+coverage+'/3 разделов WB</small></span><span class="point-count">'+rr.length+' удержаний</span></summary>'
@@ -141,7 +137,11 @@ manualForm.addEventListener('submit', async event => {
 
 function refresh() {
  if (manualSaving) return refreshTask;
- if (!refreshTask) refreshTask = loadCases().finally(() => { refreshTask = null; });
+ if (!refreshTask) refreshTask = holdingArchive.refresh().then(() => {
+  $('holding-archive-sync').textContent = '';
+ }).catch(() => {
+  $('holding-archive-sync').textContent = 'Не удалось синхронизировать архив. Повторим автоматически.';
+ }).then(loadCases).finally(() => { refreshTask = null; });
  return refreshTask;
 }
 
@@ -204,21 +204,19 @@ $('holding-archive').addEventListener('click', () => {
   chosen.clear();
   render();
 });
-$('view').addEventListener('click', event => {
+$('view').addEventListener('click', async event => {
   const button = event.target.closest('[data-holding-archive]');
   if (!button || !api.user?.id) return;
   const restoring = $('holding-archive').getAttribute('aria-pressed') === 'true';
-  const archived = readHoldingArchive();
   const ids = JSON.parse(button.dataset.holdingArchive);
-  for (const id of ids) {
-    if (restoring) archived.delete(id);
-    else archived.add(id);
-  }
+  button.disabled = true;
   try {
-    localStorage.setItem(holdingArchiveKey(), JSON.stringify([...archived]));
+    await holdingArchive.set(ids.map(id => 'card:' + id), !restoring);
   } catch {
-    alert('Не удалось сохранить личный архив в этом браузере.');
+    alert('Не удалось сохранить изменение в личном архиве.');
     return;
+  } finally {
+    button.disabled = false;
   }
   for (const id of ids) chosen.delete(id);
   render();

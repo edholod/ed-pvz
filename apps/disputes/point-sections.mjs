@@ -139,7 +139,12 @@ function paintArchive(panel, rows, personalArchive) {
     if (isWithheld) {
       const button = element('button', restored ? 'Вернуть из архива' : 'В архив', 'ticket-archive-action');
       button.type = 'button';
-      button.addEventListener('click', () => personalArchive.toggle(row, restored, archiveSection.open));
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        try { await personalArchive.toggle(row, restored, archiveSection.open); }
+        catch { alert('Не удалось сохранить изменение в личном архиве.'); }
+        finally { button.disabled = false; }
+      });
       details.querySelector('.point-history-actions').append(button);
     }
     return details;
@@ -174,7 +179,7 @@ function paintArchive(panel, rows, personalArchive) {
   }
 }
 
-export function bindPointSections(root, account, pointKey) {
+export function bindPointSections(root, account, pointKey, holdingArchive) {
   const selected = new Map();
  const defaultPanel = new URLSearchParams(location.search).get('tab') === 'tickets' ? 'tickets' : 'disputes';
   const archive = new Map();
@@ -237,26 +242,17 @@ export function bindPointSections(root, account, pointKey) {
       try {
         const rows = await request;
         if (uid !== account.user?.id || !panel.isConnected) return;
-        const storageKey = 'edpvz-withheld-archive:' + uid;
-        function readArchivedIds() {
-          try { return new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); }
-          catch { return new Set(); }
-        }
-        const key = row => eventArchiveKey(pointId, row);
+        const key = row => 'operation:' + eventArchiveKey(pointId, row);
         panel.addEventListener('toggle', event => {
           if (event.target.matches('.personal-ticket-archive')) openPersonalArchives.set(pointId, event.target.open);
         }, true);
         function paint(open = openPersonalArchives.get(pointId) ?? false) {
           paintArchive(panel, rows, {
-            ids: readArchivedIds(), key, open,
-            toggle(row, restoring, keepOpen) {
+            ids: holdingArchive, key, open,
+            async toggle(row, restoring, keepOpen) {
               if (uid !== account.user?.id) return;
-              const ids = readArchivedIds();
-              if (restoring) ids.delete(key(row));
-              else ids.add(key(row));
-              try { localStorage.setItem(storageKey, JSON.stringify([...ids])); }
-              catch { alert('Не удалось сохранить личный архив в этом браузере.'); return; }
-              paint(keepOpen);
+              await holdingArchive.set([key(row)], !restoring);
+              if (uid === account.user?.id && panel.isConnected) paint(keepOpen);
             }
           });
         }
