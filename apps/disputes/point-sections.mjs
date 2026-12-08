@@ -117,19 +117,36 @@ function operationDateKey(row) {
   return (row.operation_date || '') + ' ' + (row.operation_time || '');
 }
 
-function paintArchive(panel, rows) {
+function eventArchiveKey(pointId, row) {
+  return JSON.stringify([pointId, row.shk, row.amount, currencyCode(row), operationDateKey(row), row.cell, row.return_box, row.accept_box]);
+}
+
+function paintArchive(panel, rows, personalArchive) {
   const label = panel.getAttribute('aria-label');
   const isWithheld = panel.dataset.pointPanel === 'withheld';
   const compensated = new Set(rows.filter(row => row.operation_type === 'Доплачено').map(row => String(row.shk)));
   const operations = rows.filter(row => row.operation_type === label
     && (!isWithheld || (!row.paid && !compensated.has(String(row.shk)))));
-  if (!operations.length) {
-    panel.replaceChildren(element('p', 'Операций в загруженной истории нет.', 'empty'));
-    return;
+  const visible = isWithheld ? operations.filter(row => !personalArchive.ids.has(personalArchive.key(row))) : operations;
+  const archived = isWithheld ? operations.filter(row => personalArchive.ids.has(personalArchive.key(row))) : [];
+  const archiveSection = element('details', '', 'personal-ticket-archive');
+  if (isWithheld) {
+    archiveSection.open = personalArchive.open;
+    archiveSection.append(element('summary', 'Архив удержаний · ' + archived.length));
+  }
+  function operation(row, restored) {
+    const details = renderOperation(row, history.get(String(row.shk)));
+    if (isWithheld) {
+      const button = element('button', restored ? 'Вернуть из архива' : 'В архив', 'ticket-archive-action');
+      button.type = 'button';
+      button.addEventListener('click', () => personalArchive.toggle(row, restored, archiveSection.open));
+      details.querySelector('.point-history-actions').append(button);
+    }
+    return details;
   }
   const totals = new Map();
-  for (const row of operations) { const code = currencyCode(row); totals.set(code, (totals.get(code) || 0) + Number(row.amount)); }
-  const heading = element('p', operations.length + ' операций · ' + [...totals].map(([code, sum]) => money(sum, code)).join(' · '), 'point-archive-total');
+  for (const row of visible) { const code = currencyCode(row); totals.set(code, (totals.get(code) || 0) + Number(row.amount)); }
+  const heading = element('p', visible.length + ' операций · ' + [...totals].map(([code, sum]) => money(sum, code)).join(' · '), 'point-archive-total');
   const lists = new Map();
   const history = new Map();
   for (const row of rows) {
@@ -137,11 +154,11 @@ function paintArchive(panel, rows) {
     if (!history.has(key)) history.set(key, []);
     history.get(key).push(row);
   }
-  for (const row of operations) {
+  for (const row of visible) {
     const month = row.operation_date?.slice(0, 7) || '';
     if (!lists.has(month)) lists.set(month, element('ul', '', 'point-archive-list'));
     const item = element('li', '', 'point-archive-row');
-    item.append(renderOperation(row, history.get(String(row.shk))));
+    item.append(operation(row, false));
     lists.get(month).append(item);
   }
   const months = [...lists.keys()].sort((a, b) => b.localeCompare(a)).map(month => {
@@ -149,13 +166,19 @@ function paintArchive(panel, rows) {
     group.append(element('h3', month ? monthLabel(month) : 'Без даты операции', 'month-heading'), lists.get(month));
     return group;
   });
-  panel.replaceChildren(heading, ...months);
+  panel.replaceChildren(...(visible.length ? [heading, ...months] : [element('p', 'Операций в списке нет.', 'empty')]));
+  if (isWithheld) {
+    if (archived.length) archiveSection.append(...archived.map(row => operation(row, true)));
+    else archiveSection.append(element('p', 'В архиве пока нет удержаний.', 'empty'));
+    panel.append(archiveSection);
+  }
 }
 
 export function bindPointSections(root, account, pointKey) {
   const selected = new Map();
  const defaultPanel = new URLSearchParams(location.search).get('tab') === 'tickets' ? 'tickets' : 'disputes';
   const archive = new Map();
+  const openPersonalArchives = new Map();
   let userId;
 
   async function hydrate() {
@@ -163,6 +186,7 @@ export function bindPointSections(root, account, pointKey) {
     if (uid !== userId) {
       userId = uid;
       archive.clear();
+      openPersonalArchives.clear();
     }
     const panels = root.querySelectorAll('[data-point-archive] > [data-point-panel="paid"]:not([hidden]), [data-point-archive] > [data-point-panel="withheld"]:not([hidden])');
     await Promise.all([...panels].map(async panel => {
@@ -213,7 +237,30 @@ export function bindPointSections(root, account, pointKey) {
       try {
         const rows = await request;
         if (uid !== account.user?.id || !panel.isConnected) return;
-        paintArchive(panel, rows);
+        const storageKey = 'edpvz-withheld-archive:' + uid;
+        function readArchivedIds() {
+          try { return new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); }
+          catch { return new Set(); }
+        }
+        const key = row => eventArchiveKey(pointId, row);
+        panel.addEventListener('toggle', event => {
+          if (event.target.matches('.personal-ticket-archive')) openPersonalArchives.set(pointId, event.target.open);
+        }, true);
+        function paint(open = openPersonalArchives.get(pointId) ?? false) {
+          paintArchive(panel, rows, {
+            ids: readArchivedIds(), key, open,
+            toggle(row, restoring, keepOpen) {
+              if (uid !== account.user?.id) return;
+              const ids = readArchivedIds();
+              if (restoring) ids.delete(key(row));
+              else ids.add(key(row));
+              try { localStorage.setItem(storageKey, JSON.stringify([...ids])); }
+              catch { alert('Не удалось сохранить личный архив в этом браузере.'); return; }
+              paint(keepOpen);
+            }
+          });
+        }
+        paint();
         panel.dataset.loaded = 'true';
       } catch {
         if (archive.get(pointId) === request) archive.delete(pointId);
@@ -241,6 +288,7 @@ export function bindPointSections(root, account, pointKey) {
     clear() {
       selected.clear();
       archive.clear();
+      openPersonalArchives.clear();
     }
   };
 }
