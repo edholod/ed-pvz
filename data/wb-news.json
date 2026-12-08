@@ -1,6 +1,37 @@
 {
-  "updated": "2026-12-08T02:55:56.045Z",
+  "updated": "2026-12-08T14:13:54.388Z",
   "items": [
+    {
+      "id": "wb-pvz-9e1c3011a3b2c7b78b8f4e42",
+      "title": "Вебинар «DBS товары»",
+      "content": "Сегодня, 8 декабря, в 11:00 мск состоится вебинар для менеджеров ПВЗ Wildberries.\n\nПрисоединяйтесь по ссылке: https://lnk.wb.ru/j3nO9 \n\nВо время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут».\n\nЕсли не получается зайти по ссылке, введите код встречи: obucheniye_dlya_novykh_sotrudnikov_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events \n\nПожалуйста, подготовьте для встречи вопросы на тему вебинара и посмотрите курс: \n\n🟣по DBS товарам: https://linkwb.ru/4rbJy \n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-12-08T07:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-9e1c3011a3b2c7b78b8f4e42",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://lnk.wb.ru/j3nO9",
+          "url": "https://lnk.wb.ru/j3nO9"
+        },
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz-events",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz-events"
+        },
+        {
+          "text": "https://linkwb.ru/4rbJy",
+          "url": "https://linkwb.ru/4rbJy"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/55fef52a-efec-11f1-8f2a-0a0355399222.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/55fef52a-efec-11f1-8f2a-0a0355399222.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-82ac1a0206fbd00e0b19a054",
       "title": "Тестируем новый формат уведомлений по реферальной программе WB Банка",
@@ -76,6 +107,33 @@
       "image": "https://pvz-infra.wb.ru/static/29/1/123/c63072a8-efeb-11f1-aa8b-569a94c69185.webp",
       "images": [
         "https://pvz-infra.wb.ru/static/29/1/123/c63072a8-efeb-11f1-aa8b-569a94c69185.webp"
+      ],
+      "origin": "my-pvz"
+    },
+    {
+      "id": "wb-pvz-0be5b3f69e577dbedace2165",
+      "title": "Расписание онлайн-встреч с 7 по 13 декабря",
+      "content": "Подготовили расписание вебинаров на эту неделю, чтобы вам было удобнее спланировать время для стримов.\n\n• Четверг, 10 декабря\n\n14:00 мск — вебинар «Устранение типичных неисправностей на рекламных экранах в ПВЗ»\n\nПодключайтесь по ссылке: https://stream.wb.ru/room/vebinar_wb_pvz Во время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут». \n\nЕсли не получается зайти по ссылке, введите код встречи: vebinar_wb_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events \n\nКоманда WB ПВЗ 🟣",
+      "date": "2026-12-04T14:13:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-0be5b3f69e577dbedace2165",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [
+        {
+          "text": "https://stream.wb.ru/room/vebinar_wb_pvz",
+          "url": "https://stream.wb.ru/room/vebinar_wb_pvz"
+        },
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz-events",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz-events"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/cf8b5acc-efec-11f1-8210-ba02619d6724.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/cf8b5acc-efec-11f1-8210-ba02619d6724.webp"
       ],
       "origin": "my-pvz"
     },
@@ -2046,7 +2104,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-08T02:55:56.062Z",
+    "checked": "2026-12-08T14:13:54.401Z",
     "intervalMinutes": 30
   }
 }
