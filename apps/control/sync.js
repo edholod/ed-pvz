@@ -122,7 +122,21 @@ function applyCalendarData(data){
  try{writeLocal(JSON.stringify(data));db=JSON.parse(JSON.stringify(data));undo=[];redo=[];render();if(sheetKind==='day'&&document.querySelector('#sheet-root form'))openSheet('day')}
  finally{calendarCloudApplying=false}
 }
-async function synchronizeCalendar(){
+let calendarCloudJob;
+function synchronizeCalendar(){
+ if(!calendarCloudJob)calendarCloudJob=writeCalendarCloud().finally(()=>{calendarCloudJob=null});
+ return calendarCloudJob;
+}
+if(window.EdPVZSetupFrame){
+ window.EdPVZSetupFrame.beforeLeave=async()=>{
+  if(calendarCloudJob)await calendarCloudJob;
+  if(calendarCloudTimer!==null){
+   clearTimeout(calendarCloudTimer);calendarCloudTimer=null;
+   await synchronizeCalendar();
+  }
+ };
+}
+async function writeCalendarCloud(){
  const api=window.EdPVZAccount,uid=api?.user?.id;
  if(calendarCloudBusy||!uid||uid!==calendarAccountId||!window.EdPVZCalendarCloud||storageFault)return;
  calendarCloudBusy=true;
@@ -165,7 +179,7 @@ async function resolveCalendarConflict(choice){
   try{const saved=await api.rpc('edpvz_calendar_write',{p_revision:conflict.remote.revision,p_data:db});if(saved.conflict)return cloudNotice('Облако снова изменилось. Обновите синхронизацию.');localStorage.setItem(KEY+'-cloud-base',JSON.stringify(saved));calendarCloudConflict=null;cloudNotice('Текущая версия сохранена в облако.')}catch(e){cloudNotice(e.message)}
  }else{applyCalendarData(conflict.remote.data);localStorage.setItem(KEY+'-cloud-base',JSON.stringify(conflict.remote));calendarCloudConflict=null;cloudNotice('Облачная версия загружена; предыдущая копия сохранена.')}
 }
-window.addEventListener('pvz-saved',()=>{if(calendarCloudApplying)return;clearTimeout(calendarCloudTimer);calendarCloudTimer=setTimeout(()=>synchronizeCalendar(),1200)});
+window.addEventListener('pvz-saved',()=>{if(calendarCloudApplying)return;clearTimeout(calendarCloudTimer);calendarCloudTimer=setTimeout(()=>{calendarCloudTimer=null;synchronizeCalendar()},1200)});
 window.addEventListener('online',()=>{refreshAccountTeam(true);synchronizeCalendar()});
 setInterval(()=>{if(!document.hidden){refreshAccountTeam();synchronizeCalendar()}},15000);
 
