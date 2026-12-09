@@ -312,7 +312,7 @@
     screen(step.title, 'Настройка ПВЗ · ' + (index + 1) + ' из ' + state.steps.length);
     dialog.classList.add('setup-workspace');
     note(state.point.name || 'ПВЗ № ' + publicId(state.point.point_id));
-    note(step.hint);
+    note(step.hint + ' Сохраняйте изменения кнопками в форме.');
     const url = new URL('./apps/' + step.path, location.href);
     url.search = new URLSearchParams({ ...step.query, setup: '1', point: state.point.point_id });
     url.hash = step.hash || '';
