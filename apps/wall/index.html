@@ -17,8 +17,13 @@ section{padding:18px;border:1px solid var(--line);border-radius:16px;background:
 .wall-filters:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .wall-filters button,.wall-action{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
 .wall-filters [aria-pressed="true"]{font-weight:700;background:var(--tint,#fce7f1);color:var(--ink,#8b1755);border-color:currentColor}
-.wall-post{padding:16px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.wall-post:last-child{border-bottom:0}
+#wall-posts{display:grid;gap:16px;margin-top:16px;min-width:0}
+section[aria-labelledby="wall-section"]{background:transparent;border:0;padding:0}
+.wall-post{min-width:0;padding:clamp(14px,2.4vw,24px);border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 3px 12px #31273a0c;overflow-wrap:anywhere}
+.wall-post .wall-meta{padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);font-weight:600;color:var(--muted)}
+.wall-post .wall-body:last-child{margin-bottom:0}
+@media(prefers-color-scheme:dark){.wall-post{box-shadow:0 3px 12px #0003}}
+@media(max-width:540px){#wall-posts{gap:12px}.wall-post{border-radius:14px;padding:14px}}
 .wall-post h3{margin:8px 0;font-size:1.05rem}
 .wall-meta{font-size:.875rem}
 .wall-post .wall-body{white-space:pre-wrap;color:var(--text);margin:8px 0}
