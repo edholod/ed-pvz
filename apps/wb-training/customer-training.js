@@ -437,7 +437,7 @@ window.customerTraining = (() => {
       if (guidedHandover && action !== 'finish') return;
       if (guidedRating && action !== 'rate' && action !== 'submit-rating') return;
       if (guidedCompletion) {
-        if (action === 'next' && target.closest('.ho-summary')) location.reload();
+        if (action === 'next' && target.closest('.ho-summary')) { Promise.resolve(window.wbLearning?.(window.wbActiveLesson,true)).finally(()=>location.reload()); }
         return;
       }
       const p = products.find(product => product.shk === id);
