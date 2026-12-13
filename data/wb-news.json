@@ -1,6 +1,34 @@
 {
-  "updated": "2026-12-12T18:53:22.090Z",
+  "updated": "2026-12-13T07:57:37.658Z",
   "items": [
+    {
+      "id": "wb-pvz-b633a8c4bfd6111f26bb1737",
+      "title": "Расписание онлайн-встреч с 14 по 20 декабря",
+      "content": "Подготовили расписание вебинаров на эту неделю, чтобы вам было удобнее спланировать время для стримов.\n\n• Понедельник, 14 декабря\n\n11:00 мск — вебинар «Хранение товаров в ПВЗ»\n\n• Вторник, 15 декабря\n\n11:00 мск — вебинар «Аудит»\n\n• Четверг, 16 декабря\n\n11:00 мск — вебинар «Хранение товаров в ПВЗ»\n\n• Пятница, 17 декабря\n\n11:00 мск — вебинар «Тикеты на оспаривание брак, подмены и зависшие ШК»\n\nПодключайтесь по ссылке: https://lnk.wb.ru/j3nO9 \n\nВо время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут».\n\nЕсли не получается зайти по ссылке, введите код встречи: obucheniye_dlya_novykh_sotrudnikov_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events",
+      "date": "2026-12-13T07:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-b633a8c4bfd6111f26bb1737",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners",
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://lnk.wb.ru/j3nO9",
+          "url": "https://lnk.wb.ru/j3nO9"
+        },
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz-events",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz-events"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/d8ad1948-f56e-11f1-8d4c-565c11125c83.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/d8ad1948-f56e-11f1-8d4c-565c11125c83.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-449079f7274ed430ca196f1e",
       "title": "Бонус для покупателей по реферальной программе WB Банка стал в три раза больше",
@@ -2470,7 +2498,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-12T18:53:22.109Z",
+    "checked": "2026-12-13T07:57:37.670Z",
     "intervalMinutes": 30
   }
 }
