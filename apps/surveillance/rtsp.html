@@ -36,7 +36,7 @@
       <fieldset id="rtsp-camera-fields" disabled>
         <label for="rtsp-camera-name">Название камеры</label>
         <input id="rtsp-camera-name" maxlength="120" placeholder="Например, вход" required>
-        <label for="rtsp-camera-provider">Сервис / производитель</label><select id="rtsp-camera-provider"><option value="generic">RTSP</option><option value="hikvision">Hikvision / HiWatch</option><option value="dahua">Dahua</option><option value="trassir">TRASSIR</option><option value="uniview">Uniview</option><option value="ozon">Ozon Video</option></select><p id="rtsp-camera-template"></p><label for="rtsp-camera-address">Адрес потока</label>
+        <label for="rtsp-camera-provider">Сервис / производитель</label><select id="rtsp-camera-provider"><option value="generic">RTSP</option><option value="hikvision">Hikvision</option><option value="hiwatch">HiWatch</option><option value="dahua">Dahua</option><option value="trassir">TRASSIR</option><option value="uniview">Uniview</option><option value="ozon">Ozon Video</option></select><p id="rtsp-camera-template"></p><label for="rtsp-camera-address">Адрес потока</label>
         <input id="rtsp-camera-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="1024" placeholder="rtsp://camera.example.com:554/stream" required>
         <label for="rtsp-camera-point">Пункт выдачи</label>
         <select id="rtsp-camera-point"><option value="">Без привязки к ПВЗ</option></select>
@@ -107,7 +107,7 @@
   const fields = get('fields');
   const list = get('list');
   const status = get('status');
-  const presets = [["generic","RTSP","/stream"],["hikvision","Hikvision / HiWatch","/Streaming/Channels/102"],["dahua","Dahua","/cam/realmonitor?channel=1&subtype=1"],["trassir","TRASSIR","/trassir/sub"],["uniview","Uniview","/media/video2"],["ozon","Ozon Video",""]];
+  const presets = [["generic","RTSP","/stream"],["hikvision","Hikvision","/Streaming/Channels/102"],["hiwatch","HiWatch","/Streaming/Channels/102"],["dahua","Dahua","/cam/realmonitor?channel=1&subtype=1"],["trassir","TRASSIR","/trassir/sub"],["uniview","Uniview","/media/video2"],["ozon","Ozon Video",""]];
   const providerSelect=get('provider');
   const requestedProvider=new URLSearchParams(location.search).get('provider');
   function updatePreset(){const preset=presets.find(p=>p[0]===providerSelect.value)||presets[0];get('address').placeholder=preset[2]?'rtsp://IP:554'+preset[2]:'RTSP-адрес из кабинета Ozon Video';get('template').textContent=preset[2]?'Шаблон: '+get('address').placeholder:'Используйте RTSP-адрес из личного кабинета Ozon Video.';document.querySelector('header h1').textContent=preset[1];}
