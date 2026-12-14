@@ -36,7 +36,7 @@
       <fieldset id="rtsp-camera-fields" disabled>
         <label for="rtsp-camera-name">Название камеры</label>
         <input id="rtsp-camera-name" maxlength="120" placeholder="Например, вход" required>
-        <label for="rtsp-camera-address">Адрес потока</label>
+        <label for="rtsp-camera-provider">Сервис / производитель</label><select id="rtsp-camera-provider"><option value="generic">RTSP</option><option value="hikvision">Hikvision / HiWatch</option><option value="dahua">Dahua</option><option value="trassir">TRASSIR</option><option value="uniview">Uniview</option><option value="ozon">Ozon Video</option></select><p id="rtsp-camera-template"></p><label for="rtsp-camera-address">Адрес потока</label>
         <input id="rtsp-camera-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="1024" placeholder="rtsp://camera.example.com:554/stream" required>
         <label for="rtsp-camera-point">Пункт выдачи</label>
         <select id="rtsp-camera-point"><option value="">Без привязки к ПВЗ</option></select>
@@ -107,6 +107,12 @@
   const fields = get('fields');
   const list = get('list');
   const status = get('status');
+  const presets = [["generic","RTSP","/stream"],["hikvision","Hikvision / HiWatch","/Streaming/Channels/102"],["dahua","Dahua","/cam/realmonitor?channel=1&subtype=1"],["trassir","TRASSIR","/trassir/sub"],["uniview","Uniview","/media/video2"],["ozon","Ozon Video",""]];
+  const providerSelect=get('provider');
+  const requestedProvider=new URLSearchParams(location.search).get('provider');
+  function updatePreset(){const preset=presets.find(p=>p[0]===providerSelect.value)||presets[0];get('address').placeholder=preset[2]?'rtsp://IP:554'+preset[2]:'RTSP-адрес из кабинета Ozon Video';get('template').textContent=preset[2]?'Шаблон: '+get('address').placeholder:'Используйте RTSP-адрес из личного кабинета Ozon Video.';document.querySelector('header h1').textContent=preset[1];}
+  function resetPreset(){providerSelect.value=presets.some(p=>p[0]===requestedProvider)?requestedProvider:'generic';updatePreset();}
+  providerSelect.addEventListener('change',updatePreset);resetPreset();
   const namespace = 'surveillance_rtsp_cameras';
   let owner, points = [], cameras = [];
   let revision = 0;
@@ -502,7 +508,7 @@
 
   function normalizeAddress(value) {
     const input = value.trim();
-    if (!input || /[\s\\]/.test(input) || /[?#]/.test(input)) throw Error('Укажи RTSP-адрес без параметров.');
+    if (!input || /[\s\\]/.test(input) || /#/.test(input)) throw Error('Укажи корректный RTSP-адрес.');
     const url = new URL(input);
     if (!['rtsp:', 'rtsps:'].includes(url.protocol) || !url.hostname ||
         url.username || url.password || url.port === '0') throw Error('Укажи RTSP-адрес без логина и пароля.');
@@ -524,7 +530,7 @@
       row.id = 'rtsp-camera-' + camera.id;
       row.tabIndex = -1;
       const name = document.createElement('strong');
-      name.textContent = camera.name;
+      name.textContent = camera.name + ' · ' + (presets.find(p=>p[0]===camera.provider)?.[1]||'RTSP');
       const actions = document.createElement('div');
       actions.className = 'actions';
       const select = document.createElement('select');
@@ -586,7 +592,7 @@
     cameras = points = [];
     busy = false;
     fields.disabled = true;
-    form.reset();
+    form.reset();resetPreset();
     fillPoints(get('point'));
     render();
     refreshArchiveChoices();
@@ -623,7 +629,7 @@
     const name = get('name').value.trim();
     let address;
     try { address = normalizeAddress(get('address').value); }
-    catch { status.textContent = 'Укажи адрес rtsp:// или rtsps:// без логина, пароля и параметров.'; return; }
+    catch { status.textContent = 'Укажи адрес rtsp:// или rtsps:// без логина и пароля.'; return; }
     if (!points.some(p=>p.point_id===get('point').value)) {status.textContent='Выбери ПВЗ.';return;}
     if (!name) { status.textContent = 'Укажи название камеры.'; return; }
     if (cameras.some(camera => camera.address === address)) {
@@ -631,8 +637,8 @@
       return;
     }
     if (cameras.length >= 100) { status.textContent = 'В списке уже 100 RTSP-камер.'; return; }
-    if (await persist([...cameras, {id: crypto.randomUUID(), name, address, pointId: get('point').value}], 'Камера добавлена.')) {
-      form.reset();
+    if (await persist([...cameras, {id: crypto.randomUUID(), name, address, provider: providerSelect.value, pointId: get('point').value}], 'Камера добавлена.')) {
+      form.reset();resetPreset();
     }
   });
 
