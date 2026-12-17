@@ -1,6 +1,6 @@
 import { createHoldingArchive } from './holding-archive.mjs';
 import { holdingUpdateKeys, recentlyUpdated, syncCoverage, updateTime } from './update-time.mjs?v=sync-coverage';
-import { bindPointSections, renderPointSections } from './point-sections.mjs?v=synced-holding-archive-1';
+import { bindPointSections, renderPointSections } from './point-sections.mjs?v=wb-local-18';
 import { createTicketHistory } from './ticket-history.mjs';
 import { bindTicketArchive, personalTicketGroups, renderTicketArchive, groupPointTickets, renderPointTickets, renderUrgentTickets, updateReplyCountdowns } from './point-tickets.mjs?v=ticket-coverage-three-hours';
 import { showInvite } from './owner-invite.js?v=3';
