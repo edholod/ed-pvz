@@ -116,14 +116,19 @@ def stage(cursor, paths, previous):
                     continue
                 seen.add(wb_id)
                 copy.write_row((wb_id, country, address, lat, lon, source, Jsonb(details)))
-            if len(seen) - before < max(MINIMUM[source], previous.get(source, {}).get("count", 0) * 0.9):
+            unique_count = len(seen) - before
+            if unique_count < MINIMUM[source]:
                 raise ValueError(f"{source}: unexpected reduction to {count} records")
+            baseline = previous.get(source, {}).get("baseline", previous.get(source, {}).get("count", 0))
+            reduced = unique_count < baseline * 0.9
+            if reduced and source != "frn":
+                raise ValueError(f"{source}: unexpected reduction to {unique_count} unique records")
             with path.open("rb") as stream:
-                counts[source] = {"count": count, "rejected": dict(rejected), "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+                counts[source] = {"count": count, "baseline": baseline if reduced else unique_count, "reduced": reduced, "rejected": dict(rejected), "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
     return counts, len(seen), duplicates
 
 
-def publish(cursor, allow_missing=True):
+def publish(cursor, protected):
     cursor.execute("""
         insert into public.edpvz_wb_directory_history (wb_id, previous, current_values)
         select d.wb_id, to_jsonb(d) - array['first_seen_at','last_seen_at'],
@@ -133,18 +138,18 @@ def publish(cursor, allow_missing=True):
                  else to_jsonb(i) || jsonb_build_object('missing_since', null)
                end
         from public.edpvz_wb_directory d left join incoming i using (wb_id)
-        where (%s and i.wb_id is null and d.missing_since is null)
+        where (d.source <> ALL(%s::text[]) and i.wb_id is null and d.missing_since is null)
            or (i.wb_id is not null and
                (d.country,d.address,d.latitude,d.longitude,d.source,d.details,d.missing_since)
                is distinct from (i.country,i.address,i.latitude,i.longitude,i.source,i.details,null::timestamptz))
-    """, (allow_missing,))
+    """, (protected,))
     changed = cursor.rowcount
     cursor.execute("select count(*) from incoming i where not exists (select from public.edpvz_wb_directory d where d.wb_id=i.wb_id)")
     added = cursor.fetchone()[0]
     cursor.execute("""
         update public.edpvz_wb_directory d set missing_since = now()
-        where %s and d.missing_since is null and not exists (select from incoming i where i.wb_id=d.wb_id)
-    """, (allow_missing,))
+        where d.source <> ALL(%s::text[]) and d.missing_since is null and not exists (select from incoming i where i.wb_id=d.wb_id)
+    """, (protected,))
     missing = cursor.rowcount
     cursor.execute("""
         update public.edpvz_wb_directory d set
@@ -214,8 +219,8 @@ def synchronize(once_per_day=False):
                     if control_hash:
                         sources["wb_control_hash"] = control_hash
                     cursor.execute("analyze incoming")
-                    partial = any(sources[key]["rejected"] for key in paths)
-                    totals = publish(cursor, not partial) | {"missing_check_deferred": partial, "unique": unique, "duplicates": duplicates, "automatic": once_per_day}
+                    protected = [key for key in paths if sources[key]["rejected"] or sources[key]["reduced"]]
+                    totals = publish(cursor, protected) | {"missing_check_deferred": protected, "unique": unique, "duplicates": duplicates, "automatic": once_per_day}
                     cursor.execute("""
                         update public.edpvz_wb_directory_runs set finished_at=now(), sources=%s, totals=%s where id=%s
                     """, (Jsonb(sources), Jsonb(totals), run_id))
