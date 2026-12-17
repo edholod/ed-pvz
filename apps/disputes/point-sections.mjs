@@ -4,7 +4,8 @@ const sections = [
   ['disputes', 'Оспаривание'],
   ['tickets', 'Тикеты'],
   ['withheld', 'Удержано'],
-  ['paid', 'Доплачено']
+  ['paid', 'Доплачено'],
+  ['local', 'Сборщик WB']
 ];
 const moneyFormats = new Map();
 function currencyCode(row) { return ['RUB', 'BYN', 'KGS', 'AMD'].includes(row.currency) ? row.currency : 'RUB'; }
@@ -16,7 +17,7 @@ function operationKey(row) { return [row.shk, Number(row.amount), currencyCode(r
 
 export function renderPointSections(point, active, disputes, tickets) {
   const archive = 'Загружаем историю WB…';
-  const bodies = { disputes, tickets, paid: '<p class="empty">' + archive + '</p>', withheld: '<p class="empty">' + archive + '</p>' };
+  const bodies = { disputes, tickets, local: '<div class="point-months" data-feed-org="'+encodeURIComponent(point.organization_research_id)+'">Проверяем подключение…</div>', paid: '<p class="empty">' + archive + '</p>', withheld: '<p class="empty">' + archive + '</p>' };
   return `<div class="point-sections" data-point-archive data-archive-point="${String(point.wb_point_id).replace(/[^0-9]/g, '')}">
     <div class="point-section-tabs" role="group" aria-label="Разделы ПВЗ">
       ${sections.map(([id, label]) => `<button type="button" data-point-tab="${id}" aria-pressed="${id === active}">${label}</button>`).join('')}
@@ -193,6 +194,12 @@ export function bindPointSections(root, account, pointKey, holdingArchive) {
       archive.clear();
       openPersonalArchives.clear();
     }
+    for (const box of root.querySelectorAll('[data-point-panel="local"]:not([hidden]) [data-feed-org]')) {
+      if (uid && !box.dataset.ready) {
+        box.dataset.ready = '1';
+        localPanel(box,account,uid);
+      }
+    }
     const panels = root.querySelectorAll('[data-point-archive] > [data-point-panel="paid"]:not([hidden]), [data-point-archive] > [data-point-panel="withheld"]:not([hidden])');
     await Promise.all([...panels].map(async panel => {
       if (!uid || panel.dataset.loaded) return;
@@ -287,4 +294,86 @@ export function bindPointSections(root, account, pointKey, holdingArchive) {
       openPersonalArchives.clear();
     }
   };
+}
+
+async function unpackFeed(data) {
+  const bytes = Uint8Array.from(atob(data), c=>c.charCodeAt(0));
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  let total=0;
+  const chunks=[];
+  for (;;) {
+    const {value,done}=await reader.read();
+    if(done) break;
+    total+=value.length;
+    if(total>12000000){await reader.cancel();throw Error('size');}
+    chunks.push(value);
+  }
+  return JSON.parse(await new Blob(chunks).text());
+}
+
+function localPanel(box,account,uid) {
+  const point=box.closest('[data-archive-point]').dataset.archivePoint;
+  const org=decodeURIComponent(box.dataset.feedOrg);
+  const rpc=p_action=>account.rpc('ed_wb_local',{p_org:org,p_point:point,p_action});
+  const valid=()=>box.isConnected && account.user?.id===uid;
+  const info=element('div');
+  box.replaceChildren(info);
+  function action(label,fn){
+    const b=element('button',label);
+    b.type='button';
+    b.style.margin='6px';
+    b.onclick=async()=>{
+      if(!valid())return;
+      b.disabled=true;
+      try{await fn()}catch{info.textContent='Действие не выполнено. Проверь доступ и повтори.'}
+      finally{b.disabled=false}
+    };
+    box.append(b);
+  }
+  let version=0;
+  async function load(){
+    const n=++version;
+    info.textContent='Получаем сводку…';
+    try{
+      const res=await rpc('read');
+      if(!valid()||n!==version)return;
+      if(!res?.data){info.textContent='Этот ПВЗ ещё не передавал данные.';return}
+      const {id,rows,counts}=await unpackFeed(res.data);
+      if(!valid()||n!==version||id!==point)return;
+      info.replaceChildren(element('p','Последнее изменение на сервере · '+new Date(res.time).toLocaleString('ru-RU')),
+        element('p',Object.entries(counts).map(([k,v])=>k+' — '+v).join('   ·   ')));
+      const search=element('input'),out=element('div');
+      search.placeholder='Найти ШК, ячейку или статус';
+      search.style.cssText='width:100%;padding:10px;box-sizing:border-box';
+      info.append(search,out);
+      let page=0,filtered=rows;
+      function paint(){
+        out.replaceChildren(element('p','Строк в базе WB — '+filtered.length));
+        for(const [type,code,cell,status,ts] of filtered.slice(page*40,page*40+40)){
+          const line=element('div');
+          line.style.cssText='padding:10px 0;border-bottom:1px solid #ac809340;overflow-wrap:anywhere';
+          line.append(element('strong',code||'Без ШК'),element('div',[type,cell&&'Ячейка '+cell,status,ts].filter(Boolean).join(' · ')));
+          out.append(line);
+        }
+        for(const [d,label] of [[-1,'Назад'],[1,'Далее']]){
+          if(page+d<0||(page+d)*40>=filtered.length)continue;
+          const b=element('button',label);b.type='button';b.onclick=()=>{page+=d;paint();search.scrollIntoView({block:'center'})};out.append(b)
+        }
+      }
+      search.oninput=()=>{const q=search.value.trim().toLowerCase();filtered=rows.filter(r=>r.join(' ').toLowerCase().includes(q));page=0;paint()};
+      paint();
+    }catch{if(valid()&&n===version)info.textContent='Не удалось открыть сводку. Проверь доступ или обнови браузер.'}
+  }
+  action('Обновить',load);
+  if(uid==='0f75065b-2b26-4a87-bf26-005f5a2284d4'){
+    action('Ключ для ПК',async()=>{
+      if(!confirm('Выпустить ключ записи для ПВЗ '+point+'? Предыдущий ключ перестанет работать.'))return;
+      const res=await rpc('issue');
+      if(valid())prompt('Скопируй ключ в сборщик. Не передавай его собственнику.',res.key);
+    });
+    action('Отключить',async()=>{
+      if(confirm('Удалить сводку и отключить загрузку для ПВЗ '+point+'?')){await rpc('stop');await load()}
+    });
+  }
+  void load();
 }
