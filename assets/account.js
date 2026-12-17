@@ -206,7 +206,7 @@ window.addEventListener('pageshow',resumeSession);
 window.addEventListener('online',resumeSession);
 document.addEventListener('visibilitychange',resumeSession);
 async function readTable(path){if(!/^edpvz_[a-z_]+\?/.test(path))throw Error('Некорректная таблица');await ensure();if(!session)throw Error('Войдите в аккаунт');return request('/rest/v1/'+path)}
-async function rpc(name,args){if(!['edpvz_calendar_write','edpvz_dispute_manage_access','edpvz_dispute_owner_access','edpvz_dispute_manage_password','edpvz_dispute_redeem_password','edpvz_surveillance_allowed','edpvz_ivideon_allowed','edpvz_ivideon_save_camera'].includes(name))throw Error('Неизвестная операция');await ensure();if(!session)throw Error('Войдите в аккаунт');return request('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)})}
+async function rpc(name,args){if(!['ed_wb_local','edpvz_calendar_write','edpvz_dispute_manage_access','edpvz_dispute_owner_access','edpvz_dispute_manage_password','edpvz_dispute_redeem_password','edpvz_surveillance_allowed','edpvz_ivideon_allowed','edpvz_ivideon_save_camera'].includes(name))throw Error('Неизвестная операция');await ensure();if(!session)throw Error('Войдите в аккаунт');return request('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)})}
 async function saveSetupProfile(userId, fields){
  await ensure();
  if(session?.user.id!==userId)throw Error('Аккаунт изменился. Откройте мастер заново.');
