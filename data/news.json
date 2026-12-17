@@ -1,6 +1,33 @@
 {
-  "updated": "2026-12-17T14:26:03.055973+00:00",
+  "updated": "2026-12-17T19:45:04.484495+00:00",
   "items": [
+    {
+      "title": "⚡️В ноябре средний доход курьеров в России превысил 152,5 тыс. рублей.\n\n-Самые богатые курьеры (190 тысяч рублей) работают в Адыгее, Хабаровске, Великом Новгороде, Северной Осетии…",
+      "url": "https://t.me/wbhelpnews/1153",
+      "source": "Новости WB HELP",
+      "category": "Каналы",
+      "date": "2026-12-17T19:05:13+00:00",
+      "channel": "wbhelpnews",
+      "content": "⚡️В ноябре средний доход курьеров в России превысил 152,5 тыс. рублей.\n\n-Самые богатые курьеры (190 тысяч рублей) работают в Адыгее, Хабаровске, Великом Новгороде, Северной Осетии — Алании, Калужской, Московской и Ленинградской областях.\n\nИсточник",
+      "links": [
+        {
+          "url": "https://expert.ru/news/mediannaya-predlagaemaya-zarplata-kurerov-v-rossii-prevysila-152-tys-rubley",
+          "text": "Источник"
+        }
+      ],
+      "images": []
+    },
+    {
+      "title": "⚡️Ozon решил поддержать пункты выдачи в период новогоднего ажиотажа.\n\n-Чтобы все клиенты получили подарки близким вовремя, маркетплейс с 16 по 31 декабря будет платить 2500 рублей…",
+      "url": "https://t.me/wbhelpnews/1152",
+      "source": "Новости WB HELP",
+      "category": "Каналы",
+      "date": "2026-12-17T15:24:51+00:00",
+      "channel": "wbhelpnews",
+      "content": "⚡️Ozon решил поддержать пункты выдачи в период новогоднего ажиотажа.\n\n-Чтобы все клиенты получили подарки близким вовремя, маркетплейс с 16 по 31 декабря будет платить 2500 рублей в день тем пунктам, которые принимают свыше 600 товаров в день и оприходуют их все до 23:59 того же дня.\n\n-В общей сложности за декабрь можно получить доплату до 40 000 рублей, что является ощутимым плюсом с учётом общей экономики ПВЗ.",
+      "links": [],
+      "images": []
+    },
     {
       "title": "⚡️Wildberries&Russ открыли в своём БЦ на Большой Ордынке первый офис бронирования путешествий WB Travel.\n\n-Это первая офлайн-точка продаж турпутёвок, где можно…",
       "url": "https://t.me/wbhelpnews/1151",
@@ -25,6 +52,24 @@
       "links": [],
       "images": [
         "https://cdn4.telesco.pe/file/boY2djVoJghKDr27ESm1ig-o_eRqLAxWzWPGa015qTWTYx_M_DTgRgo2U3aUfMU9EMCl8ww1pXynTUJcZ5ZHSiD2mspfC6IwkyN5sGvqkA3zehMCFbd_bpdxB8nSoAllRkfqBCQV7DjBxutNuYiWJf9tlmO8DZY1qW76VgsbOnQNTnbjnjfinBx5ZbE7VaS-5dxp9vD-RO9HLOrqQ0ZobU_1FYBRrxxhzpaWSXNjrgedb0t4QwdlSEPbcUYSRFjcfvpRSKSJnJj1pBTrDhXnOZswRGTKV2jQA4XaXggHJTJUBYrbvsKHhWDjbqTWfwM2C4LvZAbrTHgTZA9qgrcpmg.jpg"
+      ]
+    },
+    {
+      "title": "Синхронизация остатков Wildberries API v3 и Ozon без массовых нулей: chrtId, карантин и 79 MiB RAM",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBMYVJXNDBrOTNmdHRhWjlOcmdXbWY4d2swSVBIT29wbFdZbDkwOWtFQXdxZXRzOEhiY3haRXZEQmVNTTEwNHNwRmFCdFpyQdIBWEFVX3lxTE13MVAycXdQLWI4MlRNNEpOblUtS0FOOGZuVm54OXdpZjBUZmJlQl94cC1jX05xNmpDZGtQdml1LWphbXU2X2lYZV9lV3JyMm1GZzZuYVBNbS0?oc=5",
+      "source": "Хабр",
+      "publisher": "https://habr.com",
+      "category": "API",
+      "date": "2026-12-17T09:52:31+00:00",
+      "article_checked_at": "2026-12-17T19:45:00.498483+00:00",
+      "original_url": "https://habr.com/ru/articles/1121316/",
+      "content": "Ð¥Ð°Ð±Ñ, Ð¿ÑÐ¸Ð²ÐµÑ!\n\nÐÐµÐ½Ñ Ð·Ð¾Ð²ÑÑ ÐÑÐ·ÑÐ¼Ð°, Ñ Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼ÑÐ¹ backendâÑÐ°Ð·ÑÐ°Ð±Ð¾ÑÑÐ¸Ðº Ð½Ð°Â Python. ÐÐ¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ Ð³Ð¾Ð´ Ñ Ð¿Ð»Ð¾ÑÐ½Ð¾ Ð²Ð¾Ð·Ð¸Ð»ÑÑ ÑÂ Ð¸Ð½ÑÐµÐ³ÑÐ°ÑÐ¸ÑÐ¼Ð¸ Ð¼Ð°ÑÐºÐµÑÐ¿Ð»ÐµÐ¹ÑÐ¾Ð² Ð¸ Ð½Ð°ÑÐµÐ» Ð²Ð¾Ñ ÐºÐ°ÐºÑÑ Ð·Ð°ÐºÐ¾Ð½Ð¾Ð¼ÐµÑÐ½Ð¾ÑÑÑÂ â ÑÐºÑÐ¸Ð¿Ñ Ð¿Ð¾Â cron, ÐºÐ¾ÑÐ¾ÑÑÐ¹ ÑÐ°Ð· Ð²Â Ð¿ÑÑÑ Ð¼Ð¸Ð½ÑÑ Ð³Ð¾Ð½ÑÐµÑ Ð¾ÑÑÐ°ÑÐºÐ¸ Ð¸Ð· 1Ð¡ Ð²Â Wildberries Ð¸ Ozon, Ñ Ð¾ÑÐ¾ÑÐ¾ Ð¶Ð¸Ð²ÑÑ ÑÐ¾Ð»ÑÐºÐ¾ Ð´Ð¾Â Ð¿ÐµÑÐ²Ð¾Ð¹ ÑÑÑÑÑÐ¸ SKU Ð¸ Ð²ÑÐ¾ÑÐ¾Ð³Ð¾ ÐºÐ°Ð±Ð¸Ð½ÐµÑÐ°.\n\nÐÐ°Ð»ÑÑÐµ Ð½Ð°ÑÐ¸Ð½Ð°ÐµÑÑÑ ÑÐµÐ°Ð»ÑÐ½ÑÐ¹ Ð¿ÑÐ¾Ð´. Ð¤Ð¾Ð½Ð¾Ð²ÑÐ¹ ÑÐµÐ°Ð½Ñ 1Ð¡ Ð½Ð°Ð¼ÐµÑÑÐ²Ð¾ Ð²Ð¸ÑÐ½ÐµÑ Ð½Ð°Â ÑÐµÑÐµÐ²ÑÑ ÑÐ°Ð¹Ð¼Ð°ÑÑÐ°Ñ , Wildberries Ð¾ÑÐ´Ð°ÑÑ 406 Ð½Ð°Â ÑÐµÑ ÑÐ°Ð±Ð¾ÑÐ°Ñ Ð¸Ð»Ð¸Â ÑÐµÐ¶ÐµÑ Ð¿Ð°ÑÐºÑ Ð¿Ð¾ 429, Ð°Â Ozon Ð¾ÑÐ²ÐµÑÐ°ÐµÑ 200 OK, ÑÐ¿Ð¾ÐºÐ¾Ð¹Ð½Ð¾ Ð·Ð°Ð²Ð¾ÑÐ°ÑÐ¸Ð²Ð°Ñ Ð¿Ð¾Ð»Ð¾Ð²Ð¸Ð½Ñ ÐºÐ°ÑÑÐ¾ÑÐµÐº Ð²Ð½ÑÑÑÐ¸ JSON. ÐÐ¾Â ÑÐ°Ð¼Ð°Ñ Ð´Ð¾ÑÐ¾Ð³Ð°Ñ Ð°Ð²Ð°ÑÐ¸Ñ Ð¿ÑÐ¸Ñ Ð¾Ð´Ð¸Ñ Ð¸Ð·Â ÑÐ¾Ð±ÑÑÐ²ÐµÐ½Ð½Ð¾Ð¹ Ð±Ð°Ð·Ñ: Ð½Ð¾ÑÑÑ Ð² 1Ð¡ ÑÐ»ÐµÑÐ°ÐµÑ ÑÐµÐ³Ð¸ÑÑÑ Ð½Ð°ÐºÐ¾Ð¿Ð»ÐµÐ½Ð¸Ñ, ÑÑÑÑÐºÐ° Ð¾ÑÐ´Ð°ÑÑ Ð²Ð°Ð»Ð¸Ð´Ð½ÑÐ¹ JSON ÑÂ Ð½ÑÐ»ÑÐ¼Ð¸ Ð¿Ð¾ 80% Ñ Ð¾Ð´Ð¾Ð²ÑÑ Ð¿Ð¾Ð·Ð¸ÑÐ¸Ð¹, Ð¸ Ð¿ÑÑÐ¼Ð¾Ð¹ ÑÐºÑÐ¸Ð¿Ñ Ð·Ð°Â ÑÐµÐºÑÐ½Ð´Ñ Ð²ÑÐ½Ð¾ÑÐ¸Ñ ÐºÐ°ÑÑÐ¾ÑÐºÐ¸ Ð¸Ð·Â Ð²ÑÐ´Ð°ÑÐ¸.\n\nÐ¡ÑÐ°Ð·Ñ Ð¿ÑÐ¾ Â«0% Ð¾Ð²ÐµÑÑÐµÐ»Ð»Ð°Â»: Ð½Ð°Â Wildberries ÐµÐ³Ð¾ ÐºÐ¾Ð´Ð¾Ð¼ Ð½ÐµÂ ÑÐ´ÐµÐ»Ð°ÑÑ, Ð¿Ð¾ÑÐ¾Ð¼Ñ ÑÑÐ¾Â ÐºÑÑ Ð²Ð¸ÑÑÐ¸Ð½Ñ ÑÐ¾ÑÐ¼Ð¾Ð·Ð¸Ñ Ð´Ð¾ ~15Â Ð¼Ð¸Ð½ÑÑÂ â ÑÑÐ¾ Ð»ÐµÑÐ¸ÑÑÑ ÑÐ¾Ð»ÑÐºÐ¾ ÑÑÑÐ°Ñ Ð¾Ð²ÑÐ¼ Ð·Ð°Ð¿Ð°ÑÐ¾Ð¼ (safety stock). Ð£Â Ð²Ð½ÐµÑÐ½ÐµÐ³Ð¾ ÑÐ»ÑÐ·Ð° Ð·Ð°Ð´Ð°ÑÐ° Ð´ÑÑÐ³Ð°Ñ: Ð·Ð°Ð±ÑÐ°ÑÑ Ð¿Ð°ÐºÐµÑ Ð¸Ð· 1Ð¡ Ð·Ð° ~200 Ð¼Ñ, Ð¿ÐµÑÐµÐ¶Ð¸ÑÑ Ð»Ð¸Ð¼Ð¸ÑÑ Ð¿Ð»Ð¾ÑÐ°Ð´Ð¾Ðº Ð¸ Ð¿Ð¾Ð¹Ð¼Ð°ÑÑ ÑÐ±Ð¾Ð¹Ð½ÑÑ Ð²ÑÐ³ÑÑÐ·ÐºÑ Ð´Ð¾Â ÑÐ¾Ð³Ð¾, ÐºÐ°ÐºÂ Ð¼Ð°ÑÑÐ¾Ð²ÑÐµ Ð½ÑÐ»Ð¸ ÑÐ»ÐµÑÑÑ Ð½Ð°Â Ð²Ð¸ÑÑÐ¸Ð½Ñ.\n\nÐÐ¸Ð¶ÐµÂ â ÑÐ°Ð·Ð±Ð¾Ñ Ð¼Ð¾ÐµÐ³Ð¾ Ð°Ð²ÑÐ¾Ð½Ð¾Ð¼Ð½Ð¾Ð³Ð¾ DockerâÑÐ»ÑÐ·Ð° wb-api-stock-sync v3 Ð½Ð°Â Python Ð¸ FastAPI: Ð³ÑÐ°Ð±Ð»Ð¸ WB API v3Â Ð¸ Ozon 2026Â Ð³Ð¾Ð´Ð°, Safety Circuit Breaker, Ð³Ð¾Ð½ÐºÐ° ACTIVE_QUARANTINE_LOCK Ð¸ ÑÐµÐ°Ð»ÑÐ½ÑÐ¹ ÐºÐ¾Ð´. ÐÑÑ ÐºÑÑÑÐ¸ÑÑÑ Ð²Â Ð¾Ð´Ð½Ð¾Ð¼ ÐºÐ¾Ð½ÑÐµÐ¹Ð½ÐµÑÐµ Ð½Ð° 78,71 MiB RAM Ð¿ÑÐ¸ 0,25% CPU Ð¸ Ð±ÐµÐ·Â ÑÑÑÐ´Ð° Ð¿ÐµÑÐµÐ½Ð¾ÑÐ¸ÑÑÑ Ð½Ð°Â Go, C# Ð¸Ð»Ð¸Â Node.js.\n\nÐÐ¾Ð½Ð²ÐµÐ¹ÐµÑ\n\n: Ð¿ÑÐ¸ÑÐ¼ Ð¸Ð· 1Ð¡/ÐÐ¾Ð¹Ð¡ÐºÐ»Ð°Ð´/CSV Ð·Ð°\n\n, ÑÐ°ÑÑÑÑ Ð´ÐµÐ»ÑÑÑ ÑÂ ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½Ð¾Ð¼ Ð°Ð½Ð¾Ð¼Ð°Ð»Ð¸Ð¹ Ð¸ Ð°Ð´Ð°Ð¿ÑÐ¸Ð²Ð½Ð°Ñ Ð¾ÑÐ¿ÑÐ°Ð²ÐºÐ° Ð²Â Wildberries API v3Â Ð¸ Ozon Seller API\n\nÐÐ¾ÑÐµÐ¼Ñ Â«Ð²ÑÐ³ÑÑÐ·Ð¸Ð» Ð¿ÑÐ°Ð¹Ñ Ð¸ ÑÐ´ÐµÐ»Ð°Ð» PUTÂ» Ð±Ð¾Ð»ÑÑÐµ Ð½ÐµÂ ÑÐ°Ð±Ð¾ÑÐ°ÐµÑ\n\nÐÐ¾Ð³Ð´Ð° Ñ Ð¿ÐµÑÐµÐ¿Ð¸ÑÑÐ²Ð°Ð» Ð¾Ð±Ð¼ÐµÐ½ Ð½Ð°Â stateâdriven ÑÐ»ÑÐ·, ÑÐ°Ð¼ HTTPâÐºÐ»Ð¸ÐµÐ½Ñ Ð·Ð°Ð½ÑÐ» Ð¾ÑÂ ÑÐ¸Ð»Ñ Ð´ÐµÑÑÑÑ Ð¿ÑÐ¾ÑÐµÐ½ÑÐ¾Ð² Ð²ÑÐµÐ¼ÐµÐ½Ð¸. ÐÑÑ Ð¾ÑÑÐ°Ð»ÑÐ½Ð¾Ðµ ÑÑÐ»Ð¾ Ð½Ð°Â ÐºÑÐ¸Ð²ÑÐµ ÐºÐ¾Ð½ÑÑÐ°ÐºÑÑ Ð¸ Ð»Ð¸Ð¼Ð¸ÑÑ Ð¿Ð»Ð¾ÑÐ°Ð´Ð¾Ðº Ð² 2026Â Ð³Ð¾Ð´Ñ:\n\nWildberries API v3:ÑÂ Ð¼Ð°Ñ 2026Â Ð¾ÑÑÐ°ÑÐºÐ¸ ÑÐ¾Ð»ÑÐºÐ¾ Ð¿Ð¾chrtId,PUTÐ´Ð°ÑÑ Ð»Ð¾Ð¶Ð½ÑÐ¹204Ð½Ð°Â Ð¾Ð¿ÐµÑÐ°ÑÐºÐ¸, Ð·Ð°ÐºÐ°Ð·Ñ Ð½Ð°Â Ð±Ð°ÑÐºÐ¾Ð´Ð°Ñ .ÐÂ ÑÐ»ÑÐ·Ðµ:ÑÑÑÐ¾Ð³Ð¸Ð¹ Pydantic (Ð±ÐµÐ·sku/bool), Ð°Ð²ÑÐ¾Ð¿ÑÐ¸Ð²ÑÐ·ÐºÐ° Ð¿ÑÐ¸len == 1, ÑÐ²ÐµÑÐºÐ°reconcile_stocks().\n\nWildberries ÐÐ¾Ð½ÑÐµÐ½Ñ:Ð½Ð¾Ð²ÑÐµ ÐºÐ°ÑÑÐ¾ÑÐºÐ¸ Ð³ÑÐµÑÑÑÑ 30Â Ð¼Ð¸Ð½, Ð±ÐµÐ·Â Ð¿ÑÐ°Ð²Ð°'ÐÐ¾Ð½ÑÐµÐ½Ñ'Ð»ÐµÑÐ¸Ñ403.ÐÂ ÑÐ»ÑÐ·Ðµ:Ð±ÑÑÐµÑcards_in_cooldown_30mÐ¸ ÑÐ²Ð½Ð°Ñ Ð´Ð¸Ð°Ð³Ð½Ð¾ÑÑÐ¸ÐºÐ°403Ð±ÐµÐ·Â ÑÐµÑÑÐ°ÐµÐ².\n\nWildberries ÐÐ°Ð´ÑÐ¶Ð½Ð¾ÑÑÑ:Ñ 17.06.2026Â Ð»ÑÐ±Ð¾Ð¹4XX(Ð² Ñ.Ñ.406) Ð¶Ð¶ÑÑ ÐºÐ²Ð¾ÑÑ Ã10, Ð¿Ð»ÑÑ429Ð¸ ÐºÑÑ Ð´Ð¾ ~15Â Ð¼Ð¸Ð½.ÐÂ ÑÐ»ÑÐ·Ðµ:Ð±Ð°ÑÑÐ¸ + backoff Ð±ÐµÐ·Â ÑÐ»ÐµÐ¿ÑÑ ÑÐµÑÑÐ°ÐµÐ²4XX, Ð¸Ð·Ð¾Ð»ÑÑÐ¸Ñ ÐºÐ°Ð±Ð¸Ð½ÐµÑÐ¾Ð², ÑÑÑÐ°Ñ Ð¾Ð²Ð¾Ð¹ Ð·Ð°Ð¿Ð°Ñ.\n\nOzon Seller API:Ð»Ð¸Ð¼Ð¸Ñ Ð½Ð°Â Ð¿Ð°ÑÑ(ÑÐ¾Ð²Ð°Ñ, ÑÐºÐ»Ð°Ð´), Ð¾ÑÐ¸Ð±ÐºÐ¸ Ð²Ð½ÑÑÑÐ¸200 OK(result[]), ÐºÐ»ÑÑÐ¸ Ð½Ð° 3Â Ð¼ÐµÑ.ÐÂ ÑÐ»ÑÐ·Ðµ:PerPairCooldownTracker(35 Ñ/120 Ñ), ÑÐ°Ð·Ð±Ð¾Ñresult[],ARCHIVED/NOT_CREATED, Ð¸Ð·Ð¾Ð»ÑÑÐ¸Ñ401.\n\n1Ð¡ / ÐÐ¾Ð¹Ð¡ÐºÐ»Ð°Ð´ / CSV:ÑÐ»ÑÑ ÑÐµÐ³Ð¸ÑÑÑÐ° Ð¸Ð»Ð¸Â Ð¾Ð±ÑÐµÐ·Ð°Ð½Ð½ÑÐ¹ ÑÐ°Ð¹Ð» ÑÐ»ÑÑ Ð¼Ð°ÑÑÐ¾Ð²ÑÐµ Ð½ÑÐ»Ð¸.ÐÂ ÑÐ»ÑÐ·Ðµ:Safety Circuit Breaker, ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½PENDINGÐ¸ACTIVE_QUARANTINE_LOCK.\n\nÐ¡ÑÑÐ¿ÑÐ¸Ð·Ñ Wildberries\n\nÐÐ»Ð°Ð²Ð½Ð°Ñ Ð±Ð¾Ð»Ñ 2026Â Ð³Ð¾Ð´Ð°Â â ÑÐ°Ð·ÑÑÐ² Ð¼ÐµÐ¶Ð´Ñ Ð±Ð°ÑÐºÐ¾Ð´Ð°Ð¼Ð¸ (Ð½Ð° Ð½Ð¸Ñ Ð¶Ð¸Ð²ÑÑ Ð·Ð°ÐºÐ°Ð·Ñ, ÑÑÐ¸ÐºÐµÑÐºÐ¸ Ð¸ 1Ð¡) Ð¸ Ð¼ÐµÑÐ¾Ð´Ð¾Ð¼ PUT /api/v3/stocks/{warehouseId}, ÐºÐ¾ÑÐ¾ÑÑÐ¹ ÑÐµÐ¿ÐµÑÑ Ð¶Ð´ÑÑ ÑÑÑÐ¾Ð³Ð¾ {\"stocks\": [{\"chrtId\": int, \"amount\": int}]}.\n\nÐÂ ÑÑÐ¾Ð¼Ñ Ð´Ð¾Ð±Ð°Ð²Ð¸Ð»Ð¸ÑÑ Ð´Ð²Ðµ Ð½ÐµÐ¿ÑÐ¸ÑÑÐ½ÑÐµ Ð¾ÑÐ¾Ð±ÐµÐ½Ð½Ð¾ÑÑÐ¸:\n\nÐ¡ 17Â Ð¸ÑÐ½Ñ 2026Â Ð³Ð¾Ð´Ð° Ð»ÑÐ±Ð¾Ð¹ Ð¾ÑÐ²ÐµÑ4XX(Ð²ÐºÐ»ÑÑÐ°Ñ406Ð½Ð°Â ÑÐµÑ ÑÐ°Ð±Ð¾ÑÐ°Ñ Ð¸403Ð¿ÑÐ¸Â Ð½ÐµÑ Ð²Ð°ÑÐºÐµ Ð¿ÑÐ°Ð²Ð°'ÐÐ¾Ð½ÑÐµÐ½Ñ') ÑÐ¿Ð¸ÑÑÐ²Ð°ÐµÑ ÐºÐ²Ð¾ÑÑ ÐºÐ°Ðº Â«10Â Ð·Ð°Ð¿ÑÐ¾ÑÐ¾Ð²Â». ÐÐ±ÑÑÐ½ÑÐ¹ ÑÐ¸ÐºÐ» ÑÐµÑÑÐ°ÐµÐ² ÑÐ±Ð¸Ð²Ð°ÐµÑ Ð»Ð¸Ð¼Ð¸Ñ ÐºÐ°Ð±Ð¸Ð½ÐµÑÐ° Ð·Ð°Â Ð¿Ð°ÑÑ Ð¼Ð¸Ð½ÑÑ.\n\nPUT Ð½ÐµÂ Ð²Ð°Ð»Ð¸Ð´Ð¸ÑÑÐµÑ Ð¸Ð¼ÐµÐ½Ð° Ð¿Ð¾Ð»ÐµÐ¹ JSON Ð¸ Ð½Ð°Â Ð¾Ð¿ÐµÑÐ°ÑÐºÑ Ð¾ÑÐ²ÐµÑÐ°ÐµÑ Ð»Ð¾Ð¶Ð½ÑÐ¼ 204Â No ContentÂ â Ð±ÐµÐ·Â ÑÑÑÐ¾Ð³Ð¾Ð¹ ÑÑ ÐµÐ¼Ñ Ð¸ Ð¾Ð±ÑÐ°ÑÐ½Ð¾Ð¹ ÑÐ²ÐµÑÐºÐ¸ reconcile_stocks() Ð¿ÑÐ¾Ð±Ð»ÐµÐ¼Ð° Ð²ÑÐ¿Ð»ÑÐ²Ð°ÐµÑ ÑÐ¾Ð»ÑÐºÐ¾ ÑÑÑÐ¾Ð¼ Ð¿Ð¾Â Ð¾ÑÐ¼ÐµÐ½Ð°Ð¼.\n\nÐÂ Python ÑÐ¾Ð¶Ðµ ÐµÑÑÑ ÑÐ²Ð¾Ñ Ð¿Ð¾Ð´ÑÑÐ°Ð²Ð°: isinstance(True, int) Ð²Ð¾Ð·Ð²ÑÐ°ÑÐ°ÐµÑ True. ÐÐ¾ÑÑÐ¾Ð¼Ñ Ð² app/clients/wb.py Ñ Ð¿Ð¾ÑÑÐ°Ð²Ð¸Ð» ÑÑÑÐ¾Ð³ÑÑ PydanticâÐ¼Ð¾Ð´ÐµÐ»Ñ, ÐºÐ¾ÑÐ¾ÑÐ°Ñ ÑÐµÐ¶ÐµÑ bool Ð¸ ÑÑÑÐ°ÑÐµÐ²ÑÐµÐµ Ð¿Ð¾Ð»Ðµ sku ÐµÑÑ Ð´Ð¾Â ÑÐµÑÐ¸. ÐÐ²ÑÐ¾Ð¿ÑÐ¸Ð²ÑÐ·ÐºÑ Ð±Ð°ÑÐºÐ¾Ð´Ð¾Ð² Ðº chrtId ÑÐµÑÐµÐ· Content API ÑÐ°Ð·ÑÐµÑÐ¸Ð» ÑÐ¾Ð»ÑÐºÐ¾ Ð¿ÑÐ¸Â Ð¾Ð´Ð½Ð¾Ð·Ð½Ð°ÑÐ½Ð¾Ð¼ ÑÐ¾Ð²Ð¿Ð°Ð´ÐµÐ½Ð¸Ð¸ (len(candidates) == 1): Ð²Â ÑÑÐ°ÑÑÑ ÐºÐ°Ð±Ð¸Ð½ÐµÑÐ°Ñ Ð¾Ð´Ð¸Ð½ Ð±Ð°ÑÐºÐ¾Ð´ ÑÐ°ÑÑÐ¾ Ð²Ð¸ÑÐ¸Ñ Ð½Ð°Â ÑÐ´Ð°Ð»ÑÐ½Ð½Ð¾Ð¹ Ð¸ Ð½Ð¾Ð²Ð¾Ð¹ ÐºÐ°ÑÑÐ¾ÑÐºÐµ, Ð¸ Ð¿ÑÐ¸Â Ð´ÑÐ±Ð»ÑÑ Ð¿Ð¾Ð·Ð¸ÑÐ¸Ñ Ð´Ð¾Ð»Ð¶Ð½Ð° ÑÑ Ð¾Ð´Ð¸ÑÑ Ð²Â ÐºÐ¾Ð½ÑÐ»Ð¸ÐºÑ Ð¼Ð°Ð¿Ð¿Ð¸Ð½Ð³Ð°, Ð°Â Ð½ÐµÂ Ð¿ÑÐ¸Ð²ÑÐ·ÑÐ²Ð°ÑÑÑÑ Ð½Ð°ÑÐ³Ð°Ð´. Ð¡Ð²ÐµÐ¶Ð¸Ðµ ÐºÐ°ÑÑÐ¾ÑÐºÐ¸ Ð½Ð° 30Â Ð¼Ð¸Ð½ÑÑ ÑÑ Ð¾Ð´ÑÑ Ð² cards_in_cooldown_30m.\n\nWB Ð´ÐµÐ¹ÑÑÐ²Ð¸ÑÐµÐ»ÑÐ½Ð¾ Ð»Ð¾Ð¼Ð°ÐµÑ API ÑÑÑÑÂ Ð»Ð¸ Ð½ÐµÂ ÐºÐ°Ð¶Ð´ÑÐ¹ ÐºÐ²Ð°ÑÑÐ°Ð»Â â Ð¸ ÑÑÐ¾ Ð³Ð»Ð°Ð²Ð½ÑÐ¹ Ð´Ð¾Ð²Ð¾Ð´ Ð¸Ð¼ÐµÐ½Ð½Ð¾ Ð·Ð°Â Ð²Ð½ÐµÑÐ½Ð¸Ð¹ ÐºÐ¾Ð½ÑÐµÐ¹Ð½ÐµÑ. ÐÑÐ¸Â Ð¿ÐµÑÐµÐµÐ·Ð´Ðµ Ð½Ð° chrtId Ñ Ð¿Ð¾Ð¿ÑÐ°Ð²Ð¸Ð» app/clients/wb.py, Ð¿ÑÐ¾Ð³Ð½Ð°Ð» ÑÐµÑÑÑ Ð¸ Ð·Ð°Â Ð´Ð²Ðµ Ð¼Ð¸Ð½ÑÑÑ Ð¿ÐµÑÐµÑÐ¾Ð±ÑÐ°Ð» Ð¾Ð´Ð¸Ð½ DockerâÐ¾Ð±ÑÐ°Ð·. Ð¢Ð¸Ð¿Ð¾Ð²ÑÑ 1Ð¡ Ð½Ð¸ÐºÑÐ¾ Ð½ÐµÂ ÑÐ½Ð¸Ð¼Ð°Ð» ÑÂ Ð¿Ð¾Ð´Ð´ÐµÑÐ¶ÐºÐ¸ Ð¸ ÑÑÐµÐ´Ð¸ ÑÐ°Ð±Ð¾ÑÐµÐ³Ð¾ Ð´Ð½Ñ Ð½ÐµÂ Ð¾Ð±Ð½Ð¾Ð²Ð»ÑÐ».\n\nÐ¡ÑÑÐ¿ÑÐ¸Ð·Ñ Ozon\n\nÐ£Â Ozon Ð¼ÐµÑÐ¾Ð´ Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ñ Ð¾ÑÑÐ°ÑÐºÐ¾Ð² Ð¿Ð¾ÑÑÐ¸ Ð²ÑÐµÐ³Ð´Ð° Ð²Ð¾Ð·Ð²ÑÐ°ÑÐ°ÐµÑ HTTP 200, Ð¿ÑÑÑÐ° Ð¾ÑÐ¸Ð±ÐºÐ¸ Ð¿Ð¾Â ÐºÐ¾Ð½ÐºÑÐµÑÐ½ÑÐ¼ offer_id Ð²Ð½ÑÑÑÐ¸ Ð¼Ð°ÑÑÐ¸Ð²Ð° result[]. ÐÑÐ¾ÑÐ°Ñ Ð¾ÑÐ¾Ð±ÐµÐ½Ð½Ð¾ÑÑÑÂ â Ð¿Ð¾ÑÐ¾Ð²Ð°ÑÐ½ÑÐ¹ Ð»Ð¸Ð¼Ð¸Ñ ÑÐ°ÑÑÐ¾ÑÑ Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ð¹ Ð½Ð°Â Ð¿Ð°ÑÑ Â«ÑÐ¾Ð²Ð°ÑÂ â ÑÐºÐ»Ð°Ð´Â».\n\nÐ app/clients/ozon.py Ð·Ð°Â Ð¿Ð°ÑÐ·Ð°Ð¼Ð¸ ÑÐ»ÐµÐ´Ð¸Ñ PerPairCooldownTracker. ÐÐ½ Ð´ÐµÑÐ¶Ð¸Ñ ÑÐ°Ð¹Ð¼ÐµÑ Ð½Ð°Â ÑÑÐ¾Ð¹ÐºÑ (cabinet_id, warehouse_id, offer_id) ÑÂ Ð±Ð°Ð·Ð¾Ð²ÑÐ¼ Ð¾ÐºÐ½Ð¾Ð¼ 35 ÑÐµÐºÑÐ½Ð´ (Ð·Ð°Ð·Ð¾Ñ Ðº 30 ÑÂ Ð¸Ð·Â ÑÐ¿ÐµÑÐ¸ÑÐ¸ÐºÐ°ÑÐ¸Ð¸) Ð¸ Ð¿ÑÐ¸Â ÑÐµÑÑÐ°ÑÑÐµ ÐºÐ¾Ð½ÑÐµÐ¹Ð½ÐµÑÐ° Ð¿Ð¾Ð´Ð½Ð¸Ð¼Ð°ÐµÑ Ð³ÑÐ°Ð½Ð¸ÑÑ Ð¿Ð¾ÑÐ»ÐµÐ´Ð½Ð¸Ñ Ð¾ÑÐ¿ÑÐ°Ð²Ð¾Ðº Ð¸Ð· stock_states, ÑÑÐ¾Ð±Ñ Ð´ÐµÐ¿Ð»Ð¾Ð¹ Ð¸Ð»Ð¸ SIGKILL Ð½ÐµÂ ÑÑÑÑÐ¾Ð¸Ð»Ð¸ ÑÑÐ¾ÑÐ¼ Ð¿Ð¾Ð²ÑÐ¾ÑÐ¾Ð². ÐÑÐ¸Â Ð¿Ð¾Ð»ÑÑÐµÐ½Ð¸Ð¸ TOO_MANY_REQUESTS ÐºÐ¾Ð½ÐºÑÐµÑÐ½Ð°Ñ Ð¿Ð¾Ð·Ð¸ÑÐ¸Ñ ÑÑ Ð¾Ð´Ð¸Ñ Ð½Ð°Â Ð°Ð´Ð°Ð¿ÑÐ¸Ð²Ð½ÑÐ¹ ÐºÑÐ»Ð´Ð°ÑÐ½ 120 ÑÐµÐºÑÐ½Ð´ (Ð·Ð°ÐºÑÑÐ²Ð°ÐµÑ ÑÐ°Ð·Ð½Ð¾ÑÑÐµÐ½Ð¸Ðµ ÑÂ Ð¾ÑÐ¸ÑÐ¸Ð°Ð»ÑÐ½ÑÐ¼ FAQ Ozon, Ð³Ð´Ðµ ÑÐ¸Ð³ÑÑÐ¸ÑÑÑÑ 2Â Ð¼Ð¸Ð½ÑÑÑ), Ð½ÐµÂ ÑÐ¾ÑÐ¼Ð¾Ð·Ñ Ð¾ÑÑÐ°Ð»ÑÐ½ÑÑ Ð¿Ð°ÑÐºÑ. ÐÑÑ Ð¸Ð²Ð½ÑÐµ Ð¸ Ð½ÐµÑÐ¾Ð·Ð´Ð°Ð½Ð½ÑÐµ ÑÐ¾Ð²Ð°ÑÑ Ð¿Ð¾Ð¼ÐµÑÐ°ÑÑÑÑ ÐºÐ°Ðº ARCHIVED / NOT_CREATED, Ð°Â Ð¿Ð¾ÑÐ»Ðµ Ð¾ÑÐµÐ½Ð½ÐµÐ³Ð¾ ÑÐ¾ÐºÑÐ°ÑÐµÐ½Ð¸Ñ ÑÑÐ¾ÐºÐ° Ð¶Ð¸Ð·Ð½Ð¸ ÐºÐ»ÑÑÐµÐ¹ Ozon Ð´Ð¾ 3Â Ð¼ÐµÑÑÑÐµÐ² Ð¸Ð·Ð¾Ð»ÑÑÐ¸Ñ Ð¾ÑÐ¸Ð±Ð¾Ðº 401 Ð¿Ð¾Â ÐºÐ°Ð±Ð¸Ð½ÐµÑÑ ÑÑÐ°Ð»Ð° Ð¾Ð±ÑÐ·Ð°ÑÐµÐ»ÑÐ½Ð¾Ð¹.\n\nÐÂ Ð¸ÑÐ¾Ð³Ðµ Ð¾ÑÂ Ð¼Ð¾Ð´ÐµÐ»Ð¸ Â«Ð²ÑÐ³ÑÑÐ·Ð¸Ð» ÑÐ°Ð¹Ð»Â â Ð¾ÑÐ¿ÑÐ°Ð²Ð¸Ð»Â â Ð·Ð°Ð±ÑÐ»Â» Ð¿ÑÐ¸ÑÐ»Ð¾ÑÑ ÑÐ¹ÑÐ¸: Ð¾ÑÑÐ°ÑÐ¾Ðº Ð²Â ÑÐ»ÑÐ·Ðµ ÑÑÐ°Ð» Ñ ÑÐ°Ð½Ð¸Ð¼ÑÐ¼ ÑÐ¾ÑÑÐ¾ÑÐ½Ð¸ÐµÐ¼.\n\nÐÐ°ÐºÂ ÑÑÑÑÐ¾ÐµÐ½ ÑÐ»ÑÐ·: Ð±ÑÑÑÑÑÐ¹ Ð¿ÑÐ¸ÑÐ¼, Ð´ÐµÐ»ÑÑÑ Ð¸ ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½ Ð½ÑÐ»ÐµÐ¹\n\nÐÐ¾Ð·ÑÐ°Ð¶ÐµÐ½Ð¸Ðµ Â«Ð²Ñ Ð´Ð¾Ð±Ð°Ð²Ð¸Ð»Ð¸ Ð»Ð¸ÑÐ½ÑÑ ÑÐ¾ÑÐºÑ Ð¾ÑÐºÐ°Ð·Ð°Â» Ð½Ð°Â Ð¿ÑÐ°ÐºÑÐ¸ÐºÐµ ÑÐ°Ð±Ð¾ÑÐ°ÐµÑ Ð½Ð°Ð¾Ð±Ð¾ÑÐ¾Ñ. ÐÐµÐ·Â Ð±ÑÑÐµÑÐ° ÑÐ¾ÑÐºÐ¾Ð¹ Ð¾ÑÐºÐ°Ð·Ð° ÑÑÐ°Ð½Ð¾Ð²Ð¸ÑÑÑ ÑÐ°Ð¼Ð° 1Ð¡: ÑÐµÑÐµÐ²ÑÐµ ÑÐ°Ð¹Ð¼Ð°ÑÑÑ Ð¼Ð°ÑÐºÐµÑÐ¿Ð»ÐµÐ¹ÑÐ¾Ð² Ð²ÐµÑÐ°ÑÑ ÑÐ¾Ð½Ð¾Ð²ÑÐµ ÑÐµÐ°Ð½ÑÑ Ð¸ Ð¼ÐµÑÐ°ÑÑ Ð¾ÑÐ³ÑÑÐ·ÐºÐµ. Ð¨Ð»ÑÐ· ÑÐ°Ð·Ð²ÑÐ·ÑÐ²Ð°ÐµÑ ÐºÐ¾Ð½ÑÑÑÑ: 1Ð¡ Ð¾ÑÐ´Ð°Ð»Ð° Ð¿Ð°ÐºÐµÑ Ð¸ Ð·Ð°ÐºÑÑÐ»Ð° ÑÐµÐ°Ð½Ñ, Ð°Â Ð±ÑÑÐµÑ ÑÐ°Ð¼ ÑÐ°Ð·Ð³ÑÐµÐ±Ð°ÐµÑ Ð¾ÑÐµÑÐµÐ´Ñ, Ð¿ÐµÑÐµÐ¶Ð¸Ð²Ð°ÐµÑ ÑÐµÑÑÐ°ÑÑÑ Ð¸ ÑÐ»ÑÑ Ð°Ð»ÐµÑÑ Ð²Â Telegram, ÐµÑÐ»Ð¸ 1Ð¡ Ð·Ð°Ð¼Ð¾Ð»ÑÐ°Ð»Ð°.\n\nÐÑÐ¸ÑÐ¼ Ð·Ð° 200Â Ð¼Ñ Ð¸ ÑÐµÑÑÐ½Ð°Ñ Ð¸Ð´ÐµÐ¼Ð¿Ð¾ÑÐµÐ½ÑÐ½Ð¾ÑÑÑ\n\nÐÑ Ð¾Ð´ Ð¾Ð´Ð¸Ð½Â â POST /api/v1/ingest/stocks Ð² app/ingest/webhook_router.py. ÐÐ½ Ð¿ÑÐ¸Ð½Ð¸Ð¼Ð°ÐµÑ snapshot (Ð¿Ð¾Ð»Ð½ÑÐ¹ ÑÑÐµÐ· ÑÐºÐ»Ð°Ð´Ð°) Ð¸ delta (ÑÐ¾ÑÐµÑÐ½ÑÐµ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ñ Ð¿Ð¾ÑÐ»Ðµ Ð¿ÑÐ¾Ð´Ð°Ð¶) Ð¾Ñ 1Ð¡, ÐÐ¾Ð¹Ð¡ÐºÐ»Ð°Ð´ Ð¸Ð»Ð¸Â CSV/FTP.\n\nÐÑÂ Ð´ÑÐ±Ð»ÐµÐ¹ Ð¿ÑÐ¸Â Ð¾Ð±ÑÑÐ²Ðµ ÑÐ²ÑÐ·Ð¸ Ð·Ð°ÑÐ¸ÑÐ°ÐµÑ Ð·Ð°Ð³Ð¾Ð»Ð¾Ð²Ð¾Ðº X-Idempotency-Key (Ð´Ð¾ _MAX_IDEMPOTENCY_KEY_LEN = 128 ÑÐ¸Ð¼Ð²Ð¾Ð»Ð¾Ð², Ð¾ÐºÐ½Ð¾ ingest_idempotency_ttl_hours = 24). Ð app/services/sync_orchestrator.py ÐºÐ»ÑÑ Ð¿ÑÐ¸Ð²ÑÐ·Ð°Ð½ ÐºÂ Ð¸ÑÑ Ð¾Ð´Ñ Ð¿Ð°ÐºÐµÑÐ°:\n\nÑÑÐ°ÑÑÑÑ\n\nÐ¿ÑÐ¸Â ÑÐµÑ Ð½Ð¸ÑÐµÑÐºÐ¾Ð¹ Ð¾ÑÐ¸Ð±ÐºÐµ\n\nÐÐ½ÑÑÑÐ¸ HTTPâÑ ÐµÐ½Ð´Ð»ÐµÑÐ° Ð½ÐµÑ Ð¿Ð¾Ñ Ð¾Ð´Ð¾Ð² Ð²Ð¾Â Ð²Ð½ÐµÑÐ½Ð¸Ðµ API: Ð²Ð°Ð»Ð¸Ð´Ð°ÑÐ¸Ñ, Ð¿ÑÐ¾Ð²ÐµÑÐºÐ° ÐºÐ»ÑÑÐ°, Ð·Ð°Ð¿Ð¸ÑÑ ÑÑÑÐ¾Ð³Ð¾ Ð¿Ð°ÐºÐµÑÐ° Ð²Â ÐÐ Ð¸ Ð¼Ð³Ð½Ð¾Ð²ÐµÐ½Ð½ÑÐ¹\n\nÐÐ³ÑÐµÐ³Ð°ÑÐ¸Ñ N â 1 , ÑÑÑÐ°Ñ Ð¾Ð²Ð¾Ð¹ Ð·Ð°Ð¿Ð°Ñ Ð¸ Ð´ÐµÐ»ÑÑÐ°\n\nÐ¤Ð¾Ð½Ð¾Ð²ÑÐ¹ Ð¾ÑÐºÐµÑÑÑÐ°ÑÐ¾Ñ Ð¿ÑÐ¾Ð³Ð¾Ð½ÑÐµÑ Ð¿Ð°ÐºÐµÑ ÑÐµÑÐµÐ· ÑÑÐ¸ ÑÐ°Ð³Ð°: ÑÐºÐ»Ð°Ð´ÑÐ²Ð°ÐµÑ Ð¾ÑÑÐ°ÑÐºÐ¸ ÑÂ Ð½ÐµÑÐºÐ¾Ð»ÑÐºÐ¸Ñ Ð·Ð¾Ð½ Ð¸Ð»Ð¸Â ÑÐ¸Ð»Ð¸Ð°Ð»Ð¾Ð² 1Ð¡ Ð²Â Ð¾Ð´Ð¸Ð½ ÑÐºÐ»Ð°Ð´ Ð¼Ð°ÑÐºÐµÑÐ¿Ð»ÐµÐ¹ÑÐ° (N â 1), Ð²ÑÑÐ¸ÑÐ°ÐµÑ ÑÑÑÐ°Ñ Ð¾Ð²Ð¾Ð¹ Ð·Ð°Ð¿Ð°Ñ (ÐºÐ¾Ð¼Ð¿ÐµÐ½ÑÐ¸ÑÑÑ Ð½Ð°Ð±Ð»ÑÐ´Ð°ÐµÐ¼ÑÐ¹ ~15-Ð¼Ð¸Ð½ÑÑÐ½ÑÐ¹ Ð»Ð°Ð³ Ð²Ð¸ÑÑÐ¸Ð½Ñ WB) Ð¸ ÑÑÐ¸ÑÐ°ÐµÑ Ð¼Ð¸Ð½Ð¸Ð¼Ð°Ð»ÑÐ½ÑÑ Ð´ÐµÐ»ÑÑÑ Ð¿ÑÐ¾ÑÐ¸Ð² stock_states. ÐÑÐ»Ð¸ Ð½Ð°Â ÐºÐ°ÑÐ°Ð»Ð¾Ð³Ðµ Ð¸Ð· 5â¯000Â SKU Ð¿ÑÐ¾Ð´Ð°Ð»Ð¾ÑÑ 12Â ÑÑÑÐº, ÐºÂ Ð¿Ð»Ð¾ÑÐ°Ð´ÐºÐµ ÑÐ¹Ð´ÑÑ Ð·Ð°Ð¿ÑÐ¾Ñ Ð¸Ð· 12Â ÑÐ»ÐµÐ¼ÐµÐ½ÑÐ¾Ð².\n\nSafety Circuit Breaker : Ð»Ð¾Ð²Ð¸Ð¼ Ð¼Ð°ÑÑÐ¾Ð²ÑÐµ Ð½ÑÐ»Ð¸ Ð´Ð¾Â Ð²Ð¸ÑÑÐ¸Ð½Ñ\n\nÐÑÐ»Ð¸ 1Ð¡ Ð¿ÑÐ¸ÑÐ»Ð°Ð»Ð° ÑÐ¸Ð½ÑÐ°ÐºÑÐ¸ÑÐµÑÐºÐ¸ ÑÐ¸ÑÑÑÐ¹ snapshot, Ð³Ð´Ðµ Ð¾Ð±Ð½ÑÐ»Ð¸Ð»Ð°ÑÑ Ð±Ð¾Ð»ÑÑÐ°Ñ ÑÐ°ÑÑÑ ÐºÐ°ÑÐ°Ð»Ð¾Ð³Ð°, Ð² app/services/circuit_breaker.py ÑÑÐ°Ð±Ð°ÑÑÐ²Ð°ÐµÑ SafetyCircuitBreaker. ÐÐ½ ÑÑÐ°Ð²Ð½Ð¸Ð²Ð°ÐµÑ Ð¿Ð¾ÑÑÐ¸ÑÐ°Ð½Ð½ÑÐ¹ Ð¿Ð»Ð°Ð½ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ð¹ ÑÂ Ð¿Ð¾Ð´ÑÐ²ÐµÑÐ¶Ð´ÑÐ½Ð½ÑÐ¼ ÑÐ¾ÑÑÐ¾ÑÐ½Ð¸ÐµÐ¼ ÑÐºÐ»Ð°Ð´Ð° (baseline) Ð´Ð¾Â Ð²ÑÐ·Ð¾Ð²Ð° API Ð¿Ð¾Â ÑÑÑÐ¼ Ð¿Ð¾ÑÐ¾Ð³Ð°Ð¼:\n\nÐ´Ð¾Ð»Ñ Ð°ÐºÑÐ¸Ð²Ð½ÑÑ SKU, Ð¿Ð°Ð´Ð°ÑÑÐ¸Ñ Ð²\n\nÐ¿ÑÐ¾ÑÐ°Ð´ÐºÐ° Ð¾Ð±ÑÐµÐ³Ð¾ ÐºÐ¾Ð»Ð¸ÑÐµÑÑÐ²Ð° ÑÑÑÐº Ð¿Ð¾Â ÑÐºÐ»Ð°Ð´Ñ (\n\nÐ¿Ð¾Ð»Ð½Ð¾ÑÐ° ÑÑÐµÐ·Ð° (\n\nÐÑÐ¸Â Ð¿ÑÐ¾Ð±Ð¸ÑÐ¸Ð¸ Ð»ÑÐ±Ð¾Ð³Ð¾ Ð¿Ð¾ÑÐ¾Ð³Ð° Ð¾ÑÐ¿ÑÐ°Ð²ÐºÐ° Ð²ÑÑÐ°ÑÑ. Ð¡Ð¾Ð·Ð´Ð°ÑÑÑÑ QuarantineBatch (PENDING, quarantine_ttl_min = 60 Ð¼Ð¸Ð½) ÑÐ¾ ÑÑÐ°Ð±Ð¾ÑÐ°Ð²ÑÐ¸Ð¼Ð¸ Ð¿ÑÐ°Ð²Ð¸Ð»Ð°Ð¼Ð¸ Ð¸ ÑÐ¾Ð¿-10Â Ð¾Ð±Ð½ÑÐ»ÑÐµÐ¼ÑÑ SKU, Ð²Â Telegram ÑÐ»ÐµÑÐ°ÐµÑ Ð°Ð»ÐµÑÑ ÑÂ ÐºÐ½Ð¾Ð¿ÐºÐ°Ð¼Ð¸, Ð°Â Ð²Â Web UI Ð¿Ð¾ÑÐ²Ð»ÑÐµÑÑÑ ÐºÑÐ°ÑÐ½Ð°Ñ ÐºÐ°ÑÑÐ¾ÑÐºÐ°.\n\nÐÐµÑÐµÑ Ð²Ð°Ñ Ð°Ð½Ð¾Ð¼Ð°Ð»ÑÐ½Ð¾Ð³Ð¾ ÑÑÐµÐ·Ð° Ð²Â Web UI: Ð¸Ð· 12Â Ð°ÐºÑÐ¸Ð²Ð½ÑÑ SKU Ð²Â Ð½Ð¾Ð»Ñ ÑÑ Ð¾Ð´ÑÑ 10Â (\n\n), Ð¾Ð±ÑÐ¸Ð¹ Ð¾ÑÑÐ°ÑÐ¾Ðº Ð¿Ð°Ð´Ð°ÐµÑ ÑÐ¾\n\nÐ´Ð¾\n\nÑÑ. ÐÐ¿ÐµÑÐ°ÑÐ¾Ñ Ð²Ð¸Ð´Ð¸Ñ ÑÐ¿Ð¸ÑÐ¾Ðº Ð¿Ð¾Ð·Ð¸ÑÐ¸Ð¹ Ð¸ Ð¼Ð¾Ð¶ÐµÑ Ð¾ÑÐºÐ»Ð¾Ð½Ð¸ÑÑ Ð¿Ð°ÐºÐµÑ Ð»Ð¸Ð±Ð¾ Ð¿ÑÐ¸Ð¼ÐµÐ½Ð¸ÑÑ ÐµÐ³Ð¾ Ð¿ÑÐ¸Ð½ÑÐ´Ð¸ÑÐµÐ»ÑÐ½Ð¾.\n\nÐÐ°Ð»ÑÑÐµ ÑÐµÑÐ°ÐµÑ ÑÐµÐ»Ð¾Ð²ÐµÐº: Â«ÐÑÐºÐ»Ð¾Ð½Ð¸ÑÑÂ» Ð´Ð»ÑÂ Ð±Ð¸ÑÐ¾Ð³Ð¾ ÑÑÐµÐ·Ð° Ð¸Ð»Ð¸ Â«ÐÑÐ¸Ð¼ÐµÐ½Ð¸ÑÑ Ð¿ÑÐ¸Ð½ÑÐ´Ð¸ÑÐµÐ»ÑÐ½Ð¾Â» Ð¿ÑÐ¸Â Ð¿Ð»Ð°Ð½Ð¾Ð²Ð¾Ð¹ Ð¸Ð½Ð²ÐµÐ½ÑÐ°ÑÐ¸Ð·Ð°ÑÐ¸Ð¸. ÐÐ±Ð° Ð´ÐµÐ¹ÑÑÐ²Ð¸Ñ (execute_quarantine_force_apply Ð¸ reject_quarantine) Ð¸Ð´ÑÑ Ð¿Ð¾Ð´Â Ð±Ð»Ð¾ÐºÐ¸ÑÐ¾Ð²ÐºÐ¾Ð¹ ÑÐºÐ»Ð°Ð´Ð° ÑÂ Ð¿ÑÐ¾Ð²ÐµÑÐºÐ¾Ð¹ ÑÑÐ°ÑÑÑÐ° Ð¸ TTLÂ â Ð´Ð²Ð¾Ð¹Ð½Ð¾Ð¹ ÐºÐ»Ð¸Ðº Ð²Â Telegram Ð¸Ð»Ð¸Â Ð´Ð²Ð° Ð¼ÐµÐ½ÐµÐ´Ð¶ÐµÑÐ° Ð¾Ð´Ð½Ð¾Ð²ÑÐµÐ¼ÐµÐ½Ð½Ð¾ Ð¿ÑÐ¾ÑÑÐ¾ Ð¿Ð¾Ð»ÑÑÐ°Ñ QuarantineExpiredError / QuarantineStateError.\n\nÐÐ¾Ð½ÐºÐ¸ Ð´Ð°Ð½Ð½ÑÑ Ð¸ ACTIVE_QUARANTINE_LOCK\n\nÐÐµÑÐ²Ð°Ñ Ð²ÐµÑÑÐ¸Ñ ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½Ð° ÑÐ°Ð·Ð²Ð°Ð»Ð¸Ð»Ð°ÑÑ Ð½Ð°Â Ð¿ÐµÑÐ²Ð¾Ð¼Â Ð¶Ðµ ÑÐµÑÑÐµ ÑÂ Ð¿ÐµÑÐµÐºÑÑÐ²Ð°ÑÑÐ¸Ð¼Ð¸ÑÑ Ð¿Ð°ÐºÐµÑÐ°Ð¼Ð¸. Ð 10:00 Ð±Ð¸ÑÑÐ¹ snapshot (80% Ð½ÑÐ»ÐµÐ¹) Ð¾ÑÐºÑÑÐ²Ð°ÐµÑ ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½ PENDING Ð¸ ÑÐ¿Ð°ÑÐ°ÐµÑ Ð²Ð¸ÑÑÐ¸Ð½Ñ. Ð 10:02, Ð¿Ð¾ÐºÐ° Ð°Ð´Ð¼Ð¸Ð½ ÑÐ¸ÑÐ°ÐµÑ Telegram, Ð¿ÑÐ¾Ñ Ð¾Ð´Ð¸Ñ Ð¾Ð±ÑÑÐ½Ð°Ñ Ð¿ÑÐ¾Ð´Ð°Ð¶Ð°Â â 1Ð¡ ÑÐ»ÑÑ delta (-1 ÑÑ. Ð¿Ð¾Â Ð¾Ð´Ð½Ð¾Ð¼Ñ SKU). Ð§ÐµÑÐµÐ· Ð¿Ð¾ÑÐ¾Ð³ MAX_ZERO_DROP_RATIO Ð¾Ð½Ð° Ð¿ÑÐ¾Ð»ÐµÑÐ°ÐµÑ ÑÐ¾ ÑÐ²Ð¸ÑÑÐ¾Ð¼.\n\nÐÑÐ¾Ð¿ÑÑÑÐ¸ÑÑ ÑÐ°ÐºÑÑ Ð´ÐµÐ»ÑÑÑ Ð½Ð°Â Ð²Ð¸ÑÑÐ¸Ð½Ñ Ð¿Ð¾Ð²ÐµÑÑ Ð¾ÑÐºÑÑÑÐ¾Ð³Ð¾ ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½Ð°Â â Ð·Ð½Ð°ÑÐ¸Ñ Ð½Ð°ÐºÐ°ÑÐ¸ÑÑ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ðµ Ð½Ð°Â Ð½ÐµÐ´Ð¾ÑÑÐ¾Ð²ÐµÑÐ½Ð¾Ðµ ÑÐ¾ÑÑÐ¾ÑÐ½Ð¸Ðµ; Ð·Ð°ÐºÑÑÑÑ ÐµÑ ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½Â â Ð¿Ð¾Ð·Ð²Ð¾Ð»Ð¸ÑÑ Ð¾Ð´Ð½Ð¾Ð¹ Ð¿ÑÐ¾Ð´Ð°Ð¶Ðµ Ð¿ÑÐ¾Ð±Ð¸ÑÑ Ð·Ð°ÑÐ¸ÑÑ. ÐÐ¾ÑÑÐ¾Ð¼Ñ Ð² check_and_quarantine() Ð·Ð°Ð»Ð¾Ð¶ÐµÐ½Ð¾ Ð°ÑÐ¸Ð¼Ð¼ÐµÑÑÐ¸ÑÐ½Ð¾Ðµ Ð¿ÑÐ°Ð²Ð¸Ð»Ð¾:\n\nÐ¿ÑÐ¸ÑÑÐ» Ð²Ð°Ð»Ð¸Ð´Ð½ÑÐ¹ Ð¿Ð¾Ð»Ð½ÑÐ¹\n\nÐ¿ÑÐ¸ÑÐ»Ð° ÑÐ°ÑÑÐ¸ÑÐ½Ð°Ñ\n\nÐ¥ÑÐ¾Ð½Ð¾Ð»Ð¾Ð³Ð¸Ñ Ð³Ð¾Ð½ÐºÐ¸: Ð²\n\nÐ±Ð¸ÑÑÐ¹\n\nÐ¾ÑÐºÑÑÐ²Ð°ÐµÑ ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½, Ð²\n\nÑÐ²ÐµÐ¶Ð°Ñ\n\nÑÐ¿Ð¸ÑÐ°ÐµÑÑÑ Ð²\n\nÐ´Ð¾Â ÑÐ²Ð½Ð¾Ð³Ð¾ ÑÐµÑÐµÐ½Ð¸Ñ Ð¾Ð¿ÐµÑÐ°ÑÐ¾ÑÐ° Ð¸Ð»Ð¸Â Ð½Ð¾Ð²Ð¾Ð³Ð¾ Ð²Ð°Ð»Ð¸Ð´Ð½Ð¾Ð³Ð¾\n\n.\n\nÐÑÂ Ð¿Ð°ÑÐ°Ð»Ð»ÐµÐ»ÑÐ½ÑÑ Ð´ÑÐ±Ð»ÐµÐ¹ Ð¿Ð¾ X-Idempotency-Key Ð¸ Ð¾Ð´Ð½Ð¾Ð²ÑÐµÐ¼ÐµÐ½Ð½ÑÑ ÐºÐ»Ð¸ÐºÐ¾Ð² Â«ÐÑÐ¸Ð¼ÐµÐ½Ð¸ÑÑ / ÐÑÐºÐ»Ð¾Ð½Ð¸ÑÑÂ» ÑÐ¿Ð°ÑÐ°ÑÑ UNIQUEâÐ¾Ð³ÑÐ°Ð½Ð¸ÑÐµÐ½Ð¸Ñ ÐÐ Ð¸ Ð±Ð»Ð¾ÐºÐ¸ÑÐ¾Ð²ÐºÐ° ÑÐºÐ»Ð°Ð´Ð°. ÐÂ Ð¾Ð´Ð½Ð¾Ð¿ÑÐ¾ÑÐµÑÑÐ½Ð¾Ð¼ ÐºÐ¾Ð½ÑÐµÐ¹Ð½ÐµÑÐµ (1Â worker, 79Â MiB RAM) ÑÑÐ¾ perâwarehouse asyncio.Lock; Ð¿ÑÐ¸Â Ð¼Ð°ÑÑÑÐ°Ð±Ð¸ÑÐ¾Ð²Ð°Ð½Ð¸Ð¸ Ð½Ð°Â Ð½ÐµÑÐºÐ¾Ð»ÑÐºÐ¾ Ð²Ð¾ÑÐºÐµÑÐ¾Ð² Ð±Ð»Ð¾ÐºÐ¸ÑÐ¾Ð²ÐºÐ° Ð¿ÐµÑÐµÐµÐ·Ð¶Ð°ÐµÑ Ð½Ð° pg_advisory_xact_lock Ð²Â PostgreSQL.\n\nÐÐ¸Ð¶ÐµÂ â ÑÐµÐ°Ð»ÑÐ½ÑÐ¹ Ð¼ÐµÑÐ¾Ð´ check_and_quarantine() Ð¸Ð· app/services/circuit_breaker.py (ÑÐ±ÑÐ°Ð½Ñ ÑÐ¾Ð»ÑÐºÐ¾ ÑÑÐ¸ Ð²ÑÐ·Ð¾Ð²Ð° ÑÑÑÑÐºÑÑÑÐ¸ÑÐ¾Ð²Ð°Ð½Ð½Ð¾Ð³Ð¾ Ð»Ð¾Ð³Ð¸ÑÐ¾Ð²Ð°Ð½Ð¸Ñ).\n\nPython\n\nÐÐ²Ð° Ð²Ð°Ð¶Ð½ÑÑ Ð½ÑÐ°Ð½ÑÐ° Ð²Â ÑÑÐ¾Ð¼ ÐºÐ¾Ð´Ðµ:\n\nÐÂ ÑÐ°Ð¼Ð¾Ð¼ Ð½Ð°ÑÐ°Ð»Ðµ\n\nÐÐ¿ÐµÑÐ°ÑÐ¾ÑÑÐºÐ¸Ðµ\n\nÐ¡Ð²ÐµÑÐºÐ° Ð´ÑÐµÐ¹ÑÐ°, Ð¿ÑÐ¾Ð³ÑÐµÐ² Ð² DRY_RUN Ð¸ Ñ Ð°Ð¾ÑâÐ¿Ð¾Ð»Ð¸Ð³Ð¾Ð½\n\nÐ£ÑÐ¿ÐµÑÐ½ÑÐ¹ 204 Ð¾ÑÂ WB Ð¸Ð»Ð¸ 200 Ð¾ÑÂ Ozon Ð½ÐµÂ Ð³Ð°ÑÐ°Ð½ÑÐ¸ÑÑÐµÑ, ÑÑÐ¾Â ÑÐµÑÐµÐ· ÑÐ°Ñ Ð½Ð°Â Ð²Ð¸ÑÑÐ¸Ð½Ðµ Ð¾ÑÑÐ°Ð½ÐµÑÑÑ ÑÐ°Â Ð¶Ðµ ÑÐ¸ÑÑÐ°: Ð¼ÐµÐ½ÐµÐ´Ð¶ÐµÑ Ð¿Ð¾Ð¿ÑÐ°Ð²Ð¸Ð» Ð¾ÑÑÐ°ÑÐ¾Ðº ÑÑÐºÐ°Ð¼Ð¸ Ð²Â ÐÐ, Ð½Ð°Â Ozon Ð¾ÑÐºÐ°ÑÐ¸Ð»Ð°ÑÑ Ð¾ÑÐ¼ÐµÐ½Ð°, Ð·Ð°Ð²Ð¸Ñ ÑÐµÐ·ÐµÑÐ² ÑÐ±Ð¾ÑÐºÐ¸. ÐÐ°Â ÑÐ¸Ñ Ð¸Ð¼ Ð´ÑÐµÐ¹ÑÐ¾Ð¼ Ð² app/services/sync_orchestrator.py ÑÐ»ÐµÐ´Ð¸Ñ ÑÐ¾Ð½Ð¾Ð²Ð°Ñ Ð·Ð°Ð´Ð°ÑÐ° reconcile_stocks().\n\nÐÐ½Ð° Ð²ÑÑÐ¸ÑÑÐ²Ð°ÐµÑ Ð¶Ð¸Ð²ÑÐµ Ð¾ÑÑÐ°ÑÐºÐ¸ ÑÂ Ð¿Ð»Ð¾ÑÐ°Ð´Ð¾Ðº Ð¸ Ð¾Ð±Ð½Ð¾Ð²Ð»ÑÐµÑ mp_free_qty, mp_reserved_qty Ð¸ last_reconciled_at (ÑÐ°Ð·Ð´ÐµÐ»ÐµÐ½Ð¸Ðµ ÑÐ²Ð¾Ð±Ð¾Ð´Ð½Ð¾Ð³Ð¾ Ð¾ÑÑÐ°ÑÐºÐ° Ð¸ ÑÐµÐ·ÐµÑÐ²Ð° Ð½ÐµÂ Ð´Ð°ÑÑ Ð¿ÐµÑÐµÐ¿ÑÑÐ°ÑÑ Ð´ÑÐµÐ¹Ñ ÑÐ¾ ÑÐ±Ð¾ÑÐºÐ¾Ð¹ Ð·Ð°ÐºÐ°Ð·Ð°). ÐÐ°Ð¿ÑÑÐ¼ÑÑ Ð²Â Ð¾Ð±Ñ Ð¾Ð´ Ð·Ð°ÑÐ¸ÑÑ ÑÐ²ÐµÑÐºÐ° Ð½Ð¸ÑÐµÐ³Ð¾ Ð½ÐµÂ Ð¿ÑÑÐ¸Ñ: ÐµÑÐ»Ð¸ last_confirmed_qty != free_qty, Ð¾Ð±Ð½Ð¾Ð²Ð»ÑÐµÑÑÑ Ð¿Ð¾Ð´ÑÐ²ÐµÑÐ¶Ð´ÑÐ½Ð½ÑÐ¹ Ð¾ÑÑÐ°ÑÐ¾Ðº, Ð¸ Ð¿ÑÐ¸Â ÑÐ°ÑÑ Ð¾Ð¶Ð´ÐµÐ½Ð¸Ð¸ Ñ last_calculated_qty Ð¿Ð¾Ð·Ð¸ÑÐ¸Ñ Ð¿Ð¾Ð»ÑÑÐ°ÐµÑ ÑÑÐ°ÑÑÑ PENDING (StockSyncItemStatus.PENDING), ÑÑÐ¾Ð±Ñ ÑÑÐ°ÑÐ½Ð¾ Ð²ÑÑÐ¾Ð²Ð½ÑÑÑÑÑ ÑÐµÑÐµÐ· SafetyCircuitBreaker.\n\nÐÐ»ÑÂ Ð·Ð°Ð¿Ð°ÑÐ° Ð¿ÑÐ¾ÑÐ½Ð¾ÑÑÐ¸ Ð·Ð°Ð»Ð¾Ð¶ÐµÐ½Ñ ÐµÑÑ ÑÑÐ¸ Ð¼ÐµÑ Ð°Ð½Ð¸ÐºÐ¸:\n\nÐÐ·Ð¾Ð»ÑÑÐ¸Ñ ÐºÐ°Ð±Ð¸Ð½ÐµÑÐ¾Ð².ÐÑÐ¸Ð±ÐºÐ¸401/406/429/5xxÐ²Â Ð¾Ð´Ð½Ð¾Ð¼ ÐºÐ°Ð±Ð¸Ð½ÐµÑÐµ Ð¾ÑÐ¿ÑÐ°Ð²Ð»ÑÑÑ Ð²Â backoff ÑÐ¾Ð»ÑÐºÐ¾ ÐµÐ³Ð¾, Ð½ÐµÂ ÑÐ¾ÑÐ¼Ð¾Ð·Ñ Ð¾ÑÑÐ°Ð»ÑÐ½ÑÐµ ÑÑÐ»Ð¸ÑÐ°; Ð²Ð½ÑÑÑÐ¸ Ð¾Ð´Ð½Ð¾Ð³Ð¾ ÑÐºÐ»Ð°Ð´Ð° Ð±Ð°ÑÑÐ¸ ÑÑÑÐ¾Ð³Ð¾ ÑÐµÑÐ¸Ð°Ð»Ð¸Ð·Ð¾Ð²Ð°Ð½Ñ.\n\nÐÐµÑÐµÐºÑÐ¾Ñ ÑÐ¸ÑÐ¸Ð½Ñstale_snapshot.ÐÑÐ»Ð¸ Ð² 1Ð¡ Ð¼Ð¾Ð»ÑÐ° ÑÐ¼ÐµÑÐ»Ð¾ ÑÐµÐ³Ð»Ð°Ð¼ÐµÐ½ÑÐ½Ð¾Ðµ Ð·Ð°Ð´Ð°Ð½Ð¸Ðµ, ÑÐ»ÑÐ· ÑÐ°Ð¼ Ð¿Ð¾Ð´Ð½Ð¸Ð¼ÐµÑ ÑÑÐµÐ²Ð¾Ð³Ñ.\n\nÐ¡ÑÑÐºÐ¸ Ð²DRY_RUN_MODE=true.ÐÐµÑÐµÐ´ Ð±Ð¾ÐµÐ¼ Ð²ÐµÑÑ ÐºÐ¾Ð½Ð²ÐµÐ¹ÐµÑ 24Â ÑÐ°ÑÐ° ÐºÑÑÑÐ¸ÑÑÑ Ð½Ð°Â Ð¶Ð¸Ð²ÑÑ Ð¿Ð°ÐºÐµÑÐ°Ñ Ð¾Ñ 1Ð¡ ÑÂ Ð°Ð³ÑÐµÐ³Ð°ÑÐ¸ÐµÐ¹, ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½Ð¾Ð¼ Ð¸ Ð°Ð»ÐµÑÑÐ°Ð¼Ð¸, Ð½Ð¾Â ÑÂ Ð·Ð°Ð¿ÑÐµÑÐ¾Ð¼ Ð½Ð°Â Ð¼ÑÑÐ¸ÑÑÑÑÐ¸Ðµ Ð·Ð°Ð¿ÑÐ¾ÑÑ ÐºÂ WB Ð¸ OzonÂ â Ð·Ð°Â ÑÑÑÐºÐ¸ Ð±ÐµÐ·Â ÑÐ¸ÑÐºÐ° Ð²ÑÐ¿Ð»ÑÐ²Ð°ÑÑ Ð´ÑÐ±Ð»Ð¸ Ð±Ð°ÑÐºÐ¾Ð´Ð¾Ð², Ð½ÐµÑ Ð²Ð°ÑÐºÐ°'ÐÐ¾Ð½ÑÐµÐ½Ñ'Ð¸ ÑÐ»Ð¸ÑÐºÐ¾Ð¼ ÑÐµÐ·ÐºÐ¸Ðµ Ð¿Ð¾ÑÐ¾Ð³Ð¸.\n\nÐÐµÑÐµÐ´ ÑÐµÐ»Ð¸Ð·Ð¾Ð¼ v3Â ÐºÐ¾Ð´Ð¾Ð²Ð°Ñ Ð±Ð°Ð·Ð° Ð¿ÑÐ¾ÑÐ»Ð° mypy --strict, 136+ Ð°Ð²ÑÐ¾ÑÐµÑÑÐ¾Ð² Ð¸ Ñ Ð°Ð¾ÑâÐ¿Ð¾Ð»Ð¸Ð³Ð¾Ð½: SIGKILL ÐºÐ¾Ð½ÑÐµÐ¹Ð½ÐµÑÐ° Ð¿Ð¾ÑÑÐµÐ´Ð¸ ÑÐ°Ð·Ð±Ð¾ÑÐ° Ð¾ÑÐµÑÐµÐ´Ð¸ (Ñ Ð¿ÑÐ¾Ð²ÐµÑÐºÐ¾Ð¹ Ð²Ð¾ÑÑÑÐ°Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ñ PerPairCooldownTracker), Ð¸Ð½ÑÐµÐºÑÐ¸Ñ Ð±Ð¸ÑÑÑ ÑÑÐµÐ·Ð¾Ð² Ð¸ Ð³Ð¾Ð½ÐºÐ¸ snapshot â delta, ÑÐ¼ÑÐ»ÑÑÐ¸Ñ stale_snapshot, Ð°Â ÑÐ°ÐºÐ¶Ðµ Ð¾Ð±Ðµ Ð¿Ð¾Ð´Ð´ÐµÑÐ¶Ð¸Ð²Ð°ÐµÐ¼ÑÐµ ÐÐÂ â Ð¿ÑÐ¾Ð´Ð°ÐºÑÐ½ Ð½Ð°Â PostgreSQL 16Â Ð¸ SQLite Restore Drill.\n\nÐÐ¾Â Ð¿Ð°Ð¼ÑÑÐ¸ ÑÐµÐ»Ð¸Ð»ÑÑ Ð²Â Ð¼Ð¸Ð½Ð¸Ð¼Ð°Ð»ÑÐ½ÑÐ¹ VPS Ð±ÐµÐ·Â JVM, RabbitMQ Ð¸ Kafka. ÐÐ¾Ñ ÑÑÐµÐ· docker stats --no-stream:\n\n:\n\nÐ·Ð°Ð½Ð¸Ð¼Ð°ÐµÑ ÑÐ¾Ð²Ð½Ð¾\n\nÐ¸Ð·Â Ð»Ð¸Ð¼Ð¸ÑÐ°\n\n(\n\n) Ð¿ÑÐ¸Â Ð½Ð°Ð³ÑÑÐ·ÐºÐµ Ð½Ð°Â CPU\n\n(ÑÐ°Ð±Ð¾ÑÐ¸Ð¹ ÐºÐ¾ÑÐ¸Ð´Ð¾Ñ\n\n).\n\nÐÐ¾Ð³Ð´Ð° Ð¾ÑÐ´ÐµÐ»ÑÐ½ÑÐ¹ ÑÐ»ÑÐ· Ð²Ð¾Ð¾Ð±ÑÐµ Ð½ÐµÂ Ð½ÑÐ¶ÐµÐ½\n\nÐÑÐ´ÐµÐ»ÑÐ½ÑÐ¹ ÐºÐ¾Ð½ÑÐµÐ¹Ð½ÐµÑ Ð½ÑÐ¶ÐµÐ½ Ð½ÐµÂ Ð²ÑÐµÐ¼. ÐÑÐ»Ð¸ ÑÂ Ð¼Ð°Ð³Ð°Ð·Ð¸Ð½Ð° Ð¾Ð´Ð¸Ð½ ÐºÐ°Ð±Ð¸Ð½ÐµÑ WB Ð¸Ð»Ð¸Â Ozon, Ð´Ð¾ 300â500Â SKU, Ð½ÐµÑ Ð°Ð³ÑÐµÐ³Ð°ÑÐ¸Ð¸ N â 1, Ð°Â Ð²ÑÐ³ÑÑÐ·ÐºÐ° ÑÐ°Ð· Ð² 15Â Ð¼Ð¸Ð½ÑÑ Ð½ÐµÂ Ð¼ÐµÑÐ°ÐµÑ ÑÐ°Ð±Ð¾ÑÐµ 1Ð¡Â â Ð²ÑÐ½Ð¾ÑÐ¸ÑÑ Ð¾Ð±Ð¼ÐµÐ½ Ð¸Ð·Ð±ÑÑÐ¾ÑÐ½Ð¾, Ñ Ð²Ð°ÑÐ¸Ñ Ð²ÑÑÑÐ¾ÐµÐ½Ð½Ð¾Ð³Ð¾ Ð¼Ð¾Ð´ÑÐ»Ñ ÑÑÑÑÐºÐ¸ Ð¸Ð»Ð¸Â Ð¿ÑÐ¾ÑÑÐ¾Ð³Ð¾ ÑÐºÑÐ¸Ð¿ÑÐ°.\n\nÐ¨Ð»ÑÐ· Ð½Ð°ÑÐ¸Ð½Ð°ÐµÑ Ð¾ÐºÑÐ¿Ð°ÑÑ Ð¿Ð¾Ð´Ð´ÐµÑÐ¶ÐºÑ ÑÐ°Ð¼, Ð³Ð´Ðµ Ð¿Ð¾ÑÐ²Ð»ÑÑÑÑÑ ÑÑÑÑÑÐ¸ SKU, Ð½ÐµÑÐºÐ¾Ð»ÑÐºÐ¾ ÐºÐ°Ð±Ð¸Ð½ÐµÑÐ¾Ð², ÑÐ¼ÐµÑÐ°Ð½Ð½ÑÐµ ÑÑ ÐµÐ¼Ñ FBS/DBS/rFBS Ð¸ Ð¾ÑÑÑÐ¸Ð¼Ð°Ñ ÑÐµÐ½Ð° Ð¿ÑÐ¾ÑÑÐ¾Ñ Ð¾ÑÂ ÑÐ±Ð¾Ð¹Ð½Ð¾Ð³Ð¾ ÑÑÐµÐ·Ð°. ÐÑÐ¸Â ÑÑÐ¾Ð¼ ÑÐ°Ð¼ Ð½Ð°Ð±Ð¾Ñ Ð¿Ð°ÑÑÐµÑÐ½Ð¾Ð²Â â Ð±ÑÑÑÑÑÐ¹ 202 Accepted ÑÂ Ð¾ÑÐ²Ð¾Ð±Ð¾Ð¶Ð´Ð°ÐµÐ¼ÑÐ¼ Ð¿ÑÐ¸Â ÑÐ±Ð¾Ðµ X-Idempotency-Key, Ð¼Ð¸Ð½Ð¸Ð¼Ð°Ð»ÑÐ½ÑÐµ Ð´ÐµÐ»ÑÑÑ ÑÐ¾ ÑÑÑÐ°Ñ Ð¾Ð²ÑÐ¼ Ð·Ð°Ð¿Ð°ÑÐ¾Ð¼, ÐºÐ°ÑÐ°Ð½ÑÐ¸Ð½ Ñ ACTIVE_QUARANTINE_LOCK Ð¸ ÑÐ¾Ð½Ð¾Ð²ÑÐ¹ reconcileÂ â Ð½Ð¸ÐºÐ°Ðº Ð½ÐµÂ Ð¿ÑÐ¸Ð²ÑÐ·Ð°Ð½ ÐºÂ Python Ð¸ Ð¿ÐµÑÐµÐ½Ð¾ÑÐ¸ÑÑÑ Ð½Ð°Â Ð»ÑÐ±Ð¾Ð¹ ÑÑÐµÐº.\n\nÐÐ½ÑÐµÑÐµÑÐ½Ð¾ ÑÐ·Ð½Ð°ÑÑ Ð²Ð°Ñ Ð¾Ð¿ÑÑ Ð²Â ÐºÐ¾Ð¼Ð¼ÐµÐ½ÑÐ°ÑÐ¸ÑÑ : ÐºÐ°ÐºÂ Ð²Ñ Ð²Â Ð¿ÑÐ¾Ð´Ðµ Ð»Ð¾Ð²Ð¸ÑÐµ Ð±Ð¸ÑÑÐµ Ð½ÑÐ»ÐµÐ²ÑÐµ Ð²ÑÐ³ÑÑÐ·ÐºÐ¸ Ð¸Ð· 1Ð¡/ERP Ð´Ð¾Â Ð¾ÑÐ¿ÑÐ°Ð²ÐºÐ¸ Ð½Ð°Â Ð²Ð¸ÑÑÐ¸Ð½Ñ Ð¸ ÐºÐ°ÐºÂ ÑÐ°Ð·Ð²ÐµÐ»Ð¸ ÑÐ²ÑÐ·ÐºÑ Ð±Ð°ÑÐºÐ¾Ð´Ð¾Ð² ÑÂ Ð½Ð¾Ð²ÑÐ¼ chrtId Ð½Ð°Â ÐºÐ°Ð±Ð¸Ð½ÐµÑÐ°Ñ ÑÂ Ð¸ÑÑÐ¾ÑÐ¸ÑÐµÑÐºÐ¸Ð¼Ð¸ Ð´ÑÐ±Ð»ÑÐ¼Ð¸?",
+      "images": [
+        "https://habrastorage.org/extt/62/78/b7/6278b7710e54b61243996d65fc70e5ea.jpeg",
+        "https://habrastorage.org/r/w1560/extt/a1/a5/c0/a1a5c0cf4472a8823559d99ae14d6dec.png",
+        "https://habrastorage.org/r/w1560/extt/e8/53/a1/e853a19e4e3dd0c591f217a20b297367.png",
+        "https://habrastorage.org/r/w1560/extt/49/b5/b1/49b5b11f8589b6c94dfbd0dbc2dcef53.png",
+        "https://habrastorage.org/r/w1560/extt/32/43/5e/32435ea5f0e7995247d3f8eafe2da24d.png"
       ]
     },
     {
@@ -99,7 +144,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/CN8vew7PzBYdZhb7VVnU33NZv-NiroWhr4ln-Poib-ExXlNOMDX12L9BNj5MO63PJmX7MsziLuJcbeZxXMFNUiTLk0swvvd9MHCWB2QsQsqVEjd9Ecx2rMwDVQSM9--Z--FWwWy4_qdAaYJZJwE3OojSkCjX-cbVvLu4xgxeyQMqAh5oGvpb12v_fwcMO_7XHg0ceuCwns15ee5che6p6NCLFH0Pw2v7v-cjFJs9D3ag_n0npgfj4Uo5bLyt3T1ZKCV0T6Fx3ipr1vkkJ-RJ73_pZhoqrgFBkraCpQ-K-Px37DXD_61ZzkwWRcwLBJMuaArEYQRCyaGkNI_e3yOrWA.jpg"
+        "https://cdn4.telesco.pe/file/mh7gajvKE-v2hYKwgfyaRW7nycMdyi7po1gzmOrzgctGX4vKFFFm59rZ4UOTiVnuxm9919CZybQhPJWt6emVKKmum6OKPzYrEc6pEqL7cChx4e5rDLupoLBAxyfPGK9hSaJaoOQMNBNlz166VR4Bjqz5IHO-aXobURqYEd8OhsyscTOydRB9Yzy-MWzXI64-ZoeLBq3LOfeCw0gsvUw24vCTwybVzJG_53ndFPc9Z56nrVJ-ijKzsWlCJ1WVi1irkRwKPBdTIQtL4OdAzq1ugl7cwKIlrUDaV2uT9_5GpxIztj1M2EPgyvWOM9WRw6L2HuJZTxLL2XEUnFCHh7e1Mw.jpg"
       ]
     },
     {
@@ -112,7 +157,7 @@
       "content": "А вот куртка для студента: как поступить, если на пакете остался старый стикер?\n\nПравильный ответ: 👎 Нет, нельзя оставлять несколько штрихкодов на упаковке товара — так он может не дойти до получателя.\n\nПри приёмке доставки в WB Track нужно удалить или полностью закрыть старые штрихкоды и наклейки, чтобы они не мешали сортировке. На упаковке оставляйте только актуальный ШК доставки.",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/PxCRuseoL3UElMv9kf9NcUHi3cVFvgWHSBM-ndaAUdl0OQ8ERt9su_9s2U5nzxeadwXn10kz94-AJPhKvmd73dS85P67LZuPCgRe0gEeAi9ZjoIMQI2chs4_Ksr7ausVEwjX-x4K4fbKQg5J2_FGz61H7DUw6E7WuTkfZxOlsuvSog-Skuhh5XlMTtr8IQ29Tk5-ATuPLduNGzeT2F1RkoxEulzJ6uQtlCi02hctnAdYAi0_Y8GqcfPlgg-24SwpPIFK6NK2NvFozH4OLWlEQJfBemPjAAUOxy9s_8zXVguBCw0leuXM0auq1CZtSdCRTKyUu3SEk66yws9Z6ulNzw.jpg"
+        "https://cdn4.telesco.pe/file/li8imOI8USqWNXpzsT8FNefrPKrr3KLIFP55rHBvTdEVqbHaogcu9wGHrEKC_eTm5ZgZrz6-YmhLGP3829kRqS6B-dvmAIogZXOnmRhA0hEeg0RTqMDSezOOxFoz9B6zwUw48eW8fWpIeI_6RGihEwu22OepktN2GQgj_G_hDyjGn1Ou6qRyBp6tGFx3gQHyR8-AGMFIn3Pmsgb0Zu926Ous-DeMkgCk-uyEy9z98oiy2Td-EV0NZkVRxCx4Tm0AcGe_SVlPuN59GeYlOOlDlIxbt29Q6RSEjvJfsCEL5kkIT2iRQgnqGxZD9p_WG5Z3XP9hYLvG4l-p1rAPKl4L9g.jpg"
       ]
     },
     {
@@ -125,7 +170,7 @@
       "content": "🔥 Доплаты 2500 ₽ в день и отмена штрафов за захламлённость\n\nХотим поддержать все пункты выдачи во время новогоднего ажиотажа, когда заказов особенно много. Рассказываем про два решения. \n\n✅Доплата 2500 ₽ в день за быструю приёмку отправлений\nС 16 по 31 декабря включительно будем платить 2500 ₽ в день всем пунктам выдачи, которые получают больше 600 товаров в день и успевают принять их все в этот же день до 23:59.  \n\nСуммарно за декабрь можно получить доплату до 40 000 ₽. Деньги за дни, когда вы успели принять товары, будем отправлять так: \n🔵за 16–24 декабря — выплаты придут с вознаграждением в январе;\n🔵за 25–31 декабря — доплату отправим в феврале.\n\nЕсли в какой-то из дней не успеете принять все товары, то выплат за следующие не лишитесь — мы считаем только дни, когда вы всё успели. \n\nЧтобы быстрее принимать товары и получать доплату, советуем выводить дополнительных сотрудников — с бонусной выплаты сможете оплатить их работу. \n\nПример. В 18:00 курьер привёз вам перевозку на 650 отправлений. Вы закончили приёмку всех 650 товаров в 23:00, мы это фиксируем и начисляем вам дополнительные 2500 ₽. На таймер приёмки в таком случае можно не ориентироваться — главное, принять товары в день доставки. \n\n✅Отменяем штрафы по захламлённости ПВЗ на декабрь\nС 16 по 31 декабря включительно не будем выставлять штрафы за захламлённость. Претензии, которые появились с 1 по 15 декабря, отменим и вернём за них деньги. \n\nТакже штрафы по захламлённости не будут влиять на надбавку «Высокое качество процессов» — если с 25 ноября по 16 декабря вы получили их больше 4, но остальные условия выполнили, то в ближайшие дни пересчитаем тариф и вернём надбавку 1% на январь. Штрафы, выставленные с 25 по 30 ноября включительно, технически уже не отменить, но из расчёта надбавки их тоже уберём.\n\nНесмотря на паузу по штрафам, просим вас стараться поддерживать порядок в пункте и по возможности не размещать в примерочных заказы, пустые коробки и другие предметы, чтобы они не мешали клиентам.\n\nБлагодарим каждого из вас за работу!",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/DtStCwXXJkqA3uPiolirPOgAFTdxVkIWo2uAoqHRnMWkf6-j8IMK6ZFv1bEOayjjOhu8diG3XGvG7bLapXr455STaKHqnQaVBFjQsl29__bjDFhLVyzjyyasUZ_4fH6iimLV-HZSdnBI9xt1ZF9s4inUQ5BpVYjgolxM8LbWkGQwWUAvc6E04xmNX_opmJUdsieeWaBjgq3ZSXtamLftXtQ39EmvFesqiw-1MW3WsrqBypTYGmCuaS8CcdrwOxLzXGnx_SI8meAFY3CBysOQpGmzbhatmQk4CbK2rdBVLi8kR63OK-fm86sA-fFGOQfooh9p7wQD5rHsQECGnNUEwQ.jpg"
+        "https://cdn4.telesco.pe/file/g4EimHRKRX6HNvmCWzsNL-kjMfkKNscHWg-Uta9e2SO7K1m2If0qk7aDU3pXZbDMDIS8pTPYNDdRa7CZ9fWTFbQT0_PzFfJVEo_fhhyLeLkF_8TeCevGiheMHveGBEtC7GDQQGxexOBLDD4hSHmCRsMmQpd4Na30Tjukn2bOmN6iXz8piqGWN_5vFpZjwwz0UWM1A0B7GFLx1PDyna1JtnvJSDjX5Obtniqz1mQO7X3dxQXFk5uXCWn9lPwev0hcCASNQwGKKEuTmy0MLniEvJvguhiO3TiHpkdDrHYcERLSkUULuvESF-3d1DMSPk0sLYid3ydUKRq-F-QRq0LQfg.jpg"
       ]
     },
     {
@@ -143,7 +188,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/bX7PxnGA9tYJbu50RzDy5jN7He4qkqbS-BTBgsPTCRHiJuRQJ4ELOYVYHrSkktJJO9NKhqztzwCAyZzipdNLffffsWb0W7lGUmn0UTjq6Hcf4X9JUQOU8yAKvA3-hNXpQWPeQRsAMmPkxPc2Gk-FB9rYS363UVB7XKvouljwXNh3NnF8-0gDcLm3bgv2pLwHnmB5ID6RuZo5plXQ9aE7ebGe7RvkTjwlV-WDfIRsOC1Q5Vrf0XkWE0AfyRu5khJ7_yMPHYU9fd1GmaKmXBbEv-lfh1GrPycfQ-PrSGXkgTr1FZ9lyfQtfygMo5dlBPZI3fHAcMNJUe-GVg8vi-h9fg.jpg"
+        "https://cdn4.telesco.pe/file/kg-Wr7KPRuohIKrCN1ZyJDWcZ9pU45yS7bMdQUkubMGMAU1lRfkhWXt8WpKV_5LU9eMfZ0usU_O5HV6cJUNrEYhmB9-dtRa1YQXZN3L7aB48BMVteYBgmVS836y1CvAdvx35W96xoBHPCLZk-DQObh2vwi0B-WDVC3lSyfabbO_mlkrCuWH5CUooGgzAXTbbD13Leudntlj595Tr2EzbPwveLGe3UwxyUEPQVx2xuUZCK-W9q33_4iuk9h3Zz5KDQo6w3lkrUBpO8lZyHRRaMVPrp6jQ1PuBVJHh2RD1oSOfwTX2dE6QkeKchIKuOuta1Qpf24s2tz726tzKJV4S4A.jpg"
       ]
     },
     {
@@ -165,7 +210,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/SShEwqzQg-lsuB6CfXdLKcLDCHkxtCpxz2H9gzTU5HQdShLxWtcqRnI_Z_eoNnz05gb_4Vap6EK8gTiYRCPyHTK1VEtQaXkMJSfCD2rrsq6mZ9e9-PeGg65c8-5paXIIXXy8Q2BvJCc7pNklpqsg7TSebkISUP0n3zBcFpjVnj0ESloidJhza4EQtA1iYqX8ISkDc2OuJT36bv-dELNGS7AuTGWRLKB40s14ljFv-uif0MRsjMJZGUb0lS8yjJ6i8nwgjK_-_dxZJ7uyt1gWPToFNXR2nGPKZaZDsLFt8sTcHXGh0l3HAywHfAE5oWdnQyAIUs2w6ECNrzmrBkP1Rw.jpg"
+        "https://cdn4.telesco.pe/file/OvojuZ760h7alMpXFpkHpxskZwOPWwh45fo1t5YnSZlYlgRebldOmWiUhySPeHW6Y1-xGoluADEpM3zFnWQEHIFXDh2lqzInsxmrKwF-xXFbG3QM-CCnie0MbkQm6qm1VG0JKxxDbYnUDdtDMuR2VGshsC_CCOGPCWsjIKj4aB_w687TS-5NgSJjkqR5KNuR856ZK2Gw0c6Ra-GCmzcWbihNE5iJqQjccaE6O15r1i4_9em1ZxO_z9Hjh4Ca2-6An1FhPUfrrFQW-bUBHJ2JW-8uIfEOq74lPoAtRIqWSIapMozZqFT5X-vT_mAGun0xHCi08HEHKZXxu7qhGdpqPQ.jpg"
       ]
     },
     {
@@ -312,7 +357,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/OCuG5s17oY10cK6F-AT1L60dGrAcLYtC_pcazhRHi-_MqbWJtibo_LCSpBIfjebpqTYw06v5ZB8iaCZ70O342BRPmvM5b4yBj9JMU7QzqL5aJvIabqdAIhPu3mN_RF_zbK7MOGI27bhPoJa_oYtuqccDGrYoJOeiG0giAktRzRN0a1sovP4UahEVaInKECV2cmmfDor3xzMznmX3KPCz4k5hzsFMjQUWX4ybYtLimcJ6ZGFSrzJp7rquT8K4M7FCJk8ajAOcw7yMVyikSXyX6QTOo5HsMGcH-DpPinlBnFljqE70YX5PDV8HY-zs9ap4vzjmAlGcInABXk7MjtMZbQ.jpg"
+        "https://cdn4.telesco.pe/file/OBEqtkfoQy6dkmm4_ZL4axwojnDj5iXuD5DYp0fiEhtomWfSARbot95GYvUpezlyYElTz7YUwzixpiQ_a_li2O99xTG-4P0vv3wkvXNSMrkxBRe7PgpvU6U8HXxGZc9SVBy6aenoDnMm1CPFUAPqe6fg2rJKRGviHGYSEx1mB8RRX2r2UmeojuE1-3qHmOU4tV6paaJULVtYBkpQt_T1nRufg-nyCKfRnsue7NZ-oDlpZkYDLbva922oho8k_VnHqkR7prOY7Hh_LNRZaTiO-0RsUF961RBgzsDVAoD5fMw5_zksuEwJeW0zcT8eQ5BbFjUjXPJ-6qgY2lxxGCpnwQ.jpg"
       ]
     },
     {
@@ -323,7 +368,7 @@
       "category": "Компания",
       "date": "2026-12-15T14:37:53+00:00",
       "original_url": "https://www.forbes.ru/novosti-kompaniy/574575-rwb-zapustila-avtorizaciu-po-wb-id-v-publicnyh-setah-hot-wifi",
-      "article_checked_at": "2026-12-17T14:25:56.558452+00:00"
+      "article_checked_at": "2026-12-17T19:45:00.498264+00:00"
     },
     {
       "title": "🎁 Готовим новогодние подарки для вас\n\nДекабрь — время приятных хлопот и праздничных сюрпризов. Решили добавить ещё один повод для улыбки и запустить новогодний розыгрыш.\n\n50…",
@@ -499,7 +544,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/sxYDeyb7cPslrUglwo1uO-ghF0PztbHyn5R4z7dc2VYNruYiXWa01uilrPvrI6WdLYho6ACTdTxEu2XsUNrBc4TahxNXCzpYD7PzjTX53kgKz-0T9NW0eFNYErqQGJEeMmt08Pxn3_7PKN44CRbuDnGpGI6jaDYyYeTf9Cxn6xN1OegmPA6C6dQXBi43HTN4dz4SXBT1dtlc4sVbiu8uqCmggGOmYPgoEHI4_1dZRrDFfYHs_SMfag7eoggkscGFBOiDdOayT_B83UXxr9n9QquilnvMhaZx8Qphx5XOQE_nHDQGsSho0LckZIyEtgP_B_clnUUAE9xMnlCdYMFO-Q.jpg"
+        "https://cdn4.telesco.pe/file/Z45L1af3FUFlmiQPUuiQ7XroWi7l3Q-fTTuZ7A3D-Y6VjPVbX214OEuP0hmsUCjKthqxDifozF4fY9VGFrdSsKzci9jJjwXzzQ05dRSNIF0CwMX6ahkhMtZtQChCCZCvAnah0IrUYJp7tKoFA56I9KnIkuk37yEDP1cMTrOBm9-LxCVdDgYNN1U7br8KvdoXh3uk0KNnGnYmPrtXClWxCotG9LZbBSHM6xKxboy-TFM5t-aGgByIvr8LLchzumNXB4Q8KtNS_FrCnDbL8o0hrNy1RYfLKuP_TF5JviBcKLVN-DZOckeClM7EyZ956khgjPPLoayul0Kq5XcPotKDeA.jpg"
       ]
     },
     {
@@ -521,7 +566,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/eI5bm5XHF8CtNdvjhoP8gEpvuJV5AskXbQJ3PMZ-Jj3Z22z0XsYAr-wsrzHnE4ic7W6enhVplOYofKh0IkMcTOL4XjlSEwDhr6mqV8ciT6XZ72bvYO6TYQfbGyHDMGcrvfiHi4TIlz2vY2Fc2fZot4wSK0n8FZgPoiBsYSLUFamwYa3ZDaYSPmGP7gCWOWuE9jFDVMpCj55FYfm1FwY-oyBEGSM4FbBuLnYdL57ZAczhImGReXBhsk2fmNKklEJZPkITfCak8I1dBP5GduEPhD8c-wsYjRpq-nSivaqw_KYc_GiyUs5UPpoeM_x-SBZGvahuKAXPOr5t46KgqqeExQ.jpg"
+        "https://cdn4.telesco.pe/file/VfBN6GKdxw-TRiIGR5b8jLBlzHuQeZgtp8vMuaApIIbuDL8RTeYdRv7rumvTs0STXg1Xat4rT5mbBEs2IJeZJPbEED1D5AQetly1hqM-GV6iBLl8p_6ahjPAISqrKhIpL1xTqesepmVpEYgBZBgpFFf3hoxn_GmuTrfM8_8Dg4zNiM9fENxzaa54Ob74CpSUPQityNv19cdktWebH4x1Snues1-Oih69VlHeyIEQaSAp2afZI39UO_7NVUlJ5bg_CcFf2M1c9fvQuX6NCzHdu_zPORpKCqSaJ8fS8ojOM8wJ-9VPVKOpwf3RAmRV-wlEUpaIye90v3TcPhihrI9R0g.jpg"
       ]
     },
     {
@@ -534,7 +579,7 @@
       "content": "Новая отметка «Не могу найти» для курьерских товаров\n\nТеперь вы можете поставить отметку «Не могу найти», если товар потерялся во время предсборки, проверки или выдачи курьеру. Сценарий работает так же, как при утере клиентского товара.\nПосле отметки товар получит статус «Утерян на ПВЗ», а у вас будет 48 часов, чтобы его найти. Если вы найдёте товар, срок его хранения автоматически продлится ещё на 48 часов.\n\nКак отметить утерянный товар в программе WB ПВЗ\n\nВо время предсборки: «Доставки» → карточка товара → «Не могу найти».\nВо время проверки или выдачи курьеру: отсканируйте QR код курьера, найдите товар в списке и нажмите «Не могу найти».\n\nКогда найдёте товар, просто отсканируйте его ШК\n\nПриложение распознает товар и вернёт его в список найденных. Также можно нажать «Получилось найти» в карточке товара.\n\nЧтобы найти раздел мобильном приложении: «Вернуть» → Надо найти.\nВ десктопе: «Возврат» → Надо найти.\n\nЗатем положите товар в ячейку, которую укажет программа. Клиент получит уведомление о готовности заказа и сможет забрать его сам или вызвать курьера.\n\nЕсли вы нашли товар после того, как он попал в раздел «Списанные»\n\nПодготовьте товары к отправке на склад, отсканируйте их в возвратную коробку программно, положите в коробку и передайте перевозчику, когда он приедет за товарами.\n\nНовый сценарий доступен в мобильном приложении версии 40.0 и в десктопе с  версии 1.13.0. Обновите приложения, чтобы пользоваться функцией.",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/YattSRLcQ8Uo_8WZhlP-8pE02en19ItkUTdeon-gBjtuu_2-DWjU-1-qWeqw7_iT8OuShR24qXOhyQozOtHVi8uZ5u6hgtE7fJATNMqwCzUeipg1fUpl23z0VjveGNhMerByzMonn-9Mmy4PbMWqAYV5vI4SzScFS7fxemPFyM4_Q8_AOAJ24Z5Yxsb-2FZGJBlytwEE_0mz4Vm_mmskepeSC4L0HkyubwpWFaTWQXb91UbT-9az4ykH1Aicd54CbvFwLY0UjodB8x3tpT2W-dyrNdHnG8JAlFPoY-pLGVjv4OAzLOR9iGCnDjkfwbXN8jKF5sqekAleD8hqToaKHg.jpg"
+        "https://cdn4.telesco.pe/file/rrKm2LiYf5SzgxYE6pK-MZG2ILTFdAgrd6G51-VSSif_1c5HQ4XCdNspXPsPqL2vmvBQMDx3qArMKt9r0TxB5XgyC6pmLzwoGUNyRgNebrTU8_sSfikK9SDXKfOuSBCASn7qZahNXW-hVDbHvik9xHIzHWTjcJqP-kBUdOub-bA7C04T_q2ysDLqJ8vR2PPoIvHFvAmWemFfCQd6t8OW-hzalYo3d9giuLZej8UmAFilkHXGvTWAUwmJtREWG4zdyNyqh9KhxB9HtQmQeClVqIrRC8a4eWrTpTT3fweigiAMEO7QjVoRQvfBIyQSn2Fjr_IvXhbpzpPzdjx5YhSJIw.jpg"
       ]
     },
     {
@@ -843,12 +888,12 @@
       "publisher": "https://max.ru",
       "category": "MAX",
       "date": "2026-12-14T07:00:11+00:00",
-      "article_checked_at": "2026-12-17T14:25:56.558754+00:00",
-      "original_url": "https://max.ru/wb_pvz_news_manager/AaJzWg2Kek0",
       "content": "Вебинар «Хранение товаров в ПВЗ»\n\nСегодня, 14 декабря, в 11:00 мск состоится вебинар для менеджеров ПВЗ Wildberries.\n\nПрисоединяйтесь по ссылке: https://lnk.wb.ru/j3nO9\n\nВо время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут».\n\nЕсли не получается зайти по ссылке, введите код встречи: obucheniye_dlya_novykh_sotrudnikov_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events\n\nПожалуйста, подготовьте для встречи вопросы на тему вебинара и посмотрите курс:\n\n🟣по хранению товаров в ПВЗ: https://linkwb.ru/yPiMq\n\nС 21 декабря в ПВЗ России будут принимать МП-поставки, только…\n\nВебинар «Тикеты на оспаривание: брак, подмены и зависшие ШК» Сегодня,…\n\nА вот куртка для студента: как поступить, если на пакете…\n\nТеперь оформлять доставки с помощью WB Track могут все клиенты…\n\n🎄 Продолжаем серию «Новогодняя суета с WB Track»! Посмотрите на…",
       "images": [
         "https://i.oneme.ru/i?r=BTFjO43w8Yr1OSJ4tcurq5HiMjd5HbD8g7qY3tCn93nlDfy4ePJqkr65xxKnGpLOYvo"
-      ]
+      ],
+      "original_url": "https://max.ru/wb_pvz_news_manager/AaJzWg2Kek0",
+      "article_checked_at": "2026-12-17T14:25:56.558754+00:00"
     },
     {
       "title": "Теперь мы знаем как выглядит ПВЗ #Ozon в зеленой зоне. 🤣\n\n#всякоепвзьеное\n\nНе грузятся фото и видео? Читайте нас в MAX. h ps://max.ru/pvzhelp\n\n📍Подписаться на Библиотечку ПВЗ 📒 /…",
@@ -921,7 +966,7 @@
       "publisher": "https://techora.ru",
       "category": "API",
       "date": "2026-12-13T01:30:05+00:00",
-      "article_checked_at": "2026-12-17T14:26:00.586134+00:00"
+      "article_checked_at": "2026-12-17T19:45:02.513147+00:00"
     },
     {
       "title": "Как понять поведение покупателя и улучшить карточку товара",
@@ -930,7 +975,7 @@
       "publisher": "https://sreda.rwb.ru",
       "category": "Компания",
       "date": "2026-12-13T01:25:09+00:00",
-      "article_checked_at": "2026-12-17T14:25:56.560046+00:00"
+      "article_checked_at": "2026-12-17T19:45:00.499760+00:00"
     },
     {
       "title": "Ранее мы рассказывали про наборы ёлочных игрушек для мамы. Посмотрим, получила ли мама сюрприз.\n\nПравильный ответ: 👍 Да.\n\nЧерез WB Track можно доставлять несколько вещей в одном…",
@@ -965,7 +1010,7 @@
       "publisher": "https://t-j.ru",
       "category": "ПВЗ",
       "date": "2026-12-12T11:27:09+00:00",
-      "article_checked_at": "2026-12-17T14:26:00.587440+00:00"
+      "article_checked_at": "2026-12-17T19:45:02.562270+00:00"
     },
     {
       "title": "WB ПВЗ Новости. Менеджеры",
@@ -1139,20 +1184,6 @@
       ]
     },
     {
-      "title": "WB ПВЗ Новости. Менеджеры",
-      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9UOWl6YjNlclFUelByeVNyNkVUWW1CRXZqRmlBWkQtSTNMRXFTVmVJLUZ3cTR6c0Y0aHdFQ2JZSXh4US1STndWMkJPSTdHN293ZjNTX0Zxa2t0dw?oc=5",
-      "source": "MAX",
-      "publisher": "https://max.ru",
-      "category": "MAX",
-      "date": "2026-12-11T09:55:01+00:00",
-      "content": "Тестируем новую услугу: временное хранение товаров на стеллажах ПВЗРаньше все товары после отказа, возврата, автоотмены или возврата курьером сразу отправляли на склад. Мы начинаем тест нового процесса в РФ — вместо отправки на склад, некоторые товары нужно будет разместить на стеллажах пунктов выдачи до следующего заказа.\n\nКогда другой клиент закажет этот товар, в программе появится задание на сборку, вам нужно будет подготовить и положить заказ в обычную возвратную коробку.\n\nВам не придётся решать, какой товар нужно разместить на стеллаже — программа сделает это сама\n\nТакие товары появятся в WB ПВЗ → раздел «Стеллаж» → подраздел «Подготовка». Затем они перейдут во вкладку «Раскладка» — там можно посмотреть, какие товары осталось разложить по ячейкам. На размещение товара в ячейке будет 48 часов.\n\nСпециально оборудовать ПВЗ под хранение товаров не нужноПодойдёт любой стеллаж, который снимают камеры видеонаблюдения, просто наклейте на каждую ячейку стикер с QR-кодом. Количество товаров в одной ячейке и соседство разных категорий определяйте сами — отдельных требований к этому нет.\n\nПрограмма сама следит за количеством, вам не придётся считать или проверять, сколько осталось места. Когда место закончится, новые товары автоматически перейдут из вкладки «Подготовка» в обычные возвраты.\n\nПодробнее о хранении товаров на стеллажах ПВЗ рассказали в инструкции: • десктоп-версия: https://linkwb.ru/yPiMq• мобильная версия:https://linkwb.ru/B0dF8\n\nКлиентские пакеты: основные правила работы с расходниками Выдавайте только пакеты…\n\nВебинар «Зависшие ШК» Сегодня, 11 декабря, в 11:00 мск состоится…\n\nПомните историю с дипломом, который срочно понадобился сыну для новой…\n\nЧто нового в десктоп- и мобильном приложении WB ПВЗ Мы…",
-      "images": [
-        "https://i.oneme.ru/i?r=BTFjO43w8Yr1OSJ4tcurq5Hir-19No9kuJSg7XV0bhmSKPy4ePJqkr65xxKnGpLOYvo"
-      ],
-      "original_url": "https://max.ru/wb_pvz_news_manager/AaJkhwprE9U",
-      "article_checked_at": "2026-12-12T07:43:35.620544+00:00"
-    },
-    {
       "title": "Тестируем новую услугу: временное хранение товаров на стеллажах ПВЗ\n\nРаньше все товары после отказа, возврата, автоотмены или возврата курьером сразу отправляли на склад. Мы…",
       "url": "https://t.me/wbpvzlearning/3021",
       "source": "WB ПВЗ Новости. Менеджеры",
@@ -1173,6 +1204,20 @@
       "images": [
         "https://cdn4.telesco.pe/file/nKkwqWR4GfLMIwtip7kUl5H3coAao7WGFi-PPtR2_TiTRxYZlclIlOlo1YchOeCuTa6n8zMZs0bjDxU_WcpQp5O02s33qktG3sl9NNF5z6ddpoTtcyJiu_LFdCqyGAIrFUr6lcUckBGU3fDsl81YQkiK7HeIsysJ6CQxHCVsfcq3Ak2UaW9YDLAkjEY9yYX5b_NVmPbziEaJMy-tXNB6Z5Sk4HqX4TdAzIAXWSMlu90WvPIdgWfPrJgFxIcrV4C41p_DynUS3cWcTnQfiLMRyUU80BeYQ07ikR8TMGYF6zGjCfrl9Ro-r-8KFy0F_DyMioKzx8Lq0JZjrkF29N-OUA.jpg"
       ]
+    },
+    {
+      "title": "WB ПВЗ Новости. Менеджеры",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9UOWl6YjNlclFUelByeVNyNkVUWW1CRXZqRmlBWkQtSTNMRXFTVmVJLUZ3cTR6c0Y0aHdFQ2JZSXh4US1STndWMkJPSTdHN293ZjNTX0Zxa2t0dw?oc=5",
+      "source": "MAX",
+      "publisher": "https://max.ru",
+      "category": "MAX",
+      "date": "2026-12-11T09:55:01+00:00",
+      "content": "Тестируем новую услугу: временное хранение товаров на стеллажах ПВЗРаньше все товары после отказа, возврата, автоотмены или возврата курьером сразу отправляли на склад. Мы начинаем тест нового процесса в РФ — вместо отправки на склад, некоторые товары нужно будет разместить на стеллажах пунктов выдачи до следующего заказа.\n\nКогда другой клиент закажет этот товар, в программе появится задание на сборку, вам нужно будет подготовить и положить заказ в обычную возвратную коробку.\n\nВам не придётся решать, какой товар нужно разместить на стеллаже — программа сделает это сама\n\nТакие товары появятся в WB ПВЗ → раздел «Стеллаж» → подраздел «Подготовка». Затем они перейдут во вкладку «Раскладка» — там можно посмотреть, какие товары осталось разложить по ячейкам. На размещение товара в ячейке будет 48 часов.\n\nСпециально оборудовать ПВЗ под хранение товаров не нужноПодойдёт любой стеллаж, который снимают камеры видеонаблюдения, просто наклейте на каждую ячейку стикер с QR-кодом. Количество товаров в одной ячейке и соседство разных категорий определяйте сами — отдельных требований к этому нет.\n\nПрограмма сама следит за количеством, вам не придётся считать или проверять, сколько осталось места. Когда место закончится, новые товары автоматически перейдут из вкладки «Подготовка» в обычные возвраты.\n\nПодробнее о хранении товаров на стеллажах ПВЗ рассказали в инструкции: • десктоп-версия: https://linkwb.ru/yPiMq• мобильная версия:https://linkwb.ru/B0dF8\n\nКлиентские пакеты: основные правила работы с расходниками Выдавайте только пакеты…\n\nВебинар «Зависшие ШК» Сегодня, 11 декабря, в 11:00 мск состоится…\n\nПомните историю с дипломом, который срочно понадобился сыну для новой…\n\nЧто нового в десктоп- и мобильном приложении WB ПВЗ Мы…",
+      "images": [
+        "https://i.oneme.ru/i?r=BTFjO43w8Yr1OSJ4tcurq5Hir-19No9kuJSg7XV0bhmSKPy4ePJqkr65xxKnGpLOYvo"
+      ],
+      "original_url": "https://max.ru/wb_pvz_news_manager/AaJkhwprE9U",
+      "article_checked_at": "2026-12-12T07:43:35.620544+00:00"
     },
     {
       "title": "ㅤ\n📊 Wіldberries предупреждает: не передавайте персональный токен сторонним сервисам\n\n🟣 Wіldberries выпуcтил предупреждениe для продaвцов o нeдοпуcтимοcти пepeдачи персοнальных…",
@@ -1271,7 +1316,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/vP_UrbhPU36sEY8Cvrgr3SlIxNQ17jnFVl6V1b2h1_XUykm7woQkIKqh7VCHU4XFCSXB-hMtPCixDwnuXeyrt2CLIgnslbLLKvOZpYVcB2AOxVN2cZqrQjepwCIxH7Yt0ZL59vAPZxeCB4JfKEIwVjNP3SurIVi0Xys_UdNphO03SECFfEk9Ks5UWIXjjBHQRjR3N9rRrlrB5XAhq7gUNVSr4sS0WVKbMHN2O1NLf4-4iCIoqplfh_HyE87rdakzNJtGHPC0liH3UbjKvB0ydUuu33VXwq0wWYatQtHAYnrbji5hSK5oIlDmAhm_gjQg0XFkI2Sc-xAlvpdIMaj9pQ.jpg"
+        "https://cdn4.telesco.pe/file/LztNYWSFFmuiaW4_q_4z6sAaQKfrCMZ1VkpOpbQZULvuB8qyYunCM83sAW8BeHAoFFJdrvn0atPecH1InBN-yEiYDUGWBmR7C0ynpBYWTEzykt6kAlSh5ij76ypqW13o1BIztlQJIIlB2iWwULl881UoWolQV6ajIVjPcEAiBMGpJYkndXWej7VIXKzQldh1F57UOvLEuFVW8XALCWqn6ghGDap2i-2g7_sKXsQntSgsAMV2Rh9rQ_95EO4Z1mhhXVpk3aDYY37zrNvRFKjJ2HdsWye3O6UROLzlRNbzgRaEclwPcu0DAInGFtNtSA5YTJHcz8JTjCz6KDn3saxNOQ.jpg"
       ]
     },
     {
@@ -1284,7 +1329,7 @@
       "content": "Что нового в десктоп- и мобильном приложении WB ПВЗ\n\nМы обновили программу до 1.13.0 версии в десктопе и до 0.41 в мобильной версии. В этой новости подробно расскажем про важные изменения, которые сделают ваши ежедневные задачи проще. Многие функции мы включаем в ПВЗ постепенно — если они не появятся сразу после обновления, пожалуйста, немного подождите до подключения. \n\nПодсказки для приёмки маркетплейс-коробки от перевозчика ТК\n\nЕсли вместо продавца МП-коробки привёз перевозчик транспортной компании (ТК), сканируйте все коробки из поставки. После сканирования первой коробки откроется вкладка «Поставка от ТК»: в ней будет отображаться, сколько коробок должно быть в поставке и сколько вы уже отсканировали.\n\nКогда закончите со сканированием, нажмите «Всё отсканировано», но если по какой-то причине пришлось прерваться, в разделе «Возвраты» появятся счётчик и подсказка «Завершите сканирование».\n\nПоменяли логику отправки на склад DBS-товаров \n\nЕсли продавец доставил DBS-заказ в ПВЗ, а клиент отказался от товара, подготовьте его к отправке на склад, как обычный возврат.\n\nПри этом значка «DBS» у таких товаров в разделе «Возврат» больше нет. Приложение учитывает их в счётчиках возвратов. А фильтр «Вернуть продавцу (DBS)» переименовали в «Формируется возврат (DBS)». Если отсканируете товар на другой вкладке, приложение подскажет, в какую вкладку нужно перейти и к чему подготовить товар: к возврату или к выдаче продавцу.\n\nДоработали выдачу товаров от партнёров Wildberries \n\nВо время сканирования QR-кода из магазина партнёра Wildberries, приложение предупредит, что по этому коду можно выдать только один товар. Если у клиента несколько таких заказов, попросите показать отдельный код для каждого.\n\nПри этом окно с предложением выдать эти покупки вместе с заказами Wildberries больше не будет всплывать. После выдачи приложение покажет, есть ли у клиента ещё товары, и подскажет, как их выдать:\n\n— по QR-коду из приложения Wildberries выдайте все товары из списка;\n— по кодам других магазинов выдавайте по одному товару;\n— обычные заказы Wildberries выдайте в привычном порядке.\n\nЕсли у клиента остались другие товары, прозвучит подсказка «Для клиента есть ещё товары». Её также добавили в настройки озвучки.\n\nПросьба пополнить WB Кошелёк для клиентов \n\nЕсли во время выдачи товара в WB Кошельке клиента не будет нужной суммы, программа озвучит подсказку «Пополните WB Кошелёк» — тогда клиент сразу узнает, почему оплата не проходит и пополнит баланс. Отключить эту подсказку не получится. \n\nВозможность проверки содержимого возвратной коробки перед закрытием\n\nКогда вы соберёте возвратную коробку, под кнопкой «Закрыть» появится кнопка «Проверить». Нажмите на неё → модальное окно «Отсканируйте все товары в коробке». Сканируйте в этом окне товары из коробки для дополнительной проверки.\n\nЕсли содержимое совпадает со списком, подтвердите, что проверка завершена. Но если будут расхождения, приложение покажет лишний или недостающий товар. Так вы заметите ошибку до передачи возвратов перевозчику.\n\nПроверка необязательная, в декстоп-версии эта функция включается автоматически. Чтобы она появилась в мобильной версии, откройте в приложении «Ещё» → перейдите в «Настройки» → включите «Проверка товаров перед закрытием коробки».\nЧтобы закрыть коробку без сканирования товаров, нажмите «Пропустить проверку».\n\nДобавили подсказки к ресейл-товарам\n\nПри оформлении брака приложение напомнит, что ресейл-товары уже могли быть в использовании. Сами по себе следы использования — не повод ставить отметку о браке. Ставьте её, только если товар повреждён настолько, что им нельзя пользоваться или если продавец сам не отметил такой брак в карточке товара.",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/kbI4q0CiaylOgPhvEUtd9QZnohnCnT9XFfwThtFJaaKA2HnqJjpGRM3y9eEVioXwFGeGoF70BgZ7AlHyMPTDJPEa9b2lKAk41qDtzHLi8ebJ3vKbMwulRZXIeJETia1DVWwH3-fFcZqjUCsHKIZk3-lcT3qLVYPLekchQXeRT6frKP3JbkZANCXspr7XbVHsUam0CDOYGgHoMaY1BkeSIt0lI4Ntf_jQ57Nxw7uEMruNT_bYutNW8HonOWAu0STBuI5Z5Sk1GMDTYEKB6G6kcoxnGa7nCrIB9bYKK633Ej5QAYaHAJeSM58ig8dfx3ml9rF3zz0R819m-DhkR-acEA.jpg"
+        "https://cdn4.telesco.pe/file/l2sfAZoLeopdKmxI9btTK0q-R7qqlOoBXUuMbhlOl4eUe-LT0Cp4hyKuueNopUZix8GRFevK1dvIh-lf8Sn_qjoHZiS_cckzJWuzK7PvknNgNtJ1CLLayJOzMYGfQz5N7u0e0SUr78BBIJxmgHlNHX3ptSeyPpN9cWPZNp8Yh56_PsrJ60ZS1U8w3Xj9mvAki1Mx1BzvyJUDXOkEUuejE-70DHzCxln_FfshdmPYWFZgIOdK5tRSsF8-GL-j29nu8Zb_QBCL6PDMBaw5Y9E7ClCNrErKm6p-PVGeyqICfaDhiO8zc6hTxQByKWr0I-nE-ejo98ECbKKee8-fwkMXWg.jpg"
       ]
     },
     {
@@ -1306,7 +1351,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/rmjAEth3tOAss7ubgHjKLQs4sbmiodXh59LkMGNor1U1jy9riCJ4_5T5ZDlMxYo2efeOuUtZe5VdM4c76_iD6EDG0KBf7zWJQoLhp_RqZ4As4DTpCgX-EiqY41DYc8nP0xF5HBKBso0emhlD0FS0UuBYb8G-BRP1n4zz_O128NYmOwBOEPXpTiMNVzrOlpSaRjdjLrxOg_xQ1TQPRuWncUmZRbqduExvUFZQjNZ40wPE2xinQ6YZds0B3XmrXdBo1RmpLUHKjSdgkLORcSeY2-gUe6-2wkUeGv9YM4Va9tV0EV3bYr2CojhEu3x61w9YlCVwchPDq4yBxDbG-K2BKg.jpg"
+        "https://cdn4.telesco.pe/file/q1oBpaaKIBi7JFQFXwUHJg9h0h__O3AehPwf2SQjsC3ow2kaDPYhwCX4ovWrFfwSC6lT_66Nl9X8C7kJFvJWDIC3QKkneWmygOX7HlQJJnyO_s7BIfGUBdxyqcBKcN2rIq3aUC9Qy09wfXZvqh5EdIxApTxBQ8JqDNSnpUcH-EZBjRKyiailBPwKkgoUlrmx9msbANHCsWhqucYIW_Z-DaXnr59e49UagQdPg9yhPZ89XlazGpBfhNDFRJ42xV3jGZbxvXPgXUUJwoXyxpFrHA4zQTSJdLQ02HhKaAZpDVrr73JVdOajLHL9WKlxZLCGVD4hVfvhBpCqbOkosaWg0w.jpg"
       ]
     },
     {
@@ -1319,24 +1364,6 @@
       "content": "⚡️Wildberries начала очередной этап добровольных поддерживающих выплат продавцам, чьи товары пострадали в результате атак на склады компании.\n\n-На текущем этапе выплаты получат более 30 тысяч продавцов. Каждому из них перечислят одну или две части выплаты на расчётный банковский счёт, указанный в личном кабинете WB Par ners.",
       "links": [],
       "images": []
-    },
-    {
-      "title": "Помните историю с дипломом, который срочно понадобился сыну для новой работы? Смотрим правильное решение.\n\nПравильный ответ: 👎 Нет, оригинал диплома в доставку принимать нельзя.…",
-      "url": "https://t.me/wbpvzlearning/3019",
-      "source": "WB ПВЗ Новости. Менеджеры",
-      "category": "Каналы",
-      "date": "2026-12-10T15:03:40+00:00",
-      "channel": "wbpvzlearning",
-      "content": "Помните историю с дипломом, который срочно понадобился сыну для новой работы? Смотрим правильное решение.\n\nПравильный ответ: 👎 Нет, оригинал диплома в доставку принимать нельзя. Как и другие важные личные документы: паспорта, водительские удостоверения, военные билеты и дипломы об образовании.\n\nВсегда проверяйте содержимое доставки и убеждайтесь, что в заказе нет запрещённых к транспортировке вложений. Полный список таких предметов есть в учебном центре RWB: h ps://linkwb.ru/15Cb5g",
-      "links": [
-        {
-          "url": "https://linkwb.ru/15Cb5g",
-          "text": "https://linkwb.ru/15Cb5g"
-        }
-      ],
-      "images": [
-        "https://cdn4.telesco.pe/file/L-ZwJ944KT-l1pd4p88gTfwigaoh0XRA28t-DmsAYbVqNlrnaTYNGzmw_Rz6OKCrue4PFVL08jS2nAJatb12FTsUDit8lIxR6-qYcKC4xGgAxj7MdgtDaC6ubUVBfKoXan9TxluLvG_QbXR68IF9TcyjqWVP2D_ydMGq3SNdbd_VIhQnsuW_Rx52--5WKfBuy04CWoU2K4S4JDFap_rQ2O3ddjdCNXxP9v6hqzvr659nofq2v8eItxpe1MZiNuknG0Z0D0GHqzLbsKSfpUVca9B8IwdKeY_1oM63QkhSN4ik3bU-SEcSxAUdvTALIgsWW8QGUqrs3Lcs-iPJz076AQ.jpg"
-      ]
     },
     {
       "title": "⚡️С 2027 года единственным способом верификации на российских маркетплейсах станет цифровой ID в MAX. ИсточникWildberries считает избыточной мерой введение обязательного…",
@@ -1426,7 +1453,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/HUiXQ3QtwuTjkbGb0Csbgo8fwdMZgPjAbg5AhMB6glulwmo57j30E59uQRRizLo58N8gy8M8IQHPmOrsgPPGeGdvuVixqHAViGvJoDPruPjv-4o4m2mRuyeXS9wqE_E8IGBOFRHiBSXWAlo3zqZH41QPza9gIsopFjVp3kPKqMzMYDc3QZ5Mlxs3IK6hoW0DaoTi0HeM18CeSuXaS_HsHj-RGRgk68Ir4OHaRcNCuFzhNtRpMsR-kRU20XW7qZSaWPjN93odal6gxCBvRlaG5CoNPA4KN0o0iz_-fHO4Xc4s3GU2BiNXhUHHD5p6e_tcP_e5IXdfLD41jNXj80Gxuw.jpg"
+        "https://cdn4.telesco.pe/file/U5SE4aYapJ9JIt8W1cq-pRPXPZJo4kQ_TxqmJN7Ynk_8E1ox-WAmWdkSLAmoOWr7Z2Z3cfRpluHWE5yS1tbZGqh5ejl3k2m3rj9z-Yh1jDNCErbmopsSTTeBbs84m1aYmFDzlh_P2rmXL3g9n3M6vfb3wN5WUP2f9yqsKiIIy_a7_51QhyX68xb7NEecMnbegsBaip8QtdwvirHUHJ5nu4yn7E5g6362CclmWB5KBMyiR2gxLMNn82kmJ05Ieai-H6bFv6X66lkq8FhzYVUqX8papZkeBwhnbXy9XgBGzbrcFG7FkrKcz2FpLevV4SKcuKsAeBGZ6JslH1Hh4AZLOw.jpg"
       ]
     },
     {
@@ -1463,7 +1490,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/ochLYTAorqTXplmQg-UN1hCxhOKy7t7-cBPPhmBmJpNsyR707rH3-P10dbJvXx-dX-8zqrovc2oqLhJXPyF48B07ICTEmb3gnM3A6RhYcKOhAL7krJAmeVMVULqVhKRh_iJdAlIABwAeCHrSiFDLbWRlwI___zgDeHtYHKePMQqv5vj-S_fhJEAHyfdKlZxHcrK18E0IzfxmcafScw5BYaA4bgneZWA3JkVVgrcM2bc-C__3xiT5rkFl6AeF1MCu_je6uxTvNnCB1-Z59HSwQLRtK2WtlSzaid0Hr16AKQfI86Ko_LzivZet9DM4EmHMT8BD7FbQNUZpbElM9X6J5Q.jpg"
+        "https://cdn4.telesco.pe/file/imy5tqdpgxI3YSNb9JdSP4wXZo89X-fjgtsNi7ngDnREMdqPWbBt7rjmoWiyI18xa8R8wPJmf3xbdMrLsEK2RLCu5IUGi9i907QuQuI2xpVAMS6WgagP7I1-adDi6_NYbPbFLroadFcxrbHiH-OF_UpP3q_TGBiouCNKIygmj-Q5an6Un5_WDSWJWAtoHf3T-F-h4mMbLEcK64HMebCfpWMwhgjJ2SLDlQ45VVyhlwCrud1LfcFUt7MAmGXkRE7hHP_Cdddu4lySHHNlYmfQL3mg0lC4jqtGkJZ72xRHPObDkCsyZORqdRiKGQdmZ5qeffqi33ozZ_613bjB2uI69Q.jpg"
       ]
     },
     {
@@ -1535,7 +1562,7 @@
       "publisher": "https://techora.ru",
       "category": "Продавцы",
       "date": "2026-12-08T10:29:27+00:00",
-      "article_checked_at": "2026-12-17T14:25:56.560624+00:00"
+      "article_checked_at": "2026-12-17T19:45:00.499976+00:00"
     },
     {
       "title": "ㅤ\n🔔 Wildberries запустил отчёт «Качество поставок» для контроля штрафов по модели FBW\n\n🟣 С 7 декабря Wildberries добавил в раздел «Поставки (FBW)» новый аналитический инструмент,…",
@@ -1598,20 +1625,6 @@
         }
       ],
       "images": []
-    },
-    {
-      "title": "WB ПВЗ Новости. Менеджеры",
-      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9JOW5iQnZXZ2ktOGd6eHdlUUlBaVVsRzJmNzVmTXVYX1k5amQ2Z1VBQkRXWW5aQVBSVVhmdG1qamV1Rjc2UVZqbUhVeXBxbDRmLWhGSWRNNDlidw?oc=5",
-      "source": "MAX",
-      "publisher": "https://max.ru",
-      "category": "MAX",
-      "date": "2026-12-08T07:00:07+00:00",
-      "content": "Вебинар «DBS товары»\n\nСегодня, 8 декабря, в 11:00 мск состоится вебинар для менеджеров ПВЗ Wildberries.\n\nПрисоединяйтесь по ссылке: https://lnk.wb.ru/j3nO9\n\nВо время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут».\n\nЕсли не получается зайти по ссылке, введите код встречи: obucheniye_dlya_novykh_sotrudnikov_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events\n\nПожалуйста, подготовьте для встречи вопросы.\n\nКоманда WB ПВЗ 🟣\n\nА вот куртка для студента: как поступить, если на пакете…\n\nТеперь оформлять доставки с помощью WB Track могут все клиенты…\n\n🎄 Продолжаем серию «Новогодняя суета с WB Track»! Посмотрите на…\n\nВебинар «Хранение товаров в ПВЗ» Сегодня, 16 декабря, в 11:00…\n\nЧто такое консолидированные заказы WB Track и как их выдавать…",
-      "images": [
-        "https://i.oneme.ru/i?r=BTFjO43w8Yr1OSJ4tcurq5Hi6AliiL-kBxK2kREYfk2G6_y4ePJqkr65xxKnGpLOYvo"
-      ],
-      "original_url": "https://max.ru/wb_pvz_news_manager/AaJUc9dHBBo",
-      "article_checked_at": "2026-12-17T00:56:41.785663+00:00"
     },
     {
       "title": "🎁 Ещё два дня, чтобы получить шанс выиграть 125 000 ₽ на развитие пункта\n\nВидим ваши заявки на премию «ПВЗ что надо». Спасибо, что делитесь историями, — совсем скоро мы подведём…",
@@ -1968,6 +1981,20 @@
       "images": []
     },
     {
+      "title": "Wildberries и Ozon ждут перемены: что будет с ценами и ПВЗ с 1 января 2027 года",
+      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOOXh0S1R6TmthSzJUbkJ0MV9YQy1hZUJZakxRcnNjNy1IMHVtX2V6amhwVUZEY3YwYmJtamdPMmNUQkNDb0Y5Y0hqTTRqS25ReWdhb29TZEZRaktnX05RQWEwc3NTSVBFdE9HTlJlSWZfSkIweVhfLTFscjRJblFjY19zX3pKSHY5bVJXSmMxaFB0bU9ibWZPWl9FVHp5WUxyeTBlREd0THc3STkyQnl2UWlaZ3pRaW1nV1p5X2ZtOU1HX29aa2ZNQlRlMA?oc=5",
+      "source": "Стерлеград",
+      "publisher": "https://sterlegrad.ru",
+      "category": "ПВЗ",
+      "date": "2026-12-04T08:00:00+00:00",
+      "article_checked_at": "2026-12-17T19:45:00.499379+00:00",
+      "original_url": "https://sterlegrad.ru/life-and-style/230365-wildberries-i-ozon-zhdut-peremeny-chto-budet-s-cenami-i-pvz-s-1-yanvarya-2027-goda.html",
+      "content": "Тематическое фото. © ИИ/Стерлеград\n\nWildberries, Ozon и других маркетплейсов могут столкнуться с заметным ростом налоговой нагрузки. Отмена региональных льгот по УСН способна увеличить расходы ПВЗ, а часть этих затрат в перспективе может отразиться на продавцах и покупателях.\n\nЧто изменится для пунктов выдачи с 2027 года\n\nГлавное изменение касается пониженных ставок упрощенной системы налогообложения. Сейчас в ряде российских регионов предприниматели могут платить налог по ставке 1% от доходов. С 1 января 2027 года для соответствующих ПВЗ такая возможность будет ограничена, и ставка может вырасти до стандартных 6%.\n\nПоправки в Налоговый кодекс были подписаны президентом России Владимиром Путиным 30 ноября.\n\nПо расчетам Ассоциации развития сети пунктов выдачи заказов, дополнительная налоговая нагрузка на один ПВЗ может составить примерно от 58,9 до 117,7 тыс. рублей в год. Особенно чувствительной эта сумма способна оказаться для небольших точек с невысоким оборотом.\n\nЛьготные налоговые условия действуют в 18 регионах. Там расположено свыше 12,7 тыс. пунктов выдачи Ozon, Wildberries и «Яндекс Маркета».\n\nПочему налоговые льготы решили ограничить\n\nОдна из причин изменений — стремление властей ограничить практику, при которой компании регистрируют бизнес в регионах с минимальными налоговыми ставками, хотя фактически ведут деятельность в других субъектах.\n\nВопрос стал особенно заметным на фоне быстрого роста электронной торговли. По приведенной «Коммерсантом» оценке Центра налоговой политики, связанные с маркетплейсами особенности налогообложения могут привести к тому, что в 2026 году бюджеты недополучат от 440 до 690 млрд рублей.\n\nПредставители отрасли, однако, указывают на другую сторону проблемы. Крупные интернет-площадки и профильные объединения просили сохранить льготные ставки, поскольку повышение налогов затронет не только компании, использующие региональные различия для оптимизации, но и обычных владельцев пунктов выдачи.\n\nЗакроются ли ПВЗ Wildberries и Ozon\n\nМассовое закрытие пунктов выдачи пока нельзя считать неизбежным последствием реформы. Однако для отдельных предпринимателей экономика бизнеса действительно может стать менее привлекательной.\n\nНаиболее уязвимыми могут оказаться ПВЗ в небольших населенных пунктах, где меньше заказов и сложнее компенсировать дополнительные расходы ростом оборота. Если содержание точки перестанет окупаться, владельцу придется сокращать затраты либо рассматривать ее закрытие.\n\nДля жителей небольших городов и поселков сокращение сети ПВЗ может оказаться особенно заметным. Пункт выдачи нередко дает возможность покупать товары, которых нет в местной рознице, не совершая поездку в более крупный город.\n\nС экономической точки зрения повышение налога не означает автоматического роста цен на маркетплейсах. Цена товара зависит от комиссии площадки, расходов продавца на закупку, хранение и логистику, конкуренции и множества других факторов. Но увеличение совокупных издержек участников цепочки создает дополнительное давление на ее экономику.\n\nМогут ли вырасти цены на Wildberries и Ozon\n\nРиски есть и для продавцов. Если расходы бизнеса увеличиваются одновременно по нескольким направлениям, часть селлеров может пересмотреть ассортимент, отказаться от низкомаржинальных товаров или скорректировать цены.\n\nOzon и Wildberries также обращали внимание на то, что владельцы пунктов выдачи несут не только расходы по УСН. ПВЗ оплачивают аренду, труд сотрудников и связанные с ним обязательные платежи, коммунальные услуги и другие текущие затраты.\n\nПоэтому последствия налоговых изменений, вероятнее всего, будут различаться в зависимости от региона и конкретной точки. ПВЗ с большим количеством заказов проще компенсировать дополнительные расходы, тогда как небольшие пункты имеют меньший запас финансовой прочности.\n\nМасштаб рынка при этом огромен. По данным на 11 ноября 2026 года, в России работало около 274 тыс. пунктов выдачи заказов. Поэтому даже изменение условий для части сети способно затронуть значительное количество предпринимателей и покупателей.\n\nДля клиентов Wildberries, Ozon и других площадок главным вопросом в 2027 году станет не сама новая ставка налога, а то, как маркетплейсы и партнеры распределят выросшие расходы. Именно от этого будет зависеть, выразятся ли изменения в закрытии отдельных ПВЗ, корректировке условий для продавцов или постепенном повышении стоимости части товаров.",
+      "images": [
+        "https://sterlegrad.ru/uploads/posts/2026-12/1796366174_200bbd3e-2f78-4e1a-9381-05d149ee7579.webp"
+      ]
+    },
+    {
       "title": "Вопрос не про ошибки ПВЗ #Ozon при отправке – габариты посылки и отправленный груз. Вопрос про этичность со стороны курьера/склада. Поковырял, показал, выложил в сеть. Норм?…",
       "url": "https://t.me/pvzhelp/3998",
       "source": "Библиотечка ПВЗ",
@@ -2058,13 +2085,13 @@
       "publisher": "https://esg.rwb.ru",
       "category": "Компания",
       "date": "2026-12-01T08:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:56.560949+00:00",
-      "original_url": "https://esg.rwb.ru/blog/207",
       "content": "Новость•1 декабря 2026•1 мин•\n\nБлаготворительность\n\nКак помочь\n\nПожертвования\n\n1 декабря проходит всемирный день благотворительности #ЩедрыйВторник. Дата объединяет людей и организации вокруг идеи взаимопомощи — и мы приглашаем вас присоединиться к этой инициативе вместе.\n\nСделайте пожертвование от 100 ₽ в пользу любого фонда или сбора на платформе сегодня — и получите уникальное достижение в разделе «Награды». За пожертвование начислим кешбэк 3% баллами ВБ, и ещё 15 баллов — за достижение. Баллы ВБ можно потратить на покупки на Wildberries. 1 ВБ = 1 ₽.\n\nНайдите в разделе «Благотворительность» фонд или сбор по душе, поддержите его и получите благодарность за участие. Выбрать, кому помочь →\n\nПоделитесь с друзьями\n\nПусть об этом узнает больше людей",
       "images": [
         "https://static-basket-07.wbbasket.ru/vol145/EsgFileStorageService/content/13e744a2-bab3-4f8a-a1ce-60029262afb0.jpg",
         "https://static-basket-07.wbbasket.ru/vol145/EsgFileStorageService/content/8638364d-26b5-4d01-8e8f-a7c4b541e1c3.jpg"
-      ]
+      ],
+      "original_url": "https://esg.rwb.ru/blog/207",
+      "article_checked_at": "2026-12-17T14:25:56.560949+00:00"
     },
     {
       "title": "Минэк предложил объединить инфраструктуру маркетплейсов и традиционной розницы\n \nМинэкономразвития подготовило проект Национальной стратегии развития цифровых платформ до 2036…",
@@ -2452,7 +2479,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/km9ZVdK5fcZqwbVoXGIjqBrfVHxPzBj7LfnNv_MdoTgG7JlrZXGQYG4TwVNTZSJnKB52AuAn93vGWhoTEh5kVkOdNjXNRjS5Fr1OsYD8XUmjdUi4X3XWx5aY8LXtGu-_sAuz-qOl_DzEl8D3Wvbs2a_1AlJxQT65zHL_a4ViFz7FcwBzIgYRHxkmxTD-k9EQLTingwChUG2Pxo3ux0Dn5Y5k5udel5WZBGO6760VKVWANfKoWdY72BPUyhBpw6wagX4hwo-LzM0Tbl6V9oxr-CInNaVLg7_IFBoCKgQlRYHywF71s3cYN3jX3tkInlyJwpmO-ZuJvoNlbNUD8gnXEQ.jpg"
+        "https://cdn4.telesco.pe/file/AhXvQ0xQCudehwX27dt8a_oG90V_Nd7rdBuWWmUojekMmJhTU4OPZn-z9gE3icg9E7PEwYWrkRwrIgbkwvXxHSFhDmhQ76BzEvGQGR7Tl-ST-JGskU5XCJOAp_Xf1Q9FzKY8PuBNCjz2Ls2q2ledCImUapip_WzxID397WKUD6-_3r1iuVNCnvbUX0ZFeUm6S-nZmnFo8eZCOqS2hhX5X7e_jq9STC4kuA71ZPJd_1DG931hPR6v0J7mvbIY7r9Ak2iBo0RU1ZXoBVNzvesXdqlfU77d6f_CHBPJJn0lV4BYHt49ggNG6d7ZMs4UD_9g9SB4uukUpvspijreUQjCeA.jpg"
       ]
     },
     {
@@ -2518,7 +2545,7 @@
       "publisher": "https://sreda.rwb.ru",
       "category": "Компания",
       "date": "2026-11-23T08:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:26:00.724822+00:00"
+      "article_checked_at": "2026-12-17T19:45:02.744471+00:00"
     },
     {
       "title": "Какие антидепрессанты посоветуете? 😉\n\n #брендингпобарабану\n\nДа, мы против подобных копилок и вазочек с конфетами.\n\nНе грузятся фото и видео? Читайте нас в MAX. h…",
@@ -2595,7 +2622,7 @@
       "publisher": "https://www.t24.su",
       "category": "Компания",
       "date": "2026-11-22T08:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:56.561650+00:00"
+      "article_checked_at": "2026-12-17T19:45:00.500172+00:00"
     },
     {
       "title": "Telegram обновил Bot API до версии 10.4: что нового",
@@ -2729,13 +2756,13 @@
       "publisher": "https://www.rtvi.com",
       "category": "Компания",
       "date": "2026-11-21T08:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:56.562534+00:00",
-      "original_url": "https://www.rtvi.com/news/tatyana-kim-perestala-byt-glavoj-wildberries/",
       "content": "2 мин\n\nВ середине ноября Евросоюз ввел санкции против Татьяны Ким, объяснив это тем, что предпринимательница якобы участвует в поставках военной техники и оборудования российской армии. В RWB подтвердили смену гендиректора Wildberries.\n\nОсновательница маркетплейса Wildberries Татьяна Ким покинула пост гендиректора ООО «Вайлдберриз». Это следует из данных Единого государственного реестра юридических лиц (ЕГРЮЛ), обратило внимание РИА Новости.\n\nНовым главой компании 20 ноября стал Алексей Куликов, который является гендиректором рекламного агентства «Диджико» и «ВБ Инжиниринг».\n\nКим продолжает заниматься стратегическим развитием группы, сообщили агентству в пресс-службе RWB. Там добавили, что смена гендиректора Wildberries не влияет на операционную деятельность основной компании.\n\n16 ноября Евросоюз внес Татьяну Ким в список санкций, обосновав это тем, что предпринимательница якобы поддерживает военно-промышленный комплекс России, «в том числе участвуя в поставках военной техники и оборудования».\n\nВ RWB заявили, что санкции не повлияют на работу Wildberries и других структур, входящих в объединенную компанию.\n\nПозже «Коммерсантъ» обнаружил, что совладельцами Wildberries и Russ стали два закрытых паевых инвестиционных фонда «Томь» и «Гало» с совокупной долей 30%. В результате участие ООО «Вайлдберриз» снизилось с 65% до 45%, а ООО «Стинн» структур Роберта Мирзояна – с 35% до 25%.\n\nВ пресс-службе RWB сообщили, что группа решила оптимизировать свои активы в России и других странах, а также разработала новую концепцию распределения ответственности и состава учредителей.\n\nГлавные новости\n\nНазваны товары, которые заметно подешевеют после Нового года\n\n«Катится к черту»: на Филиппинах впервые отстранили вице-президента\n\nФлойд Мейвезер подал в суд на 50 Cent из-за троллинга и публикации паспорта\n\n«Дискуссия превратилась в монолог»: как Блэр выстраивал отношения с Путиным на фоне войны в Чечне",
       "images": [
         "https://api.rtvi.com/uploads/TASS_91033419_1400_7d1de42bb0.jpg",
         "https://api.rtvi.com/uploads/large_TASS_91033419_1400_7d1de42bb0.jpg"
-      ]
+      ],
+      "original_url": "https://www.rtvi.com/news/tatyana-kim-perestala-byt-glavoj-wildberries/",
+      "article_checked_at": "2026-12-17T14:25:56.562534+00:00"
     },
     {
       "title": "В Wildberries прокомментировали смену гендиректора",
@@ -2799,15 +2826,15 @@
       "publisher": "https://rb.ru",
       "category": "Компания",
       "date": "2026-11-20T08:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:56.562810+00:00",
-      "original_url": "https://rb.ru/news/wildberries-izmenila-strukturu-vladeniya-kompanieej-30-rwb-pereshli-dvum-fondam-dolya-ooo-vajldberriz-snizilas/",
       "content": "Wildberries изменила структуру владения компанией: 30% RWB перешли двум фондам, а доля ООО «Вайлдберриз» снизилась\n\nОбъединённая компания Wildberries и Russ (RWB) изменила структуру владения, сообщили РБК в пресс-службе компании. В RWB решение объяснили оптимизацией активов в России и других странах присутствия. Новыми участниками ООО «РВБ» стали два — «Томь» и «Гало». В совокупности фонды получили 30% уставного капитала компании.\n\nПодробнее\n\nДоли прежних владельцев сократились\n\nВ пресс-службе RWB сообщили о пересмотре структуры активов и распределения ответственности внутри группы.\n\n«Группой RWB приняты решения по оптимизации текущих активов в РФ и странах присутствия и новой концепции распределения ответственности и состава учредителей», — говорится в сообщении компании.\n\nПо данным ЕГРЮЛ, изменения в составе учредителей ООО «РВБ» зарегистрировали 19 ноября 2026 года. Доли участников ООО «РВБ» теперь составляют:\n\nООО «Вайлдберриз» — 45% вместо прежних 65%;\n\nООО «Стинн» — 25% вместо прежних 35%;\n\nЗПИФ «Томь» — 17,5%;\n\nЗПИФ «Гало» — 12,5%.\n\nДва паевых фонда получили в совокупности 30% уставного капитала объединённой компании Wildberries и Russ.\n\nКонтекст\n\nWildberries и оператор наружной рекламы Russ объявили об объединении в августе 2024 года. Для совместного бизнеса компании создали ООО «РВБ», зарегистрированное 4 июля. Изначально 65% новой структуры принадлежало ООО «Вайлдберриз», ещё 35% — ООО «Стинн», головной компании группы Russ. Объединение официально оформили в августе 2024 года.\n\nПосле объединения Wildberries передала в ООО «РВБ» 27 дочерних компаний. Позднее группа Russ также передала свои активы в совместное предприятие. Соответствующие изменения внесли в ЕГРЮЛ в октябре 2024 года.\n\nПодробнее",
       "images": [
         "https://media.rbcdn.ru/media/news/vktg-2026-11-20t161427073-2.png",
         "https://media.rbcdn.ru/media/news/web-2026-11-20t161420158-1-2.jpg.1180x885_q100ss4%3A2%3A0_crop_upscale.avif",
         "https://media.rbcdn.ru/media/news/web-2026-10-15t114816078.jpg",
         "https://media.rbcdn.ru/media/news/web-1_PiJnaq6.jpg"
-      ]
+      ],
+      "original_url": "https://rb.ru/news/wildberries-izmenila-strukturu-vladeniya-kompanieej-30-rwb-pereshli-dvum-fondam-dolya-ooo-vajldberriz-snizilas/",
+      "article_checked_at": "2026-12-17T14:25:56.562810+00:00"
     },
     {
       "title": "Компания Татьяны Ким лишилась контроля в RWB / 20.11.2026",
@@ -2855,13 +2882,13 @@
       "publisher": "https://arbatmedia.kz",
       "category": "Компания",
       "date": "2026-11-20T08:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:58.143622+00:00",
-      "original_url": "https://arbatmedia.kz/exo-moskvy/tatyana-kim-lisilas-kontrolnoi-doli-v-wildberries-posle-sankcii-es-7744",
       "content": "Компания основательницы Wildberries Татьяны Ким лишилась контрольной доли в объединенном бизнесе Wildberries и Russ (RWB). Ее доля сократилась с 65% до 45%, а 30% компании получили два инвестиционных фонда, владельцы которых неизвестны, передает ArbatMedia.\n\nКак сообщает «Коммерсантъ», изменения в составе владельцев произошли 19 ноября. Доля компании «Стинн», связанной с бизнесменом Робертом Мирзояном, также сократилась — с 35% до 25%.\n\nНовыми совладельцами RWB стали инвестиционные фонды «Томь» и «Гало». Они получили 17,5% и 12,5% соответственно. Информация о конечных владельцах фондов не раскрывается.\n\nВ RWB объяснили изменения пересмотром структуры бизнеса и распределением ответственности между владельцами.\n\nПерераспределение долей произошло спустя несколько дней после того, как Евросоюз ввел санкции против Татьяны Ким. Ограничения могут затрагивать и компании, которыми она владеет или которые находятся под ее контролем.\n\nЕще одной возможной причиной называют предстоящую сделку с российским государственным банком ВТБ. Ранее банк объявил о стратегическом партнерстве с RWB и планах получить доли в ее финансовых и цифровых проектах.\n\nПри этом официального подтверждения связи между санкциями, сделкой с ВТБ и изменением состава владельцев пока нет.\n\nТатьяна Ким продолжает руководить объединенной компанией Wildberries и Russ.",
       "images": [
         "https://arbatmedia.kz/images/prev/2026/11/20/arbatmedia-1a595150ea1a6f00634e2ee24f96a9d6.jpeg",
         "https://arbatmedia.kz/thumb/prev/2026/11/20/arbatmedia-1a595150ea1a6f00634e2ee24f96a9d6-800x448.jpg"
-      ]
+      ],
+      "original_url": "https://arbatmedia.kz/exo-moskvy/tatyana-kim-lisilas-kontrolnoi-doli-v-wildberries-posle-sankcii-es-7744",
+      "article_checked_at": "2026-12-17T14:25:58.143622+00:00"
     },
     {
       "title": "❗️ Проверяйте заказ вместе с покупателем\n\nНапоминаем: целостность и комплектность товара (ЦИК) нужно проверять не только при приёме от отправителя и после отказа покупателя, но и…",
@@ -2976,6 +3003,21 @@
       "article_checked_at": "2026-12-16T08:03:59.281157+00:00"
     },
     {
+      "title": "Кабмин уточнил меры поддержки бизнеса, пострадавшего от атак ВСУ на Wildberries и Ozon",
+      "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFA5N1haRnNuQm5VM2gxdVZNT3prRW5Ka0RnZ19ObTF0bi0wLS1uTVhBSWx6RW81a05KUE9palNCRnBrdzc2SmxJ0gFGQVVfeXFMT0xiOHhYU3JGeDhENmNQTWl0OEc1OUd4VDNkZ25JT2pLV3JJZ0oxbE5PTERJaWtlanROQlRXaGdXc0VTODF4QQ?oc=5",
+      "source": "V102.ru",
+      "publisher": "https://v102.ru",
+      "category": "Компания",
+      "date": "2026-11-12T08:00:00+00:00",
+      "article_checked_at": "2026-12-17T19:45:00.499565+00:00",
+      "original_url": "https://v102.ru/news/166277.html",
+      "content": "Правительство РФ подписало постановление, уточняющее меры поддержки предпринимателей, пострадавших в результате атак на объекты групп компаний RWB (Wildberries) и «Интернет решения» (Ozon). Об этом сообщили в ТАСС со ссылкой на Минфин.\n\nДокумент приводит в соответствие условия поддержки для бизнеса, пострадавшего от атак на обе площадки. Согласно новым правилам, помощь будет оказываться не только тем, кто пострадал от беспилотников, но и от реактивных систем залпового огня и любых видов ракет.\n\nДля предпринимателей и организаций, работающих сразу на двух площадках – RWB и Ozon, – при принятии решения о поддержке будет учитываться совокупный ущерб, понесённый при атаке на объекты обеих групп компаний. Как и прежде, на поддержку могут рассчитывать юрлица и ИП, чей ущерб превышает 5% годового дохода. Если предприниматель или организация зарегистрированы с 1 декабря 2025 года, сравнение ущерба с размером выручки не требуется.\n\nТакже сокращён срок предоставления перечней пострадавших бизнесменов, которые платформа направляет в ФНС и территориальные органы страховщика: теперь их нужно подавать не позднее 5-го числа каждого месяца вместо прежнего 10-го.\n\nОтметим, что от атак на распределительные центры и склады пострадали волгоградские предприниматели. Некоторые из них после потери своих товаров всерьез задумались о прощании с маркетплейсами. Подробнее о ситуации рассказали в специальном материале ИА «Высота 102».",
+      "images": [
+        "https://media.v102.ru/pictures/20261112115419.png",
+        "https://media.v102.ru/podcastlogo.png?t=2026112401"
+      ]
+    },
+    {
       "title": "В Telegram появились интерактивные виджеты для ботов",
       "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQRVVjcUxZUXlHVUwwSGxNZ3I3M19MbVUxSy00aGRUVXpVTnUybmlHYWlQVWgzdndaMThsdEUxY2FRb2NkckR4c2RKMzBJa25meGttNVFodklYSE9ES2lidi1yT1RTeEpKdlF1b0RMaWpIbjdueng0djlHN2pjanFRajI4dHNtQmFoSkRVcW1lWHN2Vzd5dmc?oc=5",
       "source": "skillbox.ru",
@@ -3018,9 +3060,9 @@
       "content": "Всем приветик  :3\n\nДобро пожаловать на уютный фембой канальчик  :)\n\nЗдесь будут не только фоточки админки, но также какие нибудь интересные истории из жизни , а также то , что я просто посчитаю интересным :3",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/EIo_Ew0SCgREEZ91aJfve3YMUw20EOpcMoS1CXtme8hszOXkwfzAAg3vrDnk103tPzb9FRdOJ1TNQ_XxPAyzA5byWvMMZypjMTIJFLsoGww0UZ5EfD1WZz8-2NktIXIkS2bzFM_b0CRKtf2ODXpGB1CxjBYzd2TqCyGTK3kqFDhelTpIX2aR4X3FFBGg5QVIMcD5wNQCzwvLYxurshSMCK46w2m-O1YbqCfFz-1LRzVXrD_AQl_ZUFN9FKNVrYuWvnEgauQau0UE-BZXNRmAWFKPM5Ya52_-Qe7IdLX6sKejK1oglTdDOfDDc5evpzyyRZdS05Mw1IzdZE_zb5XfBg.jpg",
-        "https://cdn4.telesco.pe/file/OB88zXVshbJveQRIaDdzWIuz4rpJafkc7GVrDzuibShvyxvK6DmfS6-_x5Hxu1pb2Dh42h8XcNPnbaKrKY3kNNkDOEeMQ3GzmkkjURarfXUgBQEBwfy9mPtOk2-RCEEvlgDyfU5VfAHWf9vwXDAPZRMpEtCWPrBr3ZcSm__LmUWSOepZCnda6TkRVqmcQFl13XZPmPfLCtlpJO_89WcRZSKAoDGiOLZugrUy9RiLTutAo_DR_1LebsI3p_UL-nNPkKFRymNq55W_5FL8BNj4qu26_y48LgAMKTFPiQ_TkHvsnVog_PYeFqWD3Rt_8cydxJPVG-F84h7U51AkLXxk6Q.jpg",
-        "https://cdn4.telesco.pe/file/J9g4ee_UuK7j4sA_o4KHxm9zHxgkbJIJ3MhNeInL4bS48s6q0bqapVAABiGd4kC6GcKAWNB8Yf7FlCX6InzQfjHfv1FaouiO5_XlUqo9MPdjLTrZYHuEViA9DN4rBFn2JdGBfvPieHqlVCPcCSI5kivTbmsRyc9pzwYcm8JSTAjhsQQMEeTC0rLjLLXoNB-RKdv8u_VdagGRQJp-MN9rWtWB29txem_Mp2qy--qA02HZ3-QkLRmIWI3Vse2xpHXTIxN_bsQ-XkGnZGzvow_7vG9CHgaEsq8ZtSpeuu1zBGQO-GbJiVmo0RNyhvrkbBdYMiNjjEJZTdmuJN8U0fPQBw.jpg"
+        "https://cdn4.telesco.pe/file/sLBTaBY0E5ueiD4riuzFSekbiTTy4oxCsXpKrQfcbLmUqO3O7vOSVXbTDORT9PmjlsKbkOexwwVP_EutunLosJlwa09h57SKs2c2z5yAQwhmSW31Ic2lGs5jItOKmfojWdh6iNVeMDdxMz2IgwQjnIS-qzznv8KgkxzC7563P0wtXJVfr7qXnm6qo0w3aIEAys5DV7NWSvpxT4wKweRmmx0gD_SRb2ScHaSOFU_AfOZ73QvZ4nAnh6sxB5UpIwr-STCCMe8OpkhDiNO9cMZTeHU6ibXLpKTwZZqVZS6Vj2Pcrtca7wVXbggS8g51W7lQgqJsTdFT-QrIWcIXxUyb4g.jpg",
+        "https://cdn4.telesco.pe/file/OvUw1YIcQA8fXxxeQQA5sF52PYOGYoLlB56PztrUr6HXIMIntZ6CoZAT7la1Jf1ZOJyzsTRt_P7nQiUpCleox3g3AM9_zqVgg-QfYXwLIqhuFCvH8S3C-wcr4TMY8RuH5O7QjZWL9AE7a5WyAbd_C8N7hg7nR4EjbK5Dzk2UXe4aPRpBU4ap-tbVoiL1ZWydR3HuvNLhGCg5mOaHMevXh0sfMD-t_BdXDsj3tNVO3qYxDFJwlCz8B63CCJm_3QiyKq_5BYW4HmvoNfeh8hT7o-cWaJ06AJbTKPVHxaOIxZhIGiwvozVVj7_qwr0Iudg_GywDRrJfJRZrTLOtUHo3kA.jpg",
+        "https://cdn4.telesco.pe/file/t-HiwLgPVZ6PnBuXtis6AfXg90sOy7tFABf_ZngIQsa8iOJyrsLHMDhj7VahavuherZcsQZMpTTRCSWUsHxbp07-f6C3g669tH_JSXuvfa_YtY2mFB92O0TuFXhIFI_upgUMagVYo_pnYxH6GwBZbS1FW5ZAKiLqMSBMHTVUEMRbPQdP__xpxJ8X6ylCSa_1w2xuUi_Q-zA09d_8zN072bb2-ZyTNnMwzsu95JmOjhn9Yr1sI3HuVhlCMn4LTJj-3mDS9eWs7YcxlF11RBA0_SGyFcE9I3G79wsztYqMJSqhHiZF0s5dXmmsPLruWSP_Mgk5rWAeCeO1sGDGfq3pgA.jpg"
       ]
     },
     {
@@ -3069,7 +3111,7 @@
       "publisher": "https://t-j.ru",
       "category": "Продавцы",
       "date": "2026-10-29T07:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:58.820405+00:00"
+      "article_checked_at": "2026-12-17T19:45:01.191674+00:00"
     },
     {
       "title": "Программы",
@@ -3078,7 +3120,7 @@
       "publisher": "https://university.rwb.ru",
       "category": "Компания",
       "date": "2026-10-28T13:44:13+00:00",
-      "article_checked_at": "2026-12-17T14:25:59.494644+00:00"
+      "article_checked_at": "2026-12-17T19:45:02.224289+00:00"
     },
     {
       "title": "В Wildberries запустили самовывоз из магазинов для всех покупателей",
@@ -3208,23 +3250,7 @@
       "publisher": "https://sreda.rwb.ru",
       "category": "Компания",
       "date": "2026-10-11T20:08:55+00:00",
-      "article_checked_at": "2026-12-17T14:26:00.396172+00:00"
-    },
-    {
-      "title": "Wildberries запустит платформу госзакупок по поручению президента – Новости ритейла и розничной торговли",
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQTG9UV0NLRG1PdEktVVZnZlJmcmtLdGpWejZTNmpNMWxFd3hhOC1zSjE1cXVSQmpPZDB1SGlXOHAydFJ5ZkNHd0pVYW9aaDI4Nlg4TXBXRkY2YlpDb3Y1Q3NBaExGUHZ6Z0FYcTJ3bklFRTVFRVUtVHZXZ0hoV0JybXY3WmxEX0lMd2tfQW1meE1FS3AyOE8wc2dHM3BwbHJFVkVVeTBfc0RNTVJKVlRCNVlrN21EdzRzRkxF?oc=5",
-      "source": "Retail.ru",
-      "publisher": "https://www.retail.ru",
-      "category": "Компания",
-      "date": "2026-10-07T07:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:58.551364+00:00",
-      "original_url": "https://www.retail.ru/news/wildberries-zapustit-platformu-goszakupok-po-porucheniyu-prezidenta-7-oktyabrya-2026-283062/",
-      "content": "на новости ритейла\n\nПолучайте новости индустрии ритейла первым!\n\nWildberries запустит платформу госзакупок по поручению президента\n\nWildberries (входит в группу RWB) в рамках поручения президента Российской Федерации Владимира Путина в тестовом режиме запустит собственную цифровую платформу закупок (ЦПЗ). Она позволит осуществлять образовательным организациям государственные закупки с использованием логистической инфраструктуры маркетплейса и максимальной суммой одной закупки до 5 млн рублей. Об этом в рамках форума «Цифровые решения» рассказал директор департамента по развитию инноваций и экосистемы RWB Евгений Этин.\n\nAntonSAN/Shutterstock/Fotodom\n\nНа первом этапе запуска платформа будет доступна продавцам из тестовой группы, но уже в скором времени планируется открыть площадку для регистрации всех желающих и отвечающих требованиям госзакупок партнеров.\n\nСоздание платформы продиктовано поручением президента Российской Федерации на ВЭФ-2026 и будет реализовано в рамках вступившего в силу с 1 октября 2026 года эксперимента по закону № 278-ФЗ. Согласно ему, маркетплейсы, состоящие в реестре операторов цифровых платформ, предусмотренном законом «О платформенной экономике», и включенные правительством РФ в соответствующий перечень, получат право проводить закупки «с полки» для детских садов, школ и колледжей.\n\nНа создаваемой платформе будет представлен рекомендованный Минпросвещения и соответствующий требованиям к закупочной деятельности широкий ассортимент, включающий канцелярские и хозяйственные товары, технику и оборудование.\n\nОбразовательные учреждения — государственные детские сады, школы, колледжи и техникумы — смогут приобретать необходимые товары онлайн. Получать такие товары в рамках ЦПЗ будет возможно в том числе с использованием логистической инфраструктуры маркетплейса. Ожидается, что это позволит сделать закупку востребованных товаров более удобной, оперативной и предсказуемой по срокам поставки, а также перевести ключевые этапы закупочного процесса в цифровой формат.\n\nДля продавцов ЦПЗ станет дополнительным каналом продаж и позволит работать с новым сегментом заказчиков. Размещать предложения на платформе смогут юридические лица независимо от организационно-правовой формы и индивидуальные предприниматели, прошедшие необходимую аккредитацию. Для них ЦПЗ открывает возможность представить свою продукцию широкой аудитории государственных заказчиков и формировать дополнительный спрос на товары, уже представленные на маркетплейсе.\n\nПри этом ЦПЗ позволяет осуществлять закупки из фактически доступного ассортимента: предложение продавца формируется с учетом наличия товара и условий его поставки. Таким образом, цифровая «полка» платформы связана с реальными предложениями продавцов и их доступными остатками, что позволяет выстраивать закупочный процесс с учетом фактических возможностей поставки.\n\n«Цифровые платформы сегодня выходят далеко за рамки привычных сценариев электронной торговли. Сейчас мы создаем собственный цифровой канал взаимодействия между государственными заказчиками и продавцами платформы, объединяя удобство и классический пользовательский опыт маркетплейса с требованиями сферы закупок. Для российских продавцов это дополнительная возможность представить свою продукцию широкой аудитории государственных заказчиков и сформировать новый канал продаж. Для заказчиков — возможность использовать преимущества онлайн торговли, включая широкий ассортимент, удобный выбор и отработанные логистические процессы. Фактически мы переносим экспертизу электронной коммерции в сферу государственных закупок, сохраняя при этом необходимые требования и механизмы закупочного процесса», — отметил директор департамента по развитию инноваций и экосистемы Евгений Этин.\n\nМеханика работы ЦПЗ будет максимально приближена к привычному сценарию покупок на маркетплейсе. Продавец заранее размещает предложение на товар, указывая его стоимость, количество, сроки и условия поставки. Когда заказчику требуется соответствующий товар, он размещает извещение, после чего платформа подбирает подходящие предложения продавцов в соответствии с заданными параметрами.\n\nWildberries запустит «WB Спорт»\n\nWildberries, Ozon и «Яндекс Маркет» сохранят бесплатный возврат товаров\n\nСервисы «из коробки»: какие встроенные в 1С интеграции экономят ритейлерам время и деньги\n\nКогда автоматизация и ИИ оправданы в клиентском сервисе, и почему ответ нейросети нельзя считать готовым управленческим решением.",
-      "images": [
-        "https://www.retail.ru/upload/resize-images/combined/b9b46bac4339cc0f35f62c773fd30be2dbe59f1c5dr.jpg.jpg",
-        "https://www.retail.ru/upload/medialibrary/c29/d9j61dp8fqo3tsemvb1bxqcmrnskuzpl/shutterstock_2509619025.jpg",
-        "https://www.retail.ru/upload/iblock/dee/y2y5ukz7tqvlxnk7ft0y3gy5lq6eoms0/anonsalexey-tumanov.jpg"
-      ]
+      "article_checked_at": "2026-12-17T19:45:02.372319+00:00"
     },
     {
       "title": "Wildberries запустит «WB Спорт» – Новости ритейла и розничной торговли",
@@ -3318,7 +3344,7 @@
       "publisher": "http://secrets.tbank.ru",
       "category": "API",
       "date": "2026-10-01T13:21:35+00:00",
-      "article_checked_at": "2026-12-17T14:25:58.571566+00:00"
+      "article_checked_at": "2026-12-17T19:45:00.500309+00:00"
     },
     {
       "title": "Закон о маркетплейсах: что изменится с 1 октября 2026 года",
@@ -3396,7 +3422,7 @@
       "publisher": "https://sreda.rwb.ru",
       "category": "Компания",
       "date": "2026-09-24T07:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:26:00.725313+00:00"
+      "article_checked_at": "2026-12-17T19:45:03.100290+00:00"
     },
     {
       "title": "Помогаем тем, кто потерялся",
@@ -3420,7 +3446,7 @@
       "publisher": "https://incidentia.ru",
       "category": "ПВЗ",
       "date": "2026-09-22T07:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:26:00.513762+00:00"
+      "article_checked_at": "2026-12-17T19:45:02.431078+00:00"
     },
     {
       "title": "Этап 3б. Отгрузка поставок FBS в ПВЗ",
@@ -3476,7 +3502,7 @@
       "publisher": "http://secrets.tbank.ru",
       "category": "Продавцы",
       "date": "2026-09-11T07:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:58.913551+00:00"
+      "article_checked_at": "2026-12-17T19:45:01.989519+00:00"
     },
     {
       "title": "Что изменится на Wildberries, Ozon и Яндекс Маркете с 1 октября 2026 года: новые жесткие правила для маркетплейсов",
@@ -3485,7 +3511,7 @@
       "publisher": "https://gogov.ru",
       "category": "Продавцы",
       "date": "2026-09-10T07:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:58.989798+00:00"
+      "article_checked_at": "2026-12-17T19:45:02.125900+00:00"
     },
     {
       "title": "🔔 Новый раздел «Претензии»: как подготовиться\n\nС 28 сентября претензии начнут поступать в софт, а общение по старым продолжится в почте.\n\nПодготовьтесь заранее\n✅ Проверьте, что вы…",
@@ -3539,25 +3565,7 @@
       "publisher": "https://university.rwb.ru",
       "category": "Компания",
       "date": "2026-09-07T01:17:42+00:00",
-      "article_checked_at": "2026-12-17T14:25:59.091737+00:00"
-    },
-    {
-      "title": "Брендбук ПВЗ Wildberries — 2026",
-      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPekc3MjNBcEpOQVplWUVhOXNfMFNmcWdUcTF1a25NTU1oVGZCMkttM0hBS3V2TGtWUmNMT2VUTlE5WkJTQ2FqTTQ0R2pnQlhmQ0xDUHg0VkZvWDE1dHhEUGsybVpqMkZGemM3ZFRoaE12c01SdldqN2o5UnFTMXZpWVlMbXYxcnVraTF0dWJ3?oc=5",
-      "source": "RWB.RU",
-      "publisher": "https://sreda.rwb.ru",
-      "category": "Компания",
-      "date": "2026-09-06T05:34:48+00:00",
-      "article_checked_at": "2026-12-17T14:25:59.121625+00:00"
-    },
-    {
-      "title": "Регистрация на портале WB Partners — Как начать продавать на Wildberries",
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOLS1zaGo5YWx5S2h0NHBEMWxucW5QRHlYVkpZRHNZOUhtY3NsbmNZRzJaREQzMTh1ZDdlSzR1cEJMcmRxMTJ4cnl3ajhNd2djaUlJZDdtWUpvN1dOWG1MMndwR1o5U2pLRW42VzZ3dnk3MTFyNjNabHVyY19qTnl3bVNNU1FQNFhtbTByWnFqZ2pVc19SVTZHRUZQY3hiVlFWdjVKVkVYLTNEeXBsMkFKSkZIcUI?oc=5",
-      "source": "RWB.RU",
-      "publisher": "https://sreda.rwb.ru",
-      "category": "Компания",
-      "date": "2026-09-04T07:00:00+00:00",
-      "article_checked_at": "2026-12-17T14:25:59.210781+00:00"
+      "article_checked_at": "2026-12-17T19:45:02.159659+00:00"
     }
   ],
   "errors": []
