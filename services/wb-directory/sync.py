@@ -43,7 +43,7 @@ def download(url, path, limit):
             time.sleep(2 ** (attempt + 1))
 
 
-def records(path, source):
+def records(path, source, rejected=None):
     prefix = "item" if source == "frn" else "item.items.item"
     country = None
     with path.open("rb") as stream:
@@ -66,17 +66,28 @@ def records(path, source):
                 if (child_key, child_event) == (prefix, "end_map"):
                     break
             row = builder.value
-            wb_id, address = row["id"], row["address"]
-            lat, lon = row["coordinates"]
+            wb_id, address = row.get("id"), row.get("address")
+            coords = row.get("coordinates")
+            reason = None
             if type(wb_id) is not int or wb_id <= 0 or not isinstance(address, str) or not address.strip():
-                raise ValueError("Invalid WB ID or address")
-            if not -90 <= lat <= 90 or not -180 <= lon <= 180:
-                raise ValueError("Coordinates outside valid range")
+                reason = "invalid_id_or_address"
+            elif not isinstance(coords, list) or len(coords) != 2 or any(type(n) not in (int, float) for n in coords):
+                reason = "invalid_coordinates"
+            elif not -90 <= coords[0] <= 90 or not -180 <= coords[1] <= 180:
+                reason = "coordinates_out_of_range"
+            if reason:
+                if rejected is None:
+                    raise ValueError(f"{source}: {reason}")
+                rejected[reason] += 1
+                if sum(rejected.values()) > 25:
+                    raise ValueError(f"{source}: too many invalid rows {dict(rejected)}")
+                continue
+            lat, lon = coords
             details = {name: row[key] for key, name in FIELDS.items() if row.get(key) is not None}
             if row.get("timeTableV2"):
                 try:
                     details["schedule"] = json.loads(row["timeTableV2"])
-                except json.JSONDecodeError:
+                except (json.JSONDecodeError, TypeError):
                     details["schedule_raw"] = row["timeTableV2"]
             yield wb_id, country, address, lat, lon, source, details
 
@@ -94,22 +105,25 @@ def stage(cursor, paths, previous):
     """)
     with cursor.copy("copy incoming from stdin") as copy:
         for source, path in paths.items():
+            rejected = Counter()
+            before = len(seen)
+            print(f"Parsing {source}: {path.stat().st_size} bytes", flush=True)
             count = 0
-            for wb_id, country, address, lat, lon, _, details in records(path, source):
+            for wb_id, country, address, lat, lon, _, details in records(path, source, rejected):
                 count += 1
                 if wb_id in seen:
                     duplicates += 1
                     continue
                 seen.add(wb_id)
                 copy.write_row((wb_id, country, address, lat, lon, source, Jsonb(details)))
-            if count < max(MINIMUM[source], previous.get(source, {}).get("count", 0) * 0.9):
+            if len(seen) - before < max(MINIMUM[source], previous.get(source, {}).get("count", 0) * 0.9):
                 raise ValueError(f"{source}: unexpected reduction to {count} records")
             with path.open("rb") as stream:
-                counts[source] = {"count": count, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+                counts[source] = {"count": count, "rejected": dict(rejected), "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
     return counts, len(seen), duplicates
 
 
-def publish(cursor):
+def publish(cursor, allow_missing=True):
     cursor.execute("""
         insert into public.edpvz_wb_directory_history (wb_id, previous, current_values)
         select d.wb_id, to_jsonb(d) - array['first_seen_at','last_seen_at'],
@@ -119,18 +133,18 @@ def publish(cursor):
                  else to_jsonb(i) || jsonb_build_object('missing_since', null)
                end
         from public.edpvz_wb_directory d left join incoming i using (wb_id)
-        where (i.wb_id is null and d.missing_since is null)
+        where (%s and i.wb_id is null and d.missing_since is null)
            or (i.wb_id is not null and
                (d.country,d.address,d.latitude,d.longitude,d.source,d.details,d.missing_since)
                is distinct from (i.country,i.address,i.latitude,i.longitude,i.source,i.details,null::timestamptz))
-    """)
+    """, (allow_missing,))
     changed = cursor.rowcount
     cursor.execute("select count(*) from incoming i where not exists (select from public.edpvz_wb_directory d where d.wb_id=i.wb_id)")
     added = cursor.fetchone()[0]
     cursor.execute("""
         update public.edpvz_wb_directory d set missing_since = now()
-        where d.missing_since is null and not exists (select from incoming i where i.wb_id=d.wb_id)
-    """)
+        where %s and d.missing_since is null and not exists (select from incoming i where i.wb_id=d.wb_id)
+    """, (allow_missing,))
     missing = cursor.rowcount
     cursor.execute("""
         update public.edpvz_wb_directory d set
@@ -152,6 +166,15 @@ def publish(cursor):
     return {"added": added, "changed": changed - missing, "newly_missing": missing}
 
 
+def diagnostic(error):
+    trace = error.__traceback__
+    while trace and trace.tb_next:
+        trace = trace.tb_next
+    location = f"{trace.tb_frame.f_code.co_name}:{trace.tb_lineno}" if trace else "unknown"
+    detail = str(error)[:200] if type(error) is ValueError else ""
+    return f"{type(error).__name__} at {location} {detail}".strip()
+
+
 def synchronize(once_per_day=False):
     with psycopg.connect(os.environ["WB_DIRECTORY_DATABASE_URL"], autocommit=True, connect_timeout=12) as db:
         if not db.execute("select pg_try_advisory_lock(72439, 2036)").fetchone()[0]:
@@ -171,6 +194,7 @@ def synchronize(once_per_day=False):
                 root = Path(working)
                 paths = {source: root / f"{source}.json" for source in MINIMUM}
                 for source, path in paths.items():
+                    print(f"Downloading {source}", flush=True)
                     download(f"{CDN}all-poo-{source}-v12.json", path, 256 * 1024 * 1024)
                 hash_path = root / "control.hash"
                 try:
@@ -190,14 +214,15 @@ def synchronize(once_per_day=False):
                     if control_hash:
                         sources["wb_control_hash"] = control_hash
                     cursor.execute("analyze incoming")
-                    totals = publish(cursor) | {"unique": unique, "duplicates": duplicates, "automatic": once_per_day}
+                    partial = any(sources[key]["rejected"] for key in paths)
+                    totals = publish(cursor, not partial) | {"missing_check_deferred": partial, "unique": unique, "duplicates": duplicates, "automatic": once_per_day}
                     cursor.execute("""
                         update public.edpvz_wb_directory_runs set finished_at=now(), sources=%s, totals=%s where id=%s
                     """, (Jsonb(sources), Jsonb(totals), run_id))
                 print(json.dumps(totals))
         except Exception as error:
             db.execute("update public.edpvz_wb_directory_runs set finished_at=now(), error=%s where id=%s",
-                       (type(error).__name__, run_id))
+                       (diagnostic(error), run_id))
             raise
 
 
