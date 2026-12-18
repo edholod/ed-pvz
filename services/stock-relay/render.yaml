@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: edpvz-stock-relay
+    runtime: node
+    region: frankfurt
+    plan: free
+    rootDir: services/stock-relay
+    buildCommand: node --check server.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: SIGNING_KEY
+        generateValue: true
+      - key: ED_STOCK_GISTS
+        sync: false
