@@ -238,3 +238,26 @@ function ops(){
 }
 window.addEventListener('pagehide',()=>{list=[];field.value='';clear();select();connect.hidden=false;busy=false})
 clear();select()
+function parseList(text){
+ const next=new Map()
+ for(const line of text.trim().split(/\s+/)){
+  const item=parse(line)
+  if(next.has(item.point))throw Error('Повтор ID '+item.point)
+  next.set(item.point,item)
+ }
+ return [...next.values()]
+}
+$('#many').onclick=()=>{
+ const f=el('input');f.type='file';f.accept='.txt'
+ f.onchange=async()=>{
+  const file=f.files[0];if(!file)return
+  try{
+   if(file.size>500000)throw Error('Слишком большой файл')
+   const incoming=parseList(await file.text())
+   if(!confirm('Подключить '+incoming.length+' ПВЗ? Коды из файла заменят список в этой вкладке.'))return
+   clear();list=incoming;busy=false;select();connect.hidden=true
+   await load(list[0])
+  }catch(e){state.textContent='Проверь список WB3. '+e.message}
+ }
+ f.click()
+}
