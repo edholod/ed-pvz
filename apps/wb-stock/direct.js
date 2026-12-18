@@ -8,6 +8,14 @@ const tabs=['Склад','В пути','Возвраты','Поиск по ШК'
 let list=[],point,data={},rows=[],stock=[],tab=0,seq=0,uid
 const field=$('#code'),connect=$('#connect')
 const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+const target=new URLSearchParams(window.location?.search).get('point')
+function account(){
+ try{const a=JSON.parse(localStorage.getItem('edpvz-auth-v1'))
+ return a?.access_token && a.expires_at>Date.now()/1000 && a.user?.id || null}catch{return null}
+}
+const owner=target!==null?account():null
+const binding=JSON.stringify(['wb5',owner,target])
+function permitted(){return target===null||!!owner&&owner===account()}
 function parse(s){
  const m=/^WB3\.([1-9][0-9]{0,11})\.([0-9a-f]{20,64})\.([0-9a-f]{64})$/.exec(s.trim())
  if(!m)throw Error('Нужен код WB3 из сборщика для ПК.')
@@ -46,6 +54,8 @@ function clear(){
 }
 let busy=false
 async function load(p,adding=false,bg=false){
+ if(!permitted()){state.textContent='Войдите в Эд ПВЗ и заново откройте склад.';return}
+ if(target!==null&&p.point!==target){state.textContent='Код другого ПВЗ. Открыт пункт '+target;return}
  const n=++seq
  busy=true
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),25000)
@@ -61,13 +71,18 @@ async function load(p,adding=false,bg=false){
   error='Не удалось проверить сводку. Проверь код и версию сборщика.'
   const {d,ts}=await decrypt(p,await res.json())
   if(n!==seq)return
+  if(!permitted()){location.reload();return}
   if(adding){
    list=list.filter(x=>x.org!==p.org&&x.point!==p.point)
    list.push(p);connect.hidden=true;field.value=''
   }
   const changed=point!==p||data.timestamp!==ts
-  point=p;uid=p.org;select()
+  point=p;uid=owner||p.org;select()
   state.textContent='ПВЗ '+p.point+' · последняя отправка '+new Date(ts).toLocaleString('ru-RU')+' · проверено '+new Date().toLocaleTimeString('ru-RU')
+  if(adding&&target!==null){
+   try{sessionStorage.setItem(binding,['WB3',p.point,p.org,Array.from(p.key,x=>x.toString(16).padStart(2,'0')).join('')].join('.'))}
+   catch{state.textContent+=' · Запомнить код не удалось'}
+  }
   if(changed||!bg){
    data=d;data.timestamp=ts;rows=d.rows;stock=rows.filter(r=>r[0]==='На пункте')
    if(!bg||tab!==4)paint()
@@ -86,6 +101,7 @@ $('#open').onclick=()=>{
 field.onkeydown=e=>{if(e.key==='Enter')$('#open').click()}
 $('#add').onclick=()=>{connect.hidden=false;field.focus()}
 $('#forget').onclick=()=>{
+ if(target!==null)try{sessionStorage.removeItem(binding)}catch{}
  if(!point)return
  list=list.filter(p=>p!==point);clear();busy=false;select();connect.hidden=true
  if(list.length)load(list[0]);else connect.hidden=false
@@ -260,4 +276,16 @@ $('#many').onclick=()=>{
   }catch(e){state.textContent='Проверь список WB3. '+e.message}
  }
  f.click()
+}
+
+if(target!==null){
+ $('#add').hidden=$('#many').hidden=true
+ $('#forget').textContent='Отключить'
+ $('#connect small').textContent='Код будет доступен этому аккаунту в текущей вкладке. На другом устройстве введите его повторно. Любой, у кого есть код, может прочитать склад.'
+ $('#connect h2').textContent='Подключить склад ПВЗ '+target
+ const guard=()=>{if(!permitted()){list=[];busy=false;clear();select();field.value='';connect.hidden=true;state.textContent='Войдите в Эд ПВЗ и повторно откройте пункт.'}}
+ window.addEventListener('storage',guard)
+ setInterval(guard,5000)
+ if(!permitted())guard()
+ else try{const saved=sessionStorage.getItem(binding);if(saved)load(parse(saved),true)}catch{}
 }
