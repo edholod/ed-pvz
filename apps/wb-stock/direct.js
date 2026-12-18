@@ -14,7 +14,7 @@ function account(){
  return a?.access_token && a.expires_at>Date.now()/1000 && a.user?.id || null}catch{return null}
 }
 const owner=target!==null?account():null
-const binding=JSON.stringify(['wb5',owner,target])
+const binding=JSON.stringify(['wb6',owner,target])
 function permitted(){return target===null||!!owner&&owner===account()}
 function parse(s){
  const m=/^WB3\.([1-9][0-9]{0,11})\.([0-9a-f]{20,64})\.([0-9a-f]{64})$/.exec(s.trim())
@@ -45,8 +45,10 @@ async function decrypt(p,g){
 function select(){
  picker.replaceChildren(...list.map(p=>new Option('ПВЗ '+p.point,p.org)))
  if(point)picker.value=point.org
- picker.hidden=!list.length
- $('#forget').hidden=$('#refresh').hidden=!point
+ picker.hidden=target!==null||!list.length
+ $('#refresh').hidden=!point
+ $('#forget').hidden=!point
+ if(target!==null&&permitted())try{if(localStorage.getItem(binding))$('#forget').hidden=false}catch{}
 }
 function clear(){
  seq++;point=null;data={};rows=[];stock=[];uid=null;view.replaceChildren();$('nav').replaceChildren();$('h1').textContent='Склад WB'
@@ -55,7 +57,7 @@ function clear(){
 let busy=false
 async function load(p,adding=false,bg=false){
  if(!permitted()){state.textContent='Войдите в Эд ПВЗ и заново откройте склад.';return}
- if(target!==null&&p.point!==target){state.textContent='Код другого ПВЗ. Открыт пункт '+target;return}
+
  const n=++seq
  busy=true
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),25000)
@@ -78,9 +80,9 @@ async function load(p,adding=false,bg=false){
   }
   const changed=point!==p||data.timestamp!==ts
   point=p;uid=owner||p.org;select()
-  state.textContent='ПВЗ '+p.point+' · последняя отправка '+new Date(ts).toLocaleString('ru-RU')+' · проверено '+new Date().toLocaleTimeString('ru-RU')
+  state.textContent=(target===null?'Источник '+p.point:'Склад подключён')+' · последняя отправка '+new Date(ts).toLocaleString('ru-RU')+' · проверено '+new Date().toLocaleTimeString('ru-RU')
   if(adding&&target!==null){
-   try{sessionStorage.setItem(binding,['WB3',p.point,p.org,Array.from(p.key,x=>x.toString(16).padStart(2,'0')).join('')].join('.'))}
+   try{localStorage.setItem(binding,['WB3',p.point,p.org,Array.from(p.key,x=>x.toString(16).padStart(2,'0')).join('')].join('.'))}
    catch{state.textContent+=' · Запомнить код не удалось'}
   }
   if(changed||!bg){
@@ -89,7 +91,7 @@ async function load(p,adding=false,bg=false){
   }
  }catch(e){
   if(n!==seq)return
-  state.textContent=error+(point?' Показана прежняя сводка ПВЗ '+point.point+'.':'')
+  state.textContent=error+(point?' Показана прежняя сводка.':'')
   if(error.includes('приостановлено'))$('#auto').checked=false
   select()
  }finally{clearTimeout(timeout);if(n===seq)busy=false}
@@ -101,8 +103,8 @@ $('#open').onclick=()=>{
 field.onkeydown=e=>{if(e.key==='Enter')$('#open').click()}
 $('#add').onclick=()=>{connect.hidden=false;field.focus()}
 $('#forget').onclick=()=>{
- if(target!==null)try{sessionStorage.removeItem(binding)}catch{}
- if(!point)return
+ if(target!==null)try{localStorage.removeItem(binding)}catch{}
+ if(!point){clear();select();busy=false;connect.hidden=false;return}
  list=list.filter(p=>p!==point);clear();busy=false;select();connect.hidden=true
  if(list.length)load(list[0]);else connect.hidden=false
 }
@@ -203,7 +205,7 @@ function inventory(){
   session.expected.forEach(([a,to],i)=>{if(!used.has(i))report.push({code:a.join(' / '),at:'',to,result:!a.length?'Нет ШК':session.done?'Не найден':'Не проверен'})})
   out.replaceChildren(el('h2','Проверено '+used.size+' из '+session.expected.length))
   const bar=block('tools',out),grid=block('',out)
-  bar.append(btn('Скачать отчёт',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({point:point.point,start:session.date,report},null,2)],{type:'application/json'}));a.download='inventory-'+point.point+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}))
+  bar.append(btn('Скачать отчёт',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({point:target??point.point,start:session.date,report},null,2)],{type:'application/json'}));a.download='inventory-'+point.point+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}))
   const show=x=>pages(grid,x,r=>{let a=el('article');a.append(el('b',r.result),el('p',r.code),el('small','По базе '+(r.to||'—')+' · Факт '+(r.at||'—')));return a})
   bar.append(btn('Все',()=>show(report)))
   for(const name of new Set(report.map(x=>x.result))){let g=report.filter(r=>r.result===name);bar.append(btn(name+' '+g.length,()=>show(g)))}
@@ -281,11 +283,11 @@ $('#many').onclick=()=>{
 if(target!==null){
  $('#add').hidden=$('#many').hidden=true
  $('#forget').textContent='Отключить'
- $('#connect small').textContent='Код будет доступен этому аккаунту в текущей вкладке. На другом устройстве введите его повторно. Любой, у кого есть код, может прочитать склад.'
- $('#connect h2').textContent='Подключить склад ПВЗ '+target
+ $('#connect small').textContent='Код сохранится в этом браузере для выбранной карточки и аккаунта. Используйте личное устройство. Чтобы удалить код, нажмите «Отключить».'
+ $('#connect h2').textContent='Подключить склад к выбранному пункту'
  const guard=()=>{if(!permitted()){list=[];busy=false;clear();select();field.value='';connect.hidden=true;state.textContent='Войдите в Эд ПВЗ и повторно откройте пункт.'}}
  window.addEventListener('storage',guard)
  setInterval(guard,5000)
  if(!permitted())guard()
- else try{const saved=sessionStorage.getItem(binding);if(saved)load(parse(saved),true)}catch{}
+ else try{const saved=localStorage.getItem(binding);if(saved){$('#forget').hidden=false;load(parse(saved),true)}}catch{}
 }
