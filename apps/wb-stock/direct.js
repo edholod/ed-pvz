@@ -1,0 +1,240 @@
+'use strict'
+const $=s=>document.querySelector(s),view=$('#view'),picker=$('#switch'),state=$('#state')
+function el(tag,text='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
+function btn(label,fn,cls){let b=el('button',label,cls);b.onclick=fn;return b}
+function input(label,type='search'){let i=el('input');i.type=type;i.placeholder=label;i.setAttribute('aria-label',label);return i}
+function block(cls='tools',parent=view){let x=el('div','',cls);parent.append(x);return x}
+const tabs=['Склад','В пути','Возвраты','Поиск по ШК','Инвентаризация','Операции','Статистика','С телефона']
+let list=[],point,data={},rows=[],stock=[],tab=0,seq=0,uid
+const field=$('#code'),connect=$('#connect')
+const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+function parse(s){
+ const m=/^WB3\.([1-9][0-9]{0,11})\.([0-9a-f]{20,64})\.([0-9a-f]{64})$/.exec(s.trim())
+ if(!m)throw Error('Нужен код WB3 из сборщика для ПК.')
+ return {point:m[1],org:m[2],key:Uint8Array.from(m[3].match(/../g),x=>parseInt(x,16))}
+}
+async function decrypt(p,g){
+ if(g.id!==p.org||g.public!==false)throw Error()
+ let body=''
+ for(let i=0;i<4;i++){
+  const f=g.files['part'+i+'.txt']
+  if(!f||f.truncated||typeof f.content!=='string'||f.content.length>750000)throw Error()
+  if(f.content!=='-')body+=f.content
+ }
+ const raw=bytes(body)
+ const key=await crypto.subtle.importKey('raw',p.key,'AES-GCM',false,['decrypt'])
+ const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:new TextEncoder().encode('WB3.'+p.point)},key,raw.slice(12)))
+ const line=plain.indexOf(10)
+ if(line<9||line>12)throw Error()
+ const ts=Number(new TextDecoder().decode(plain.slice(0,line)))*1000
+ const reader=new Blob([plain.slice(line+1)]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
+ let total=0,chunks=[]
+ for(;;){const {value,done}=await reader.read();if(done)break;if((total+=value.length)>12000000){await reader.cancel();throw Error()}chunks.push(value)}
+ const d=JSON.parse(await new Blob(chunks).text())
+ if(d.id!==p.point||d.version!==2||!Array.isArray(d.rows)||!Number.isFinite(ts))throw Error()
+ return {d,ts}
+}
+function select(){
+ picker.replaceChildren(...list.map(p=>new Option('ПВЗ '+p.point,p.org)))
+ if(point)picker.value=point.org
+ picker.hidden=!list.length
+ $('#forget').hidden=$('#refresh').hidden=!point
+}
+function clear(){
+ seq++;point=null;data={};rows=[];stock=[];uid=null;view.replaceChildren();$('nav').replaceChildren();$('h1').textContent='Склад WB'
+ state.textContent='Подключи пункт для просмотра данных с ПК.'
+}
+let busy=false
+async function load(p,adding=false,bg=false){
+ const n=++seq
+ busy=true
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),25000)
+ if(!bg)state.textContent='Загружаем зашифрованную сводку…'
+ let error='Сводка недоступна. Проверь подключение к GitHub.'
+ try{
+  const res=await fetch('https://api.github.com/gists/'+p.org,{cache:'no-store',credentials:'omit',redirect:'error',signal:ctrl.signal})
+  if(!res.ok){
+   if([403,429].includes(res.status))error='GitHub ограничил запросы. Автообновление приостановлено.' 
+   if(res.status===404)error='Gist недоступен. Проверь код или запроси новый.'
+   throw Error()
+  }
+  error='Не удалось проверить сводку. Проверь код и версию сборщика.'
+  const {d,ts}=await decrypt(p,await res.json())
+  if(n!==seq)return
+  if(adding){
+   list=list.filter(x=>x.org!==p.org&&x.point!==p.point)
+   list.push(p);connect.hidden=true;field.value=''
+  }
+  const changed=point!==p||data.timestamp!==ts
+  point=p;uid=p.org;select()
+  state.textContent='ПВЗ '+p.point+' · последняя отправка '+new Date(ts).toLocaleString('ru-RU')+' · проверено '+new Date().toLocaleTimeString('ru-RU')
+  if(changed||!bg){
+   data=d;data.timestamp=ts;rows=d.rows;stock=rows.filter(r=>r[0]==='На пункте')
+   if(!bg||tab!==4)paint()
+  }
+ }catch(e){
+  if(n!==seq)return
+  state.textContent=error+(point?' Показана прежняя сводка ПВЗ '+point.point+'.':'')
+  if(error.includes('приостановлено'))$('#auto').checked=false
+  select()
+ }finally{clearTimeout(timeout);if(n===seq)busy=false}
+}
+$('#open').onclick=()=>{
+ const s=field.value;field.value=''
+ try{const p=parse(s);load(p,true)}catch(e){state.textContent=e.message}
+}
+field.onkeydown=e=>{if(e.key==='Enter')$('#open').click()}
+$('#add').onclick=()=>{connect.hidden=false;field.focus()}
+$('#forget').onclick=()=>{
+ if(!point)return
+ list=list.filter(p=>p!==point);clear();busy=false;select();connect.hidden=true
+ if(list.length)load(list[0]);else connect.hidden=false
+}
+picker.onchange=()=>{
+ const p=list.find(x=>x.org===picker.value)
+ if(p)load(p)
+}
+$('#refresh').onclick=()=>{if(point)load(point)}
+setInterval(()=>{if(point&&!busy&&!document.hidden&&$('#auto').checked)load(point,false,true)},120000)
+function paint(){
+ $('h1').textContent=tabs[tab]
+ $('nav').replaceChildren(...tabs.map((t,i)=>btn(t,()=>{tab=i;paint()},i===tab?'on':'')))
+ view.replaceChildren()
+ if(tab===7){view.append(el('h2','Фото и видео прямо на ПК'),el('p','Запусти Phone.cmd на ПК или нажми «С телефона» в сборщике. Подключи телефон к той же доверенной сети и отсканируй QR камерой. Локальная передача по HTTP, без облака. До 500 МБ на файл.'),el('code','%LOCALAPPDATA%\\EdPVZ\\WB\\Media'));return}
+ if(!point||!data.id)return
+ if(tab===0)warehouse()
+ if(tab===1||tab===2||tab===3)goods()
+ if(tab===4)inventory()
+ if(tab===5||tab===6)ops()
+}
+function metrics(obj){let g=block('metrics');for(let [k,v] of Object.entries(obj)){let a=el('article');a.append(el('small',k),el('strong',v));g.append(a)}}
+const tel=r=>r[5]?'••• '+r[5].slice(0,2)+' '+r[5].slice(2):''
+const age=r=>/^\d{4}-/.test(r[4])?Math.floor((Date.now()-Date.parse(r[4].replace(' ','T')))/86400000):null
+const codes=r=>r[1].split(' / ').filter(Boolean)
+function item(r){let a=el('article');a.append(el('small',r[0]+(r[2]?' · Ячейка '+r[2]:'')),el('h3',r[6]||r[3]||'Товар'),el('code',r[1]||'Без ШК'),el('p',[tel(r),r[3],r[4],r[8]&&'Коробка '+r[8],r[9]].filter(Boolean).join(' · ')));if(r[7]!=null)a.append(el('b',r[7]+' ₽'));return a}
+function pages(target,arr,render){
+ let i=0
+ function draw(){target.replaceChildren();let g=block('cards',target);for(let r of arr.slice(i,i+60))g.append(render(r))
+ let nav=block('tools',target);nav.append(el('small','Найдено '+arr.length+(arr.length?' · '+(i+1)+'–'+Math.min(i+60,arr.length):'')))
+ if(i)nav.append(btn('Назад',()=>{i-=60;draw();target.scrollIntoView()}))
+ if(i+60<arr.length)nav.append(btn('Далее',()=>{i+=60;draw();target.scrollIntoView()}))}
+ draw()
+}
+function warehouse(){
+ const cells=new Map((data.cells||[]).map(c=>[c,[]]))
+ for(let r of stock){let c=r[2]||'Без ячейки';if(!cells.has(c))cells.set(c,[]);cells.get(c).push(r)}
+ const groups=[...cells].sort((a,b)=>a[0].localeCompare(b[0],'ru',{numeric:true}))
+ metrics({'На складе':stock.length,'Занято ячеек':groups.filter(([c,v])=>v.length&&c!=='Без ячейки').length,'В пути':rows.filter(r=>r[0]==='В пути').length,'Старше 5 дней':stock.filter(r=>age(r)>=5).length})
+ let q=input('Ячейка, ШК, название или 4 цифры телефона'),bar=block(),tools=block(),out=block(''),mode=0
+ bar.append(q)
+ function draw(){tools.replaceChildren(...['Все ячейки','Занятые','Пустые','От 5 дней','Товары'].map((t,i)=>btn(t,()=>{mode=i;draw()},mode===i?'on':'')))
+ let s=q.value.trim().toLowerCase(),match=r=>r.join(' ').toLowerCase().includes(s)
+ if(mode===4)return pages(out,stock.filter(match),item)
+ pages(out,groups.filter(([c,v])=>(c.includes(s)||v.some(match))&&[true,v.length,!v.length,v.some(r=>age(r)>=5)][mode]),([c,v])=>{
+ let d=el('details'),h=el('summary')
+ h.append(el('strong',c),el('span',v.length?'Товаров · '+v.length:'Пустая'),el('p',[...new Set(v.map(tel).filter(Boolean))].join(', ')))
+ if(v.some(r=>age(r)>=5))h.append(el('b','От 5 дней'))
+ d.append(h);let g=block('cards',d);d.ontoggle=()=>{if(d.open&&!g.children.length)g.append(...v.map(item))};return d})
+ }
+ q.oninput=draw;draw()
+}
+function goods(){
+ let arr=rows.filter(r=>tab===3||r[0]===(tab===1?'В пути':'Возвраты'))
+ const q=input(tab===3?'Сканируй ШК или введи стикер':'ШК, товар, размер, коробка'),bar=block(),out=block('')
+ bar.append(q)
+ function draw(){
+ const s=q.value.trim().toLowerCase()
+ if(tab===3&&!s){out.textContent='Поиск по всем разделам последней сводки';return}
+ let hit=arr.filter(r=>(tab===3?r[1]:r.join(' ')).toLowerCase().includes(s))
+ if(tab===3&&hit.some(r=>codes(r).includes(s)))hit=hit.filter(r=>codes(r).includes(s))
+ pages(out,hit,item)}
+ q.oninput=draw;q.onkeydown=e=>{if(e.key==='Enter'){draw();q.select()}};draw();q.focus()
+}
+function inventory(){
+ const key=JSON.stringify(['ed-stock-v2',uid,point.org,point.point])
+ let session=JSON.parse(localStorage.getItem(key)||'null')
+ function save(){try{localStorage.setItem(key,JSON.stringify(session))}catch{alert('Не хватает места для сохранения. Скачай отчёт перед закрытием.')}}
+ if(!session){
+  const lo=input('С ячейки','number'),hi=input('По ячейку','number')
+  view.append(el('p','Зафиксируем товары на момент старта. Прогресс хранится только в этом браузере для выбранного ПВЗ. Оставь границы пустыми для проверки всего склада.'))
+  block().append(lo,hi,btn('Начать проверку',()=>{
+   let expected=stock.filter(r=>(!lo.value&&!hi.value)||(r[2]&&(!lo.value||+r[2]>=+lo.value)&&(!hi.value||+r[2]<=+hi.value))).map(r=>[codes(r),r[2]])
+   if(!expected.length)return alert('В диапазоне нет товаров')
+   session={expected,log:[],cell:'',date:new Date().toLocaleString('ru-RU')};save();paint()
+  },'primary'));return
+ }
+ const cell=input('Фактическая ячейка','text'),scan=input('ШК и Enter','text')
+ cell.value=session.cell
+ view.append(el('p','Начало · '+session.date+' · Вводи фактическую ячейку перед сканированием товаров на полке.'))
+ let line=block(),msg=el('b'),out=block('')
+ const used=new Set(session.log.filter(x=>x[2]>=0).map(x=>x[2]))
+ function add(){
+  const s=scan.value.trim(),c=cell.value.trim();if(!c||!s){msg.textContent='Укажи ячейку и ШК';return}
+  let idx=session.expected.findIndex(([a,k],i)=>!used.has(i)&&k===c&&a.includes(s))
+  if(idx<0)idx=session.expected.findIndex(([a],i)=>!used.has(i)&&a.includes(s))
+  if(idx<0&&session.log.some(([code,,i])=>code===s||(i>=0&&session.expected[i][0].includes(s)))){msg.textContent='Уже отсканирован';scan.select();return}
+  let expected=session.expected[idx]?.[1]||''
+  let result=idx<0?'Лишний в диапазоне':!expected?'Нет ячейки в WB':expected===c?'На месте':'Другая ячейка'
+  if(idx>=0)used.add(idx)
+  session.log.push([s,c,idx,expected,result]);session.cell=c;save();msg.textContent=result+(expected&&expected!==c?' · нужна '+expected:'');scan.value='';scan.focus();draw()
+ }
+ if(!session.done){
+ line.append(cell,scan,btn('Учесть',add,'primary'),btn('Отменить скан',()=>{session.log.pop();save();paint()}),btn('Завершить',()=>{if(confirm('Завершить проверку?')){session.done=true;save();paint()}}),msg)
+ scan.onkeydown=e=>{if(e.key==='Enter')add()};cell.onkeydown=e=>{if(e.key==='Enter')scan.focus()};(cell.value?scan:cell).focus()
+ }else line.append(btn('Новая проверка',()=>{if(confirm('Заменить текущий отчёт? Сначала сохрани его.')){localStorage.removeItem(key);paint()}}))
+ function draw(){
+  let report=session.log.map(([code,at,i,to,result])=>({code,at,to,result})).reverse()
+  session.expected.forEach(([a,to],i)=>{if(!used.has(i))report.push({code:a.join(' / '),at:'',to,result:!a.length?'Нет ШК':session.done?'Не найден':'Не проверен'})})
+  out.replaceChildren(el('h2','Проверено '+used.size+' из '+session.expected.length))
+  const bar=block('tools',out),grid=block('',out)
+  bar.append(btn('Скачать отчёт',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({point:point.point,start:session.date,report},null,2)],{type:'application/json'}));a.download='inventory-'+point.point+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}))
+  const show=x=>pages(grid,x,r=>{let a=el('article');a.append(el('b',r.result),el('p',r.code),el('small','По базе '+(r.to||'—')+' · Факт '+(r.at||'—')));return a})
+  bar.append(btn('Все',()=>show(report)))
+  for(const name of new Set(report.map(x=>x.result))){let g=report.filter(r=>r.result===name);bar.append(btn(name+' '+g.length,()=>show(g)))}
+  show(report)
+ }
+ draw()
+}
+function ops(){
+ if(!data.days?.length){view.append(el('p','Нет операций с подтверждённым временем в локальной истории.'));return}
+ let bar=block(),out=block(''),period='day',limit=30
+ const draw=()=>{
+  bar.replaceChildren()
+  for(let [k,label] of [['day','Дни'],['week','Недели'],['month','Месяцы']])bar.append(btn(label,()=>{period=k;draw()},period===k?'on':''))
+  for(let n of [7,30,90,0])bar.append(btn(n?n+' дн.':'Всё время',()=>{limit=n;draw()},limit===n?'on':''))
+  out.replaceChildren()
+  const dates=new Map(),types=['Приёмка','Выдача','Возврат'],totals=[0,0,0]
+  let sum=0,priced=0
+  let cutoff=new Date();cutoff.setHours(0,0,0,0);cutoff.setDate(cutoff.getDate()-limit+1)
+  for(const [date,type,n,money,known] of data.days){
+   const dt=new Date(date+'T00:00:00')
+   if(limit&&dt<cutoff)continue
+   let k=date
+   if(period==='month')k=date.slice(0,7)
+   if(period==='week'){let d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);k='с '+d.toISOString().slice(0,10)}
+   if(!dates.has(k))dates.set(k,[0,0,0])
+   let i=types.indexOf(type);dates.get(k)[i]+=n;totals[i]+=n
+   if(i===1){sum+=money||0;priced+=known}
+  }
+  const metricsBox=block('metrics',out)
+  const metric=(name,value)=>{let a=el('article');a.append(el('small',name),el('strong',value));metricsBox.append(a)}
+  types.forEach((v,i)=>metric(v,totals[i]))
+  if(tab===6){
+   metric('Сумма известных цен выдачи',priced?sum.toLocaleString('ru-RU')+' ₽':'—')
+   metric('Средняя цена выдачи',priced?Math.round(sum/priced).toLocaleString('ru-RU')+' ₽':'—')
+   metric('Выдач с ценой',priced+' из '+totals[1])
+   out.append(el('h2','Выдачи по периодам'))
+   const chart=block('graph',out),caption=el('p','Нажми столбец для просмотра значений'),max=Math.max(1,...Array.from(dates.values(),v=>v[1]))
+   for(let [k,v] of [...dates].reverse()){
+    let info=k+' · выдано '+v[1],b=btn('',()=>caption.textContent=info)
+    b.title=info;b.setAttribute('aria-label',info);b.style.height=Math.max(2,v[1]/max*96)+'%';chart.append(b)
+   }
+   out.append(caption)
+  }
+  out.append(el('p','Учтены операции с датой и ID товара или ШК из локального архива. Отсутствие записи не означает нулевой оборот. Цены показаны в единицах базы WB.'))
+  for(let [k,v] of dates){let r=block('row',out);r.append(el('b',k),...types.map((t,i)=>el('span',t+' · '+v[i])))}
+ }
+ draw()
+}
+window.addEventListener('pagehide',()=>{list=[];field.value='';clear();select();connect.hidden=false;busy=false})
+clear();select()
