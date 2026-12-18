@@ -16,6 +16,43 @@ function account(){
 const owner=target!==null?account():null
 const binding=JSON.stringify(['wb6',owner,target])
 function permitted(){return target===null||!!owner&&owner===account()}
+let linked=null,watch=0
+async function link(action,source){
+ if(!permitted()||!target)throw Error('Войдите в профиль собственника')
+ const a=JSON.parse(localStorage.getItem('edpvz-auth-v1'))
+ const r=await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/ed_stock_link',{
+ method:'POST',credentials:'omit',redirect:'error',headers:{apikey:'sb_publishable_fKE2S2rAz7VMa54rgO4uvQ_vyzFPwmV',Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},
+ body:JSON.stringify({dest:target,source,action}),signal:AbortSignal.timeout(15000)})
+ if(!r.ok){
+ const x=await r.json()
+ throw Error(x.code==='23505'?'Этот склад уже подключён к другому пункту.':x.message==='already_bound'?'Сначала отключите прежний склад.':'Проверьте вход и права собственника.')
+ }
+ return r.json()
+}
+async function pair(raw,restore=false){
+ const id=++watch
+ const m=/^WB6\.([1-9]\d{0,11})\.([a-f0-9]{64})\.([a-f0-9]{64})\.([a-f0-9]{12})$/.exec(raw)
+ try{
+ if(!m||!target)throw Error('Откройте нужную карточку и вставьте весь код WB6.')
+ const check=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw.slice(0,-13)))
+ if(Array.from(new Uint8Array(check).slice(0,6),n=>n.toString(16).padStart(2,'0')).join('')!==m[4])throw Error('Код скопирован с ошибкой.')
+ if(id!==watch)return
+ state.textContent='Проверяем подключение…'
+ const info=await link(restore?'read':'bind',m[2])
+ if(id!==watch||!permitted())return
+ if(info.station!==m[2]){localStorage.removeItem(binding);linked=null;clear();select();connect.hidden=false;throw Error('Подключение изменилось. Вставьте действующий код.')}
+ linked=m[2];connect.hidden=true;$('#forget').hidden=false
+ try{localStorage.setItem(binding,raw)}catch{}
+ if(!info.gist){
+ state.textContent='Склад привязан. Ждём первую отправку с ПК. Проверьте статус сборщика и настройку GitHub у администратора.'
+ setTimeout(()=>{if(id===watch)pair(raw,true)},20000)
+ return
+ }
+ const item=parse(['WB3',m[1],info.gist,m[3]].join('.'))
+ item.source=m[2]
+ await load(item,true)
+ }catch(e){if(id===watch){state.textContent=e.message;connect.hidden=false}}
+}
 function parse(s){
  const m=/^WB3\.([1-9][0-9]{0,11})\.([0-9a-f]{20,64})\.([0-9a-f]{64})$/.exec(s.trim())
  if(!m)throw Error('Нужен код WB3 из сборщика для ПК.')
@@ -64,6 +101,11 @@ async function load(p,adding=false,bg=false){
  if(!bg)state.textContent='Загружаем зашифрованную сводку…'
  let error='Сводка недоступна. Проверь подключение к GitHub.'
  try{
+  if(p.source&&!adding){
+   const info=await link('read',p.source)
+   if(n!==seq)return
+   if(info.station!==p.source||info.gist!==p.org){list=[];clear();busy=false;select();connect.hidden=false;localStorage.removeItem(binding);linked=null;state.textContent='Связь с пунктом отключена.';return}
+  }
   const res=await fetch('https://api.github.com/gists/'+p.org,{cache:'no-store',credentials:'omit',redirect:'error',signal:ctrl.signal})
   if(!res.ok){
    if([403,429].includes(res.status))error='GitHub ограничил запросы. Автообновление приостановлено.' 
@@ -81,7 +123,7 @@ async function load(p,adding=false,bg=false){
   const changed=point!==p||data.timestamp!==ts
   point=p;uid=owner||p.org;select()
   state.textContent=(target===null?'Источник '+p.point:'Склад подключён')+' · последняя отправка '+new Date(ts).toLocaleString('ru-RU')+' · проверено '+new Date().toLocaleTimeString('ru-RU')
-  if(adding&&target!==null){
+  if(adding&&target!==null&&!p.source){
    try{localStorage.setItem(binding,['WB3',p.point,p.org,Array.from(p.key,x=>x.toString(16).padStart(2,'0')).join('')].join('.'))}
    catch{state.textContent+=' · Запомнить код не удалось'}
   }
@@ -97,12 +139,19 @@ async function load(p,adding=false,bg=false){
  }finally{clearTimeout(timeout);if(n===seq)busy=false}
 }
 $('#open').onclick=()=>{
- const s=field.value;field.value=''
+ const s=field.value.trim();field.value=''
+ if(s.startsWith('WB6.'))return pair(s)
  try{const p=parse(s);load(p,true)}catch(e){state.textContent=e.message}
 }
 field.onkeydown=e=>{if(e.key==='Enter')$('#open').click()}
 $('#add').onclick=()=>{connect.hidden=false;field.focus()}
-$('#forget').onclick=()=>{
+$('#forget').onclick=async()=>{
+ if(linked){
+  try{await link('remove',linked)}catch(e){state.textContent=e.message;return}
+  linked=null
+ }
+ watch++
+
  if(target!==null)try{localStorage.removeItem(binding)}catch{}
  if(!point){clear();select();busy=false;connect.hidden=false;return}
  list=list.filter(p=>p!==point);clear();busy=false;select();connect.hidden=true
@@ -254,7 +303,7 @@ function ops(){
  }
  draw()
 }
-window.addEventListener('pagehide',()=>{list=[];field.value='';clear();select();connect.hidden=false;busy=false})
+window.addEventListener('pagehide',()=>{watch++;list=[];field.value='';clear();select();connect.hidden=false;busy=false})
 clear();select()
 function parseList(text){
  const next=new Map()
@@ -289,5 +338,5 @@ if(target!==null){
  window.addEventListener('storage',guard)
  setInterval(guard,5000)
  if(!permitted())guard()
- else try{const saved=localStorage.getItem(binding);if(saved){$('#forget').hidden=false;load(parse(saved),true)}}catch{}
+ else try{const saved=localStorage.getItem(binding);if(saved?.startsWith('WB6.'))pair(saved,true);else if(saved){$('#forget').hidden=false;load(parse(saved),true)}}catch{}
 }
