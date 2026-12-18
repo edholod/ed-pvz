@@ -44,7 +44,7 @@ async function pair(raw,restore=false){
  linked=m[2];connect.hidden=true;$('#forget').hidden=false
  try{localStorage.setItem(binding,raw)}catch{}
  if(!info.gist){
- state.textContent='Склад привязан. Ждём первую отправку с ПК. Проверьте статус сборщика и настройку GitHub у администратора.'
+ state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Обычно это занимает до двух минут.'
  setTimeout(()=>{if(id===watch)pair(raw,true)},20000)
  return
  }
@@ -80,6 +80,7 @@ async function decrypt(p,g){
  return {d,ts}
 }
 function select(){
+ if(target!==null)document.body?.classList.toggle('profile',!point)
  picker.replaceChildren(...list.map(p=>new Option('ПВЗ '+p.point,p.org)))
  if(point)picker.value=point.org
  picker.hidden=target!==null||!list.length
@@ -89,7 +90,7 @@ function select(){
 }
 function clear(){
  seq++;point=null;data={};rows=[];stock=[];uid=null;view.replaceChildren();$('nav').replaceChildren();$('h1').textContent='Склад WB'
- state.textContent='Подключи пункт для просмотра данных с ПК.'
+ state.textContent=target===null?'Подключи пункт для просмотра данных с ПК.':''
 }
 let busy=false
 async function load(p,adding=false,bg=false){
@@ -167,7 +168,7 @@ function paint(){
  $('h1').textContent=tabs[tab]
  $('nav').replaceChildren(...tabs.map((t,i)=>btn(t,()=>{tab=i;paint()},i===tab?'on':'')))
  view.replaceChildren()
- if(tab===7){view.append(el('h2','Фото и видео прямо на ПК'),el('p','Запусти Phone.cmd на ПК или нажми «С телефона» в сборщике. Подключи телефон к той же доверенной сети и отсканируй QR камерой. Локальная передача по HTTP, без облака. До 500 МБ на файл.'),el('code','%LOCALAPPDATA%\\EdPVZ\\WB\\Media'));return}
+ if(tab===7){view.append(el('h2','Фото и видео прямо на ПК'),el('p','Нажми «С телефона» в программе на ПК. Подключи телефон к той же доверенной сети и отсканируй QR камерой. Локальная передача по HTTP, без облака. До 500 МБ на файл.'),el('code','%LOCALAPPDATA%\\EdPVZ\\WB\\Media'));return}
  if(!point||!data.id)return
  if(tab===0)warehouse()
  if(tab===1||tab===2||tab===3)goods()
@@ -332,11 +333,38 @@ $('#many').onclick=()=>{
 if(target!==null){
  $('#add').hidden=$('#many').hidden=true
  $('#forget').textContent='Отключить'
- $('#connect small').textContent='Код сохранится в этом браузере для выбранной карточки и аккаунта. Используйте личное устройство. Чтобы удалить код, нажмите «Отключить».'
- $('#connect h2').textContent='Подключить склад к выбранному пункту'
+ $('#connect small').textContent='Установите программу на компьютере с WB ПВЗ. Скопируйте код из её окна и вставьте выше. Код даёт доступ к складу и сохранится в этом браузере.'
+ $('#connect h2').textContent='Пункт не добавлен'
+ $('#open').textContent='Подключить'
+ field.placeholder='Вставьте код подключения'
  const guard=()=>{if(!permitted()){list=[];busy=false;clear();select();field.value='';connect.hidden=true;state.textContent='Войдите в Эд ПВЗ и повторно откройте пункт.'}}
  window.addEventListener('storage',guard)
  setInterval(guard,5000)
  if(!permitted())guard()
  else try{const saved=localStorage.getItem(binding);if(saved?.startsWith('WB6.'))pair(saved,true);else if(saved){$('#forget').hidden=false;load(parse(saved),true)}}catch{}
+}
+
+$('#download7').onclick=async()=>{
+ const b=$('#download7'),note=$('#downloadNote')
+ if(b.disabled)return
+ b.disabled=true;note.hidden=true
+ try{
+  let complete=0;b.textContent='Подготовка…'
+  const parts=await Promise.all(Array.from({length:7},async(_,i)=>{
+   const r=await fetch('/apps/wb-stock/v7/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
+   if(!r.ok)throw Error()
+   const data=await r.arrayBuffer()
+   if(data.byteLength!==(i===6?301884:3000000))throw Error()
+   b.textContent='Загрузка '+Math.floor(++complete*100/7)+'%'
+   return data
+  }))
+  const file=new Blob(parts,{type:'application/octet-stream'})
+  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='d4975ca0ecdf26da62a1febe344215cee03f9e3d95e8567badd1f98d1803e7cf')throw Error()
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-7.exe'
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+  note.textContent='Откройте EdPVZ-Stock-7.exe в загрузках на компьютере с WB ПВЗ.'
+ }catch{note.textContent='Не удалось загрузить и проверить установщик. Повторите попытку.'}
+ finally{b.disabled=false;b.textContent='Скачать программу';note.hidden=false}
 }
