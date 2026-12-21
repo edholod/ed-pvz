@@ -1,6 +1,37 @@
 {
-  "updated": "2026-12-21T01:58:48.563Z",
+  "updated": "2026-12-21T08:45:39.327Z",
   "items": [
+    {
+      "id": "wb-pvz-fdc8a25c487f3dcd8e31c08d",
+      "title": "Вебинар «Приёмка и скорость приёмки»",
+      "content": "Сегодня, 21 декабря, в 11:00 мск состоится вебинар для менеджеров ПВЗ Wildberries.\n\nПрисоединяйтесь по ссылке: https://lnk.wb.ru/j3nO9 \n\nВо время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут».\n\nЕсли не получается зайти по ссылке, введите код встречи: obucheniye_dlya_novykh_sotrudnikov_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events \n\nПожалуйста, подготовьте для встречи вопросы на тему вебинара и посмотрите курс: \n\n🟣по хранению товаров в ПВЗ: https://linkwb.ru/yPiMq",
+      "date": "2026-12-21T07:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-fdc8a25c487f3dcd8e31c08d",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://lnk.wb.ru/j3nO9",
+          "url": "https://lnk.wb.ru/j3nO9"
+        },
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz-events",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz-events"
+        },
+        {
+          "text": "https://linkwb.ru/yPiMq",
+          "url": "https://linkwb.ru/yPiMq"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/b65d6147-fae5-11f1-8b07-f2af114cffd4.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/b65d6147-fae5-11f1-8b07-f2af114cffd4.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-d0c218630b98635968562a38",
       "title": "С 21 по 27 декабря вебинаров для партнёров не будет",
@@ -3018,7 +3049,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-21T01:58:48.579Z",
+    "checked": "2026-12-21T08:45:39.347Z",
     "intervalMinutes": 30
   }
 }
