@@ -1,4 +1,4 @@
-import {loadSnapshot,saveSnapshot} from './snapshot.mjs?v=owner-1';
+import {loadSnapshot,saveSnapshot} from './snapshot.mjs?v=24';
 let receivedAt=0;
 import { holdingUpdateKeys, updateTime } from './update-time.mjs?v=coverage';
 import { bindPointSections, renderPointSections } from './point-sections.mjs?v=wb-local-18';

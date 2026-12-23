@@ -1,4 +1,4 @@
-import {loadSnapshot,saveSnapshot} from './snapshot.mjs';
+import {loadSnapshot,saveSnapshot} from './snapshot.mjs?v=24';
 let savedAt=0, archiveReady=false, generation=0;
 function offline(){
  if(!savedAt)return;
@@ -20,7 +20,7 @@ async function restoreSnapshot(){
   $('sync-coverage')?.replaceChildren(...syncCoverage(scopes,points).map(text=>Object.assign(document.createElement('li'),{textContent:text})));
  }catch{ /* Missing or invalid snapshots never prevent an authenticated refresh. */ }
 }
-import { createHoldingArchive } from './holding-archive.mjs?v=22';
+import { createHoldingArchive } from './holding-archive.mjs?v=24';
 import { holdingUpdateKeys, recentlyUpdated, syncCoverage, updateTime } from './update-time.mjs?v=sync-coverage';
 import { bindPointSections, renderPointSections } from './point-sections.mjs?v=wb-local-18';
 import { createTicketHistory } from './ticket-history.mjs';
@@ -240,8 +240,13 @@ void fetch('https://raw.githubusercontent.com/edholod/ed-pvz/main/assets/wb-disp
 if(nn!==null)notes=mapNotes(observations,nn);updateMonths();void Promise.all(observations.map(async row=>{if(!photos.has(row.photo_url))photos.set(row.photo_url,await photoPath(row.photo_url))})).catch(error=>console.warn('Photo index unavailable',error));const c=control[0],syncState=c?.last_state==='running'&&Date.parse(c.lease_until)<=Date.now()?'interrupted':c?.last_state,r=c?.last_report||{},labels={running:'Идёт обновление WB',ok:'Данные WB обновлены',partial:'Обновление выполнено частично',authentication_required:'Нужен вход в WB',blocked:'WB приостановил доступ',unavailable:'Проверка будет повторена',interrupted:'Проверка будет повторена'};$('sync-state').textContent=labels[syncState]||'Ожидание проверки WB';const current=organizations.find(o=>o.research_id===r.current?.organization);$('sync-info').textContent=observations.length+' товаров в работе с 01.10.2026. Полностью обновлено ПВЗ за 3 часа: '+points.filter(p=>recentlyUpdated(scopes,holdingUpdateKeys([p]))).length+'/'+points.length+'. '+(syncState==='running'&&current?'Проверяется '+current.name_exact+'. ':'')+(rows.length>observations.length?'Карточки без подтверждённого периода пока не показаны. ':'')+(c?.next_due_at?'Следующая проверка: '+new Date(c.next_due_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК.':'Плановый интервал проверки — 3 часа.');$('load-error').textContent=complete?'':'Часть данных недоступна. Повторим автоматически.';render();
  if(complete){
   savedAt=Date.now();
-  try{await saveSnapshot(ADMIN,{savedAt,organizations,points,observations,scopes,notes:[...notes],tickets:[...pointTickets],archive:holdingArchive.snapshot()})}
-  catch{if(permitted())$('load-error').textContent='Не удалось сохранить снимок в этом браузере.'}
+  try{await saveSnapshot(ADMIN,{savedAt,organizations,points,observations,scopes,notes:[...notes],tickets:[...pointTickets],archive:holdingArchive.snapshot()});
+   if(permitted()&&version===generation)$('holding-archive-sync').textContent='Снимок сохранён · '+new Date(savedAt).toLocaleTimeString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК';
+  }
+  catch(error){
+   const code=['session_unavailable','session_format'].includes(error.message)?error.message:error.name;
+   if(permitted())$('load-error').textContent='Не удалось сохранить снимок в этом браузере ('+code+').';
+  }
  }
  }catch(e){if(!permitted()||version!==generation)return;$('sync-state').textContent='Ошибка загрузки';$('sync-info').textContent='Не удалось получить данные. Нажмите «Обновить из WB», чтобы повторить.';$('load-error').textContent='Не удалось обновить данные. Сохранённые анкеты и черновики остаются на месте. '+(e.name==='TimeoutError'?'Сервер не ответил за 20 секунд.':e.message);offline()}finally{clearTimeout(loadingWatchdog);busy=false}}
 async function init(){if(!permitted()){generation++;savedAt=0;archiveReady=false;points=[];scopes=[];selected=null;ticketHistory.close();showInvite(null);$('manual-hanging').hidden=true;clearInterval(timer);timer=null;$('workspace').hidden=true;$('gate').hidden=false;$('gate').textContent='Доступ только для владельца раздела. Войди в свой аккаунт Эд ПВЗ.';$('view').innerHTML='';organizations=[];observations=[];pointTickets.clear();ticketTabs.clear();pointSections.clear();notes.clear();drafts.clear();return}$('gate').hidden=true;$('workspace').hidden=false;try{drafts=new Map(JSON.parse(localStorage.getItem(cacheKey)||'[]'))}catch{drafts=new Map()}if(!savedAt)await restoreSnapshot();await refresh();if(permitted()&&!timer)timer=setInterval(()=>{if(document.visibilityState!=='hidden')refresh()},15000)}

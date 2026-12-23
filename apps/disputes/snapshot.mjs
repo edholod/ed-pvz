@@ -4,10 +4,13 @@ const utf8=new TextEncoder();
 export async function snapshotKey(user,storage=localStorage){
  const auth=JSON.parse(storage.getItem('edpvz-auth-v1')||'null');
  if(!auth?.access_token||auth.user?.id!==user)return null;
- const token=auth.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
- const claims=JSON.parse(atob(token));
- if(!claims.session_id||claims.sub!==user||!(claims.exp>Date.now()/1000))return null;
- const bytes=await crypto.subtle.digest('SHA-256',utf8.encode(JSON.stringify(['disputes-v1',user,claims.session_id])));
+ const payload=auth.access_token.split('.')[1];
+ if(!payload)throw Error('session_format');
+ const token=payload.replace(/-/g,'+').replace(/_/g,'/');
+ const claims=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token),c=>c.charCodeAt(0))));
+ if(claims.sub!==user||!(claims.exp>Date.now()/1000))return null;
+ const binding=claims.session_id||auth.access_token;
+ const bytes=await crypto.subtle.digest('SHA-256',utf8.encode(JSON.stringify(['disputes-v1',user,binding])));
  return crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt']);
 }
 export async function seal(key,data){
@@ -19,7 +22,7 @@ export async function unseal(key,{iv,body}){
  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,body);
  return JSON.parse(new TextDecoder().decode(bytes));
 }
-function record(user,value){
+function indexedRecord(user,value){
  return new Promise((resolve,reject)=>{
   const open=indexedDB.open('edpvz-private-disputes',1);
   open.onupgradeneeded=()=>open.result.createObjectStore('snapshots');
@@ -32,6 +35,31 @@ function record(user,value){
    tx.onabort=()=>{db.close();reject(tx.error)};
   };
  });
+}
+// Some embedded browsers disable IndexedDB. Never store plaintext on fallback.
+function encode(bytes){
+ let text='';
+ for(let i=0;i<bytes.length;i+=16384)text+=String.fromCharCode(...bytes.subarray(i,i+16384));
+ return btoa(text);
+}
+async function record(user,value){
+ const name='edpvz-snapshot-v1:'+JSON.stringify(user);
+ if(value){
+  try{
+   await indexedRecord(user,value);
+  }catch{
+   const bytes=new Uint8Array(12+value.body.byteLength);
+   bytes.set(value.iv);bytes.set(new Uint8Array(value.body),12);
+   localStorage.setItem(name,encode(bytes));
+   return;
+  }
+  try{localStorage.removeItem(name)}catch{}
+  return;
+ }
+ const stored=localStorage.getItem(name);
+ if(!stored)return indexedRecord(user);
+ const bytes=Uint8Array.from(atob(stored),c=>c.charCodeAt(0));
+ return {iv:bytes.slice(0,12),body:bytes.slice(12)};
 }
 export async function loadSnapshot(user,scope=user){
  const key=await snapshotKey(user);
