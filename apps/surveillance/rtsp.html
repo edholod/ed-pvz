@@ -45,10 +45,39 @@
         </div>
       </fieldset>
     </form>
-    <p>Указывай RTSP-адрес без логина и пароля. Адрес можно скопировать и открыть в VLC или другом RTSP-плеере. Встроенный эфир пока недоступен.</p>
+    <p>Указывай RTSP-адрес без логина и пароля. Адрес можно скопировать и открыть в VLC или другом RTSP-плеере. Для прямого эфира выбери камеру и укажи адрес своего шлюза.</p>
     <p id="rtsp-camera-status" role="status"></p>
     <ul id="rtsp-camera-list" aria-label="Сохранённые RTSP-камеры"></ul>
   </section>
+  <section class="panel" id="rtsp-camera-live" hidden>
+    <h2 id="rtsp-camera-title"></h2>
+    <video id="rtsp-camera-screen" muted playsinline controls disablepictureinpicture preload="none" style="width:100%;max-height:65vh;background:#111" hidden></video>
+    <p id="rtsp-camera-notice" role="status"></p>
+    <label for="rtsp-camera-low">Экономный поток · HTTPS WHEP</label>
+    <input id="rtsp-camera-low" type="url" maxlength="512" placeholder="https://video.example.org:8889/entrance-low/whep">
+    <label for="rtsp-camera-high">Основной поток · необязательно</label>
+    <input id="rtsp-camera-high" type="url" maxlength="512" placeholder="https://video.example.org:8889/entrance/whep">
+    <div class="actions"><button type="button" class="secondary" id="rtsp-camera-bind">Сохранить адреса</button></div>
+    <label for="rtsp-camera-viewer">Пользователь шлюза</label>
+    <input id="rtsp-camera-viewer" value="viewer" maxlength="100" autocomplete="off">
+    <label for="rtsp-camera-secret">Пароль просмотра на шлюзе</label>
+    <input id="rtsp-camera-secret" type="password" maxlength="256" autocomplete="off">
+    <p>Проверь адрес перед вводом. Используй отдельный пароль шлюза. Эд ПВЗ его не сохраняет.</p>
+    <div class="actions">
+      <button type="button" class="primary" id="rtsp-camera-preview">Экономный эфир</button>
+      <button type="button" class="secondary" id="rtsp-camera-full">Основной эфир</button>
+      <button type="button" class="secondary" id="rtsp-camera-close">Остановить и закрыть</button>
+    </div>
+  </section>
+  <details class="panel"><summary>Как подключить прямой эфир</summary>
+    <ol>
+      <li>На ПК ПВЗ установи <a href="https://mediamtx.org/" target="_blank" rel="noopener noreferrer">MediaMTX</a>. Если регистратор уже поддерживает WHEP с Basic Auth, используй его.</li>
+      <li>Скачай <a href="./mediamtx.example.yml" download="mediamtx.yml">шаблон mediamtx.yml</a>. Замени все CHANGE_ME, укажи два RTSP-потока H.264 своей камеры и уникальный пароль просмотра. Логин и пароль камеры храни только на ПК. Если есть один поток, оставь только entrance-low и его разрешение.</li>
+      <li>Положи рядом server.crt и server.key для имени шлюза. Запусти mediamtx с этим файлом. Разреши TCP 8889 и UDP 8189 только внутри сети ПВЗ или VPN. Для просмотра с телефона вне ПВЗ подключись к VPN этой сети.</li>
+      <li>Нажми «Прямой эфир» у камеры. Укажи HTTPS-адреса шлюза по образцу, сохрани и введи пароль viewer. Одновременно открыт один поток. При уходе со страницы эфир остановится.</li>
+    </ol>
+    <p>Шаблон оставляет запись на локальном регистраторе. Настрой её отдельно, если она ещё не включена. Для просмотра записей используй вкладку «Архив».</p>
+  </details>
   </div>
   <section class="panel" id="archive-view" role="tabpanel" aria-labelledby="archive-tab" hidden>
     <h2>Архив</h2>
@@ -99,6 +128,7 @@
   </section>
 </main>
 <script type="module">
+  import {playDirect,endpoint} from './direct-live.mjs?v=1';
   import {playIvideonHls} from './ivideon-live.mjs?v=9';
   const account = window.EdPVZAccount;
   const main = document.querySelector('main.camera-page');
@@ -523,7 +553,65 @@
     select.value = [...select.options].some(option => option.value === value) ? value : '';
   }
 
+  let liveId, stream;
+  const panel=get('live'), online=document.getElementById('online-view');
+  const notice=text=>{get('notice').textContent=text;};
+  function stopLive(){
+    stream?.abort();
+    stream=undefined;
+    get('secret').value='';
+    notice('');
+  }
+  function hideLive(){
+    stopLive();
+    liveId=undefined;
+    panel.hidden=true;
+    get('title').textContent=get('low').value=get('high').value='';
+    get('viewer').value='viewer';
+  }
+  function openLive(camera){
+    if(main.hidden||!owner||account.user?.id!==owner)return;
+    hideLive();
+    liveId=camera.id;
+    get('title').textContent=camera.name;
+    get('low').value=camera.whepLow||'';
+    get('high').value=camera.whepHigh||'';
+    panel.hidden=false;
+    panel.scrollIntoView({block:'start'});
+  }
+  get('close').onclick=hideLive;
+  for(const name of ['low','high','viewer']) get(name).oninput=stopLive;
+  get('bind').onclick=async()=>{
+    if(!liveId||busy)return;
+    const id=liveId;
+    try{
+      const whepLow=get('low').value.trim()?endpoint(get('low').value):'';
+      const whepHigh=get('high').value.trim()?endpoint(get('high').value):'';
+      if(whepHigh&&!whepLow)throw Error();
+      if(whepHigh&&new URL(whepHigh).origin!==new URL(whepLow).origin)throw Error();
+      const saved=await persist(cameras.map(c=>c.id===id?{...c,whepLow,whepHigh}:c),'Адреса сохранены.');
+      if(liveId===id)notice(saved?'Адреса сохранены.':status.textContent);
+    }catch{notice('Укажи HTTPS-адреса одного шлюза с окончанием /whep без паролей и параметров.');}
+  };
+  async function watch(quality){
+    if(!liveId||main.hidden||online.hidden||document.hidden||!owner||account.user?.id!==owner)return;
+    const user=get('viewer').value.trim(),password=get('secret').value;
+    let address;
+    try{address=endpoint(get(quality).value);}catch{return notice('Проверь HTTPS-адрес потока с окончанием /whep.');}
+    if(!user||user.includes(':')||!password)return notice('Введи логин и пароль просмотра на шлюзе.');
+    stopLive();
+    stream=new AbortController();
+    notice('Подключение к камере…');
+    try{await playDirect({address,user,password,signal:stream.signal,video:get('screen'),report:notice});}
+    catch{notice('Браузер не поддерживает прямой эфир WebRTC.');}
+  }
+  get('preview').onclick=()=>watch('low');
+  get('full').onclick=()=>watch('high');
+  window.addEventListener('pagehide',hideLive);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLive();});
+  new MutationObserver(()=>{if(online.hidden)hideLive();}).observe(online,{attributes:true,attributeFilter:['hidden']});
   function render() {
+    if(!cameras.some(c=>c.id===liveId))hideLive();
     list.replaceChildren();
     for (const camera of cameras) {
       const row = document.createElement('li');
@@ -544,7 +632,7 @@
         control.addEventListener('click', action);
         return control;
       };
-      actions.append(select, button('Сохранить привязку', () =>
+      actions.append(button('Прямой эфир',()=>openLive(camera)),select, button('Сохранить привязку', () =>
         persist(cameras.map(entry => entry.id === camera.id ? {...entry, pointId: select.value} : entry), 'Привязка сохранена.')),
       button('Скопировать адрес', async () => {
         try {

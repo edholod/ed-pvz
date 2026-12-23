@@ -1,0 +1,32 @@
+# Шаблон для локальной сети или VPN. До запуска замените все значения CHANGE_ME.
+# Используйте сертификат для имени шлюза, которому доверяет устройство просмотра.
+authMethod: internal
+authInternalUsers:
+  - user: viewer
+    pass: CHANGE_ME_UNIQUE_LONG_PASSWORD
+    permissions:
+      - action: read
+        path: entrance-low
+      - action: read
+        path: entrance
+rtsp: false
+rtmp: false
+hls: false
+srt: false
+webrtc: true
+webrtcAddress: :8889
+webrtcEncryption: true
+webrtcServerCert: server.crt
+webrtcServerKey: server.key
+webrtcAllowOrigins: ["https://edpvz.ru"]
+webrtcLocalUDPAddress: :8189
+webrtcAdditionalHosts: ["CHANGE_ME_LAN_OR_VPN_IP"]
+pathDefaults:
+  sourceOnDemand: true
+  sourceOnDemandCloseAfter: 2s
+  record: false
+paths:
+  entrance-low:
+    source: "rtsp://CHANGE_ME_CAMERA_IP:554/Streaming/Channels/102"
+  entrance:
+    source: "rtsp://CHANGE_ME_CAMERA_IP:554/Streaming/Channels/101"
