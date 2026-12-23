@@ -10,6 +10,5 @@ RUN node --test --test-concurrency=1 test/disputes-inspector.test.mjs test/dispu
 RUN node scripts/browser-memory-smoke.mjs
 COPY supervisord.conf /etc/supervisor/conf.d/ed-pvz.conf
 EXPOSE 3000
-ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["/bin/sh", "/app/entrypoint.sh"]
 

@@ -171,3 +171,13 @@ test('organization ticket fallback requires complete coverage and a verified poi
  assert.equal(check([row,{...row,point:'3'}]),false);
  assert.equal(check([row,{...row,point:'2',number:'9'}],false),true);
 });
+
+import {resumeDialogue} from '../disputes-browser.mjs';
+test('list checkpoint resumes only unfinished current dialogues',()=>{
+ const start=Date.parse('2026-12-23T15:17Z');
+ const row={created_local:'02.10.2026',last_attempt_at:'2026-12-23T15:30Z',status:'В работе'};
+ assert.ok(resumeDialogue(row,start));
+ for(const patch of [{status:'Решён'},{last_attempt_at:'2026-12-22T13:00Z'},{last_checked_at:'2026-12-23T15:35Z'},{created_local:'01.09.2026'}]){
+  assert.equal(resumeDialogue({...row,...patch},start),false);
+ }
+});

@@ -354,6 +354,11 @@ export function extractTicketRows(root){
  }
  return result;
 }
+export function resumeDialogue(t,start){
+ return Date.parse(t.last_attempt_at)>=start&&!(Date.parse(t.last_checked_at)>=start)&&
+  !/^(?:реш[её]н|закрыт|заверш[её]н|отмен[её]н)/i.test(t.status||'')&&
+  localDate(t.created_local)>='2026-09-30T21:00:00.000Z';
+}
 // A blank filtered page alone is never evidence of an empty queue.
 export function verifiedTicketIndex(list,org,namespace,point,tickets,selected){
  if(!list.complete||!list.rows.length||!org.points.some(p=>p.wb_point_id===point))return false;
@@ -632,7 +637,11 @@ export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveS
    await selectOrganization(page,org.name_exact,{pointIds:org.points.map(p=>p.wb_point_id),allPointIds:registry.flatMap(o=>o.points.map(p=>p.wb_point_id))});
   };
   try{
-   try{await selectScopeOrganization()}
+   // Ticket pages always verify the organization after opening. Avoid
+   // switching WB accounts merely to read a local checkpoint.
+   const needsInventory=phase==='inventory'&&sections.some(x=>x.state==='to-hold'&&categories.includes(x.key)&&
+    org.points.some(p=>!done.has('wb:'+org.research_id+':'+p.wb_point_id+':'+x.key+':to-hold')));
+   try{if(needsInventory||phase==='secondary')await selectScopeOrganization()}
    catch(error){
     if(error.code!=='wb_page_not_ready'||Date.now()-started>=budgetMs)throw error;
     page=await renewPage(page);
@@ -733,8 +742,17 @@ export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveS
    if(Date.now()-started>budgetMs){report.sections.push({key:'budget:tickets',state:'partial'});break}
    const scope=`wb:${org.research_id}:${point.wb_point_id}:tickets:${namespace}`;
    const previous=tickets.filter(t=>t.organization_research_id===org.research_id&&t.wb_point_id===point.wb_point_id&&t.namespace===namespace);
-   const noOpen=previous.length>0&&tickets.length<1000&&previous.every(t=>/^(?:реш[её]н|закрыт|заверш[её]н|отмен[её]н)/i.test(t.status||'')||Boolean(localDate(t.created_local))&&localDate(t.created_local)<'2026-09-30T21:00:00.000Z');
-   if(done.has(scope)&&(noOpen||done.has(scope.replace(':tickets:',':ticket-history:')))){
+   if(done.has(scope)&&tickets.length>0&&tickets.length<1000){
+    // Rebuild pending detail work from this window's persisted list. Never
+    // treat a list timestamp as confirmation of its message history.
+    if(!done.has(scope.replace(':tickets:',':ticket-history:'))){
+     for(const cached of previous.filter(t=>resumeDialogue(t,start))){
+      detailQueue.push({organization:org.research_id,point:point.wb_point_id,namespace,cached,refreshCard:true,
+       row:{point:point.wb_point_id,number:cached.ticket_number},
+       ticket:{ticket_number:cached.ticket_number,namespace,wb_point_id:point.wb_point_id,organization_research_id:org.research_id}});
+     }
+     report.pending_dialogues=detailQueue.length;
+    }
     report.sections.push({key:scope,state:'ok',checkpoint:true});
     continue;
    }
@@ -825,7 +843,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveS
       detailsOnPage++;
       await closeDrawers(page).catch(()=>{});await page.keyboard.press('Escape');
       const search=page.getByPlaceholder('Поиск',{exact:true}).filter({visible:true}).last();await search.fill(ticket.ticket_number,{timeout:5000});await sleep(400);
-      if(task.lookup){
+      if(task.lookup||task.refreshCard){
        await page.getByRole('button',{name:'№ '+ticket.ticket_number,exact:true}).first().waitFor({state:'visible',timeout:8000});
        const match=(await page.locator('body').evaluate(extractTicketRows)).find(r=>r.number===ticket.ticket_number&&r.point===point.wb_point_id);
        if(!match?.status||!match.created_local||!match.title)throw new WBReadError('ticket_lookup_unconfirmed');
@@ -847,7 +865,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveS
       if(!firstFailure)firstFailure={ticket:ticket.ticket_number,errorType:e.name,message:String(e.message||'').split('\n')[0].slice(0,200)};
       await closeDrawers(page).catch(()=>{});
      }
-     if(!task.lookup||ticket.history_complete)await saveScope({scope,organization:org.research_id,point:point.wb_point_id,key:'ticket_history',namespace,tickets:[ticket],complete:false,status:'running'});
+     if(!(task.lookup||task.refreshCard)||ticket.history_complete)await saveScope({scope,organization:org.research_id,point:point.wb_point_id,key:'ticket_history',namespace,tickets:[ticket],complete:false,status:'running'});
      report.dialogues_attempted++;report.pending_dialogues=detailQueue.length-report.dialogues_attempted;report.dialogues_failed+=ticket.history_complete?0:1;onProgress(report);
     }
     await saveScope({scope,organization:org.research_id,point:point.wb_point_id,key:'ticket_history',namespace,complete,status:complete?'ok':'partial'});
