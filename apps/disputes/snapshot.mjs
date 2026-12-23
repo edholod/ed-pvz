@@ -33,14 +33,14 @@ function record(user,value){
   };
  });
 }
-export async function loadSnapshot(user){
+export async function loadSnapshot(user,scope=user){
  const key=await snapshotKey(user);
  if(!key)return;
- const data=await record(user);
- if(data)return unseal(key,data);
+ const data=await record(scope===user?user:[user,scope]);
+ if(data){const result=await unseal(key,data);if((result.scope??user)===scope)return result}
 }
-export async function saveSnapshot(user,data){
+export async function saveSnapshot(user,data,scope=user){
  const key=await snapshotKey(user);
  if(!key)throw Error('session_unavailable');
- await record(user,await seal(key,data));
+ await record(scope===user?user:[user,scope],await seal(key,{...data,scope}));
 }

@@ -1,3 +1,5 @@
+import {loadSnapshot,saveSnapshot} from './snapshot.mjs?v=owner-1';
+let receivedAt=0;
 import { holdingUpdateKeys, updateTime } from './update-time.mjs?v=coverage';
 import { bindPointSections, renderPointSections } from './point-sections.mjs?v=wb-local-18';
 import { createTicketHistory } from './ticket-history.mjs';
@@ -34,6 +36,7 @@ function clearCases() {
   ticketHistory.close();
   pageVersion++;
   displayedOrganization = null;
+  receivedAt=0;
   notes.clear();
   points = [];
   rows = [];
@@ -199,6 +202,19 @@ function render() {
   $('owner-count').textContent = 'Показано: ' + count + ' из ' + rows.length;
 }
 
+function drawRows() {
+    notes.clear();
+    for (const row of rows) {
+      const fallback = initialNote({ raw: { date_label: row.date_label } });
+      notes.set(row.id, { status: row.status || STATUSES[0], withholding_date: row.deadline || fallback.withholding_date });
+    }
+    fillFilters();
+    render();
+}
+
+function staleNotice(){
+  status.textContent=receivedAt?'Нет свежих данных. Снимок от '+new Date(receivedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК. Повторим автоматически.':'Не удалось загрузить удержания. Повторим автоматически.';
+}
 async function loadRows() {
   const organization = picker.value;
   if (!organization) return;
@@ -229,22 +245,22 @@ async function loadRows() {
     const { data, error: ticketError } = await ticketRequest;
     if (version !== pageVersion || uid !== account.user?.id) return;
     if (ticketError?.status === 403 || ticketError?.status === 401) throw ticketError;
+    if(!Array.isArray(nextPoints)||(!nextPoints.length&&points.length)||(!collected.length&&rows.length))throw Error('incomplete');
+    if(ticketSnapshot?.tickets?.length&&!data?.tickets?.length)throw Error('tickets_incomplete');
     const changedTickets = Boolean(ticketError) !== ticketsFailed
       || (data && JSON.stringify(data) !== JSON.stringify(ticketSnapshot));
     ticketsFailed = Boolean(ticketError);
     if (data) ticketSnapshot = data;
     status.textContent = nextPoints.length ? '' : 'Для этого собственника пока нет подключённых ПВЗ.';
+    if(nextPoints.length&&collected.length&&!ticketError&&Array.isArray(data?.tickets)){
+      receivedAt=Date.now();
+      void saveSnapshot(uid,{organization,receivedAt,points:nextPoints,rows:collected,tickets:data},'owner:'+organization).catch(()=>{});
+    }
     if (displayedOrganization === organization && !changedTickets && JSON.stringify([points, rows]) === JSON.stringify([nextPoints, collected])) return;
     displayedOrganization = organization;
     points = nextPoints;
     rows = collected;
-    notes.clear();
-    for (const row of rows) {
-      const fallback = initialNote({ raw: { date_label: row.date_label } });
-      notes.set(row.id, { status: row.status || STATUSES[0], withholding_date: row.deadline || fallback.withholding_date });
-    }
-    fillFilters();
-    render();
+    drawRows();
   } catch (error) {
     if (version !== pageVersion) return;
     if (error.status === 403 || error.status === 401) {
@@ -252,7 +268,17 @@ async function loadRows() {
       workspace.hidden = true;
       status.textContent = 'Доступ к этому разделу закрыт.';
     } else {
-      status.textContent = 'Не удалось загрузить удержания. Попробуй обновить.';
+      // Only after the server confirmed the current list of accessible organizations.
+      if(!displayedOrganization){
+        const cached=await loadSnapshot(uid,'owner:'+organization).catch(()=>null);
+        if(version!==pageVersion||uid!==account.user?.id||picker.value!==organization||workspace.hidden)return;
+        if(cached?.organization===organization){
+          displayedOrganization=organization;
+          ({points,rows,receivedAt,tickets:ticketSnapshot}=cached);
+          drawRows();
+        }
+      }
+      staleNotice();
     }
   }
 }
@@ -285,8 +311,11 @@ async function loadAccess(reload = false) {
     }
     if (access.some(org => org.id === previous)) picker.value = previous;
     if (reload || wasHidden || previous !== picker.value) void loadRows();
-  } catch {
-    if (version === listVersion && workspace.hidden) status.textContent = 'Не удалось проверить доступ. Обнови страницу.';
+  } catch (error) {
+    if(version!==listVersion)return;
+    if([401,403].includes(error.status)){clearCases();workspace.hidden=true;picker.replaceChildren()}
+    if(!workspace.hidden)staleNotice();
+    if (workspace.hidden) status.textContent = 'Не удалось проверить доступ. Обнови страницу.';
   }
 }
 
@@ -314,6 +343,7 @@ picker.addEventListener('change', () => {
 });
 $('owner-refresh').addEventListener('click', () => loadAccess(true));
 window.addEventListener('edpvz-auth-changed', () => loadAccess());
+window.addEventListener('online',()=>loadAccess(true));
 window.addEventListener('focus', () => loadAccess(true));
 window.addEventListener('pageshow', () => loadAccess(true));
 setInterval(() => { if (!document.hidden) void loadAccess(true); }, 30000);
