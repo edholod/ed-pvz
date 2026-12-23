@@ -29,6 +29,8 @@ left join lateral (
 
 revoke all on public.edpvz_dispute_ticket_reply_state from public, anon;
 grant select on public.edpvz_dispute_ticket_reply_state to authenticated;
+-- The private ingest worker reads priorities through the same security-invoker view.
+grant select on public.edpvz_dispute_ticket_reply_state to service_role;
 
 create or replace function public.edpvz_dispute_owner_access(
   p_action text, p_code text default null, p_org text default null, p_after uuid default null
