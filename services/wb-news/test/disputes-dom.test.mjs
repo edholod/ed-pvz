@@ -156,3 +156,18 @@ test('ticket replies sharing a virtual bucket retain distinct scan keys',()=>{
  assert.equal(rows[1].dateLocal,'19.11.2026 14:22');
  assert.equal(rows[1].role,'user');
 });
+
+import {verifiedTicketIndex} from '../disputes-browser.mjs';
+test('organization ticket fallback requires complete coverage and a verified point',()=>{
+ const org={research_id:'o',points:[{wb_point_id:'1'},{wb_point_id:'2'}]};
+ const tickets=[{organization_research_id:'o',namespace:'new',wb_point_id:'1',ticket_number:'7'}];
+ const row={number:'7',point:'1',created_local:'01.11.2026'};
+ const check=(rows,selected=true,complete=true)=>verifiedTicketIndex({rows,complete},org,'new','2',tickets,selected);
+ assert.equal(check([row]),true);
+ assert.equal(check([row],false),false);
+ assert.equal(check([row],true,false),false);
+ assert.equal(check([]),false);
+ assert.equal(check([{...row,number:'8'}]),false);
+ assert.equal(check([row,{...row,point:'3'}]),false);
+ assert.equal(check([row,{...row,point:'2',number:'9'}],false),true);
+});

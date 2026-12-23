@@ -47,7 +47,7 @@ Deno.serve(async req=>{
     db.from('edpvz_wb_encrypted_sessions').select('envelope').eq('owner_id',owner).maybeSingle(),
     db.from('edpvz_dispute_organizations').select('research_id,name_exact').eq('owner_id',owner).eq('is_active',true),
     db.from('edpvz_dispute_points').select('wb_point_id,organization_research_id,address_observed').eq('owner_id',owner),
-    db.from('edpvz_dispute_tickets').select('id,organization_research_id,wb_point_id,namespace,ticket_number,last_checked_at,last_attempt_at,baseline_completed_at').eq('owner_id',owner).order('last_attempt_at',{ascending:false}).limit(1000),
+    db.from('edpvz_dispute_tickets').select('id,organization_research_id,wb_point_id,namespace,ticket_number,status,created_local,last_checked_at,last_attempt_at,baseline_completed_at').eq('owner_id',owner).order('last_attempt_at',{ascending:false}).limit(1000),
     db.from('edpvz_dispute_sync_control').select('next_due_at,last_state').eq('owner_id',owner).maybeSingle(),
     db.from('edpvz_dispute_ticket_reply_state').select('id,reply_state,reply_due_at').eq('owner_id',owner).in('reply_state',['needs_reply','unknown']).order('reply_due_at',{ascending:false}).limit(1000),
     db.from('edpvz_dispute_sync_scopes').select('scope,state,last_success').eq('owner_id',owner).eq('state','ok').gte('last_success',new Date(Date.now()-3*3600000).toISOString())
