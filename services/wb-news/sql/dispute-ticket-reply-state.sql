@@ -5,6 +5,7 @@ select t.id, t.owner_id, t.organization_research_id, t.wb_point_id,
   t.namespace, t.ticket_number, t.status, t.title, t.created_local,
   case
     when last_message.role = 'wb_support' then 'needs_reply'
+    when last_message.role = 'pending_wb' then 'waiting_wb'
     when last_message.role = 'user' and last_message.had_wb_reply then 'answered'
     when last_message.role = 'user' then 'waiting_wb'
     else 'unknown'
@@ -13,7 +14,29 @@ select t.id, t.owner_id, t.organization_research_id, t.wb_point_id,
 from public.edpvz_dispute_tickets t
 left join lateral (
   select m.message_at,
-    case when m.author_role = 'unknown' and m.raw->>'author_label' ~ '^[0-9]{5,15}$'
+    case
+      -- A form submission can carry the label "Менеджер". Verify the
+      -- point header, date and completeness before treating it as an opener.
+      when t.history_complete and cardinality(t.message_order)=1 and m.sequence_number=0
+        and (m.author_role='unknown' or (t.namespace='new' and m.raw->>'author_label'='Менеджер'))
+        and to_char(m.message_at at time zone 'Europe/Moscow','DD.MM.YYYY')=left(t.created_local,10)
+        and split_part(m.message_text,chr(10),2) ~ '^[0-9]+$'
+        and exists(select 1 from public.edpvz_dispute_points p
+          where p.owner_id=t.owner_id and p.organization_research_id=t.organization_research_id
+            and p.wb_point_id=t.wb_point_id
+            and lower(p.address_observed)=lower(split_part(m.message_text,chr(10),1)))
+        then 'pending_wb'
+      when m.author_role='unknown' and t.history_complete and m.sequence_number>0
+        and m.message_text ~* '(^|[.![:space:]])прикладываю видео'
+        and exists(select 1 from public.edpvz_dispute_ticket_messages a
+          where a.ticket_id=t.id and a.owner_id=t.owner_id and a.is_current
+            and a.sequence_number<m.sequence_number and a.author_role='wb_support')
+        then 'user'
+      when m.author_role='unknown' and t.history_complete and t.namespace='new'
+        and m.message_text ~* '(ваше обращение ещ[её] находится в работе|как только получу данные, сразу направлю их вам)'
+        and m.message_text !~ '[?]' and m.message_text !~* '(пришлите|уточните|предоставьте|загрузите)'
+        then 'pending_wb'
+      when m.author_role = 'unknown' and m.raw->>'author_label' ~ '^[0-9]{5,15}$'
       and m.raw->>'author_label' <> split_part(m.message_text, chr(10), 1)
       then 'user' else m.author_role end as role,
     exists (
