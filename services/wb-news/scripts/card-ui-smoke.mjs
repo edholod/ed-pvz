@@ -32,6 +32,11 @@ try{
    manualRows.push(row);data=[row];
   }else data.push(...manualRows);
  }
+ const past='11111111-2222-4333-8444-555555555555';
+ if(table==='edpvz_holding_archive')data=[{entry_key:'card:'+past}];
+ if(table==='edpvz_dispute_observations'&&new URL(r.url()).searchParams.has('id')){
+  data=[{...data[0],id:past,is_current:false,title:'Архивная запись',last_seen_at:'2026-10-10T12:00:00Z'}];
+ }
  if(table==='edpvz_dispute_notes'){if(r.method()==='POST')notes=[{...JSON.parse(r.postData()),revision:0}];else if(r.method()==='PATCH'){assert.equal(new URL(r.url()).searchParams.get('observation_id'),'eq.'+id);notes=[{...notes[0],...JSON.parse(r.postData()),revision:notes[0].revision+1}]}data=notes.map(n=>({...n,source:{organization_research_id:'org01',wb_point_id:'500001',category:'Зависший',barcode:'59038506501',raw:{}}}))}
  if(table==='edpvz_dispute_tickets'){assert.equal(new URL(r.url()).searchParams.get('ticket_number'),'in.(777)');data=[{ticket_number:'777',organization_research_id:'org01',wb_point_id:'500001',status:'В работе',last_checked_at:'2026-11-10T09:00:00Z'}]}
  if(emptyResponse&&['edpvz_dispute_organizations','edpvz_dispute_points','edpvz_dispute_observations','edpvz_dispute_notes'].includes(table))data=[];
@@ -75,6 +80,9 @@ try{
  await page.getByRole('heading',{name:'Ручной зависший',exact:true}).waitFor();
  await page.locator('[data-case="'+currentId+'"] .card-editor>summary').click();
  await page.locator('[data-case="'+currentId+'"] [name=comment]').fill('Черновик удаляемого собственника');emptyResponse=true;await page.evaluate(()=>window.dispatchEvent(new Event('edpvz-auth-changed')));await page.locator('#load-error').filter({hasText:/Не получен полный список|Неполный ответ/}).waitFor();await page.locator('[data-case="'+currentId+'"]').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('edpvz-dispute-drafts-v1:0f75065b-2b26-4a87-bf26-005f5a2284d4')||'[]').length),1);
+ await page.getByRole('button',{name:'Архив удержаний · 1'}).click();
+ await page.locator('.past-holdings summary').click();
+ await page.getByText('Архивная запись',{exact:true}).waitFor();
  offline=true;
  await page.reload();
  await page.locator('#sync-info').filter({hasText:/Снимок от/}).waitFor();
