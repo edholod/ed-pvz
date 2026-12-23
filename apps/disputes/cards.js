@@ -1,4 +1,26 @@
-import { createHoldingArchive } from './holding-archive.mjs';
+import {loadSnapshot,saveSnapshot} from './snapshot.mjs';
+let savedAt=0, archiveReady=false, generation=0;
+function offline(){
+ if(!savedAt)return;
+ $('sync-state').textContent='Нет свежих данных · повторим автоматически';
+ $('sync-info').textContent='Снимок от '+new Date(savedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК. Время проверки WB указано отдельно.';
+}
+async function restoreSnapshot(){
+ const version=generation;
+ try{
+  const data=await loadSnapshot(ADMIN);
+  if(!data||version!==generation||!permitted()||savedAt)return;
+  ({organizations,points,observations,scopes,savedAt}=data);
+  notes=new Map(data.notes);
+  pointTickets=new Map(data.tickets);
+  holdingArchive.restore(ADMIN,data.archive);
+  updateMonths();render();offline();
+  $('holding-update-time').textContent='Удержания · '+updateTime(scopes,holdingUpdateKeys(points));
+  $('holding-update-time').hidden=false;
+  $('sync-coverage')?.replaceChildren(...syncCoverage(scopes,points).map(text=>Object.assign(document.createElement('li'),{textContent:text})));
+ }catch{ /* Missing or invalid snapshots never prevent an authenticated refresh. */ }
+}
+import { createHoldingArchive } from './holding-archive.mjs?v=22';
 import { holdingUpdateKeys, recentlyUpdated, syncCoverage, updateTime } from './update-time.mjs?v=sync-coverage';
 import { bindPointSections, renderPointSections } from './point-sections.mjs?v=wb-local-18';
 import { createTicketHistory } from './ticket-history.mjs';
@@ -15,14 +37,23 @@ const pointSections = bindPointSections($('view'), api, pointKey, holdingArchive
 const chosen=new Set();
 const opened=new Set(),openedCards=new Set(),cacheKey='edpvz-dispute-drafts-v1:'+ADMIN;
 function permitted(){return api?.signedIn&&api.user?.id===ADMIN}
-async function rest(path,options={}){const session=await Promise.race([api.ensure(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Истекло время ожидания авторизации')),12000))]);if(!session||!permitted())throw Error('Доступ запрещён');const r=await fetch(BASE+'/rest/v1/'+path,{signal:options.signal||AbortSignal.timeout(30000),...options,headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',...(options.headers||{})}});if(!r.ok){const e=Error('Не удалось сохранить или получить данные ('+r.status+', '+path.split('?')[0]+')');e.status=r.status;throw e}return r.status===204?null:r.json()}
+async function rest(path,options={}){const session=await Promise.race([api.ensure(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Истекло время ожидания авторизации')),12000))]);if(!session||!permitted())throw Error('Доступ запрещён');const r=await fetch(BASE+'/rest/v1/'+path,{signal:options.signal||AbortSignal.timeout(30000),...options,headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',...(options.headers||{})}});if(!r.ok){const e=Error('Не удалось сохранить или получить данные ('+r.status+', '+path.split('?')[0]+')');e.status=r.status;throw e}if(r.status===204)return null;
+ const data=await r.json();
+ if(options.headers?.Prefer==='count=exact'){
+  const total=r.headers.get('content-range')?.split('/')[1];
+  if(total&&/^\d+$/.test(total)){
+   const query=new URLSearchParams(path.split('?')[1]);
+   if(!Array.isArray(data)||data.length!==Math.min(Number(query.get('limit')),Math.max(0,Number(total)-Number(query.get('offset')))))throw Error('Получена только часть списка');
+  }
+ }
+ return data}
 const ticketHistory = createTicketHistory(async id => {
  const ticket = (await rest('edpvz_dispute_tickets?select=title,ticket_number,history_complete&id=eq.'+encodeURIComponent(id)))[0];
  if (!ticket) throw Error('Тикет недоступен');
  const messages = await all('edpvz_dispute_ticket_messages?select=author_role,message_text,message_at,raw&is_current=eq.true&order=sequence_number.asc.nullslast,message_at.asc,id.asc&ticket_id=eq.'+encodeURIComponent(id));
  return { ...ticket, messages };
 });
-async function all(path){const rows=[];for(let offset=0;offset<100000;offset+=1000){const batch=await rest(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+offset);rows.push(...batch);if(batch.length<1000)return rows}throw Error('Слишком большой список')}
+async function all(path){const rows=[];for(let offset=0;offset<100000;offset+=1000){const batch=await rest(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+offset,{headers:{Prefer:'count=exact'}});rows.push(...batch);if(batch.length<1000)return rows}throw Error('Слишком большой список')}
 function persist(){try{localStorage.setItem(cacheKey,JSON.stringify([...drafts]))}catch{$('load-error').textContent='Черновик не поместился на устройстве. Нажми «Сохранить» в карточке.'}}
 function note(id){return drafts.get(id)?.value||notes.get(id)||initialNote(observations.find(row=>row.id===id)||{})}
 function holdingArchiveButton(rows) {
@@ -137,15 +168,18 @@ manualForm.addEventListener('submit', async event => {
 
 function refresh() {
  if (manualSaving) return refreshTask;
+ if (!permitted()) return;
  if (!refreshTask) refreshTask = holdingArchive.refresh().then(() => {
+  archiveReady=true;
   $('holding-archive-sync').textContent = '';
  }).catch(() => {
+  archiveReady=false;
   $('holding-archive-sync').textContent = 'Не удалось синхронизировать архив. Повторим автоматически.';
  }).then(loadCases).finally(() => { refreshTask = null; });
  return refreshTask;
 }
 
-async function loadCases(){if(busy||!permitted())return;busy=true;const loadingWatchdog=setTimeout(()=>{if(busy){$('sync-state').textContent='Загрузка занимает больше времени';$('sync-info').textContent='Проверяем подключение к базе удержаний. Кнопка «Обновить из WB» запускает отдельный импорт и не исправляет загрузку страницы.';}},12000);$('sync-state').textContent='Загружаем удержания…';$('sync-info').textContent='Получаем данные ПВЗ и карточки товаров';$('load-error').textContent='';try{const initialRequests=[
+async function loadCases(){if(busy||!permitted())return;busy=true;const version=generation;const loadingWatchdog=setTimeout(()=>{if(busy&&!savedAt){$('sync-state').textContent='Загрузка занимает больше времени';$('sync-info').textContent='Проверяем подключение к базе удержаний. Кнопка «Обновить из WB» запускает отдельный импорт и не исправляет загрузку страницы.';}},12000);if(!savedAt){$('sync-state').textContent='Загружаем удержания…';$('sync-info').textContent='Получаем данные ПВЗ и карточки товаров';$('load-error').textContent=''}try{const initialRequests=[
   ['Собственники',all('edpvz_dispute_organizations?select=*&order=name_exact.asc')],
   ['ПВЗ',all('edpvz_dispute_points?select=*&order=wb_point_id.asc')],
   ['Удержания',all('edpvz_dispute_observations?select=*&is_current=eq.true&wb_state=eq.to-hold&order=last_seen_at.desc,id.asc')]
@@ -167,14 +201,22 @@ async function loadCases(){if(busy||!permitted())return;busy=true;const loadingW
    // Never present a blank list as proof that the account has no holdings.
    console.warn('Disputes empty initial data', {organizations:orgs.length,points:pp.length,observations:rows.length});
  }
- if(!permitted())return;
+ if(!permitted()||version!==generation)return;
  if(failures.length)throw Error(failures.join('; '));
  const optional=async(p,fallback)=>{try{return await Promise.race([p,new Promise(resolve=>setTimeout(()=>resolve(fallback),7000))])}catch(e){console.warn('Optional dispute data unavailable',e);return fallback}};
  const [nn,control,ss,activeTickets]=await Promise.all([optional(all('edpvz_dispute_notes?select=*,source:edpvz_dispute_observations(organization_research_id,wb_point_id,category,barcode,raw)'),null),optional(rest('edpvz_dispute_sync_control?select=last_state,last_report,next_due_at,updated_at,lease_until'),[]),optional(all('edpvz_dispute_sync_scopes?select=scope,state,last_success,last_attempt'),[]),optional(all('edpvz_dispute_ticket_reply_state?select=id,organization_research_id,wb_point_id,namespace,ticket_number,status,title,created_local,reply_state,reply_due_at&order=id.asc'),null)]);
- if(!permitted())return;
+ if(!permitted()||version!==generation)return;
+ const visible=visibleObservations(rows);
+ const complete=archiveReady&&ss?.length&&control?.length&&nn&&activeTickets?.length&&
+   orgs.length&&pp.length&&visible.length&&(!notes.size||nn.length)&&
+   pp.every(p=>orgs.some(o=>o.research_id===p.organization_research_id))&&
+   visible.every(r=>pp.some(p=>p.organization_research_id===r.organization_research_id&&p.wb_point_id===r.wb_point_id));
+ if(!complete&&savedAt)throw Error('Неполный ответ. Сохраняем предыдущий снимок.');
+ if(!orgs.length||!pp.length||!visible.length)throw Error('Не получен полный список ПВЗ и товаров.');
  pointTicketsFailed=activeTickets===null;
- if(activeTickets)pointTickets=groupPointTickets(activeTickets,rows);const activeOwners=new Set(orgs.map(o=>o.research_id)),removedRows=new Set(observations.filter(row=>!activeOwners.has(row.organization_research_id)).map(row=>row.id));for(const [id,draft] of drafts)if(removedRows.has(id)||(draft.organization&&!activeOwners.has(draft.organization)))drafts.delete(id);persist();organizations=orgs;points=pp;scopes=ss;observations=visibleObservations(rows);
-const coverage = $('sync-coverage');
+ if(activeTickets)pointTickets=groupPointTickets(activeTickets,rows);
+ organizations=orgs;points=pp;scopes=ss;observations=visible;
+ const coverage = $('sync-coverage');
 if (coverage) {
  const lines = syncCoverage(scopes, points);
  if (coverage.textContent !== lines.join('')) {
@@ -192,10 +234,17 @@ if(holdingUpdate){
 }
 const numbers=[...new Set(observations.map(row=>String(row.raw?.ticket_number||'')).filter(n=>/^\d+$/.test(n)))],linked=[];
 try{for(let offset=0;offset<numbers.length;offset+=100)linked.push(...await all('edpvz_dispute_tickets?select=ticket_number,status,last_checked_at,organization_research_id,wb_point_id&ticket_number=in.('+numbers.slice(offset,offset+100).join(',')+')'));}catch{/* The goods remain visible if linked-ticket metadata is unavailable. */}
+if(!permitted()||generation!==version)return;
 observations=attachSourceTickets(observations,linked);
 void fetch('https://raw.githubusercontent.com/edholod/ed-pvz/main/assets/wb-disputes/index.json?v='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():[]).then(paths=>{readyPhotos=new Set(paths)}).catch(()=>{});
-if(nn!==null)notes=mapNotes(observations,nn);updateMonths();void Promise.all(observations.map(async row=>{if(!photos.has(row.photo_url))photos.set(row.photo_url,await photoPath(row.photo_url))})).catch(error=>console.warn('Photo index unavailable',error));const c=control[0],syncState=c?.last_state==='running'&&Date.parse(c.lease_until)<=Date.now()?'interrupted':c?.last_state,r=c?.last_report||{},labels={running:'Идёт обновление WB',ok:'Данные WB обновлены',partial:'Обновление выполнено частично',authentication_required:'Нужен вход в WB',blocked:'WB приостановил доступ',unavailable:'Проверка будет повторена',interrupted:'Проверка будет повторена'};$('sync-state').textContent=labels[syncState]||'Ожидание проверки WB';const current=organizations.find(o=>o.research_id===r.current?.organization);$('sync-info').textContent=observations.length+' товаров в работе с 01.10.2026. Полностью обновлено ПВЗ за 3 часа: '+points.filter(p=>recentlyUpdated(scopes,holdingUpdateKeys([p]))).length+'/'+points.length+'. '+(syncState==='running'&&current?'Проверяется '+current.name_exact+'. ':'')+(rows.length>observations.length?'Карточки без подтверждённого периода пока не показаны. ':'')+(c?.next_due_at?'Следующая проверка: '+new Date(c.next_due_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК.':'Плановый интервал проверки — 3 часа.');$('load-error').textContent='';render()}catch(e){$('sync-state').textContent='Ошибка загрузки';$('sync-info').textContent='Не удалось получить данные. Нажмите «Обновить из WB», чтобы повторить.';$('load-error').textContent='Не удалось обновить данные. Сохранённые анкеты и черновики остаются на месте. '+(e.name==='TimeoutError'?'Сервер не ответил за 20 секунд.':e.message)}finally{clearTimeout(loadingWatchdog);busy=false}}
-async function init(){if(!permitted()){ticketHistory.close();showInvite(null);$('manual-hanging').hidden=true;clearInterval(timer);timer=null;$('workspace').hidden=true;$('gate').hidden=false;$('gate').textContent='Доступ только для владельца раздела. Войди в свой аккаунт Эд ПВЗ.';$('view').innerHTML='';organizations=[];observations=[];pointTickets.clear();ticketTabs.clear();pointSections.clear();notes.clear();drafts.clear();return}$('gate').hidden=true;$('workspace').hidden=false;try{drafts=new Map(JSON.parse(localStorage.getItem(cacheKey)||'[]'))}catch{drafts=new Map()}await refresh();if(!timer)timer=setInterval(()=>{if(document.visibilityState!=='hidden')refresh()},15000)}
+if(nn!==null)notes=mapNotes(observations,nn);updateMonths();void Promise.all(observations.map(async row=>{if(!photos.has(row.photo_url))photos.set(row.photo_url,await photoPath(row.photo_url))})).catch(error=>console.warn('Photo index unavailable',error));const c=control[0],syncState=c?.last_state==='running'&&Date.parse(c.lease_until)<=Date.now()?'interrupted':c?.last_state,r=c?.last_report||{},labels={running:'Идёт обновление WB',ok:'Данные WB обновлены',partial:'Обновление выполнено частично',authentication_required:'Нужен вход в WB',blocked:'WB приостановил доступ',unavailable:'Проверка будет повторена',interrupted:'Проверка будет повторена'};$('sync-state').textContent=labels[syncState]||'Ожидание проверки WB';const current=organizations.find(o=>o.research_id===r.current?.organization);$('sync-info').textContent=observations.length+' товаров в работе с 01.10.2026. Полностью обновлено ПВЗ за 3 часа: '+points.filter(p=>recentlyUpdated(scopes,holdingUpdateKeys([p]))).length+'/'+points.length+'. '+(syncState==='running'&&current?'Проверяется '+current.name_exact+'. ':'')+(rows.length>observations.length?'Карточки без подтверждённого периода пока не показаны. ':'')+(c?.next_due_at?'Следующая проверка: '+new Date(c.next_due_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК.':'Плановый интервал проверки — 3 часа.');$('load-error').textContent=complete?'':'Часть данных недоступна. Повторим автоматически.';render();
+ if(complete){
+  savedAt=Date.now();
+  try{await saveSnapshot(ADMIN,{savedAt,organizations,points,observations,scopes,notes:[...notes],tickets:[...pointTickets],archive:holdingArchive.snapshot()})}
+  catch{if(permitted())$('load-error').textContent='Не удалось сохранить снимок в этом браузере.'}
+ }
+ }catch(e){if(!permitted()||version!==generation)return;$('sync-state').textContent='Ошибка загрузки';$('sync-info').textContent='Не удалось получить данные. Нажмите «Обновить из WB», чтобы повторить.';$('load-error').textContent='Не удалось обновить данные. Сохранённые анкеты и черновики остаются на месте. '+(e.name==='TimeoutError'?'Сервер не ответил за 20 секунд.':e.message);offline()}finally{clearTimeout(loadingWatchdog);busy=false}}
+async function init(){if(!permitted()){generation++;savedAt=0;archiveReady=false;points=[];scopes=[];selected=null;ticketHistory.close();showInvite(null);$('manual-hanging').hidden=true;clearInterval(timer);timer=null;$('workspace').hidden=true;$('gate').hidden=false;$('gate').textContent='Доступ только для владельца раздела. Войди в свой аккаунт Эд ПВЗ.';$('view').innerHTML='';organizations=[];observations=[];pointTickets.clear();ticketTabs.clear();pointSections.clear();notes.clear();drafts.clear();return}$('gate').hidden=true;$('workspace').hidden=false;try{drafts=new Map(JSON.parse(localStorage.getItem(cacheKey)||'[]'))}catch{drafts=new Map()}if(!savedAt)await restoreSnapshot();await refresh();if(permitted()&&!timer)timer=setInterval(()=>{if(document.visibilityState!=='hidden')refresh()},15000)}
 $('status-filter').insertAdjacentHTML('beforeend',STATUSES.map(s=>'<option>'+esc(s)+'</option>').join(''));$('search').addEventListener('input',render);$('month-filter').addEventListener('change',render);$('wb-appeal-filter').addEventListener('change',render);$('status-filter').addEventListener('change',render);$('reset-filters').onclick=()=>{for(const id of ['search','status-filter','month-filter','wb-appeal-filter'])$(id).value='';render()};$('back').onclick=()=>{selected=null;history.replaceState(null,'',location.pathname);render();window.scrollTo(0,0)};
 bindTicketArchive($('view'),()=>api.user?.id,render);
 $('holding-archive').addEventListener('click', () => {
@@ -241,6 +290,8 @@ $('view').addEventListener('toggle',event=>{if(event.target.matches('.card-edito
 $('view').addEventListener('input',event=>{const form=event.target.closest('.case-form');if(form)capture(form)});$('view').addEventListener('change',event=>{const check=event.target.closest('[data-group-select]');if(check){check.checked?chosen.add(check.dataset.groupSelect):chosen.delete(check.dataset.groupSelect);return;}const form=event.target.closest('.case-form');if(form)capture(form)});$('view').addEventListener('submit',event=>{const form=event.target.closest('.case-form');if(form){event.preventDefault();save(form)}});
 $('sync-now').onclick=async()=>{const button=$('sync-now');button.disabled=true;try{const session=await api.ensure();const r=await fetch(BASE+'/functions/v1/edpvz-disputes-ingest',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({kind:'request_sync'})});if(!r.ok)throw Error('Не удалось запросить проверку');fetch('https://ed-pvz-wb-login.onrender.com/healthz',{mode:'no-cors',credentials:'omit'}).catch(()=>{});$('sync-info').textContent='Проверка запрошена. Введённые данные останутся на месте.'}catch(e){$('load-error').textContent=e.message}finally{button.disabled=false}};
 $('export').onclick=()=>{const headers=['Собственник','ПВЗ','Статус',...FIELDS.map(k=>labels[k])],rows=observations.map(row=>{const n=note(row.id);return [organizations.find(o=>o.research_id===row.organization_research_id)?.name_exact,row.wb_point_id,n.status,...FIELDS.map(k=>n[k]??'')]});const blob=new Blob(['\ufeff'+[headers,...rows].map(row=>row.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='edpvz-retentions-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-let authInitScheduled=false;window.addEventListener('edpvz-auth-changed',()=>{if(authInitScheduled||busy)return;authInitScheduled=true;queueMicrotask(()=>{authInitScheduled=false;if(!busy)void init()})});window.addEventListener('beforeunload',event=>{if(drafts.size){event.preventDefault();event.returnValue=''}});init();
+let authInitScheduled=false;window.addEventListener('edpvz-auth-changed',()=>{if(!permitted()){void init();return}if(authInitScheduled||busy)return;authInitScheduled=true;queueMicrotask(()=>{authInitScheduled=false;if(!busy)void init()})});window.addEventListener('beforeunload',event=>{if(drafts.size){event.preventDefault();event.returnValue=''}});init();
 
 setInterval(() => { if (!document.hidden) updateReplyCountdowns(); }, 1000);
+
+window.addEventListener('online',()=>{if(permitted())void refresh()});

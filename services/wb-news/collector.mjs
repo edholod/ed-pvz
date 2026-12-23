@@ -187,7 +187,11 @@ export class Collector {
         if (backupBusy || cancellation.signal.aborted) return;
         backupBusy = true;
         try { await this.backupSession(); }
-        catch { console.error('disputes_session_backup_failed'); }
+        catch (error) {
+          const reason=/^ingest_[0-9]{3}$/.test(error.message)?error.message:
+            ['TimeoutError','TypeError','AbortError'].includes(error.name)?error.name:'storage_or_browser';
+          console.error('disputes_session_backup_failed',reason);
+        }
         finally { backupBusy = false; }
       };
       sessionBackup = setInterval(checkpointSession, 300000);
@@ -210,7 +214,7 @@ export class Collector {
       if(!config.registry?.length)throw Error('registry_not_configured');
       cancellation.signal.throwIfAborted();
       const result=await syncWBDisputes(this.page,{
-        registry:config.registry,tickets:config.tickets||[],includeFinancial:claim.include_financial===true,movementSkip:claim.movement_skip||{},financialOrder:claim.financial_order||[],
+        registry:config.registry,progress:force?[]:config.progress||[],tickets:config.tickets||[],includeFinancial:claim.include_financial===true,movementSkip:claim.movement_skip||{},financialOrder:claim.financial_order||[],
         renewPage:async()=>this.restartBrowser(),
         signal:cancellation.signal,
         saveScope:batch=>{

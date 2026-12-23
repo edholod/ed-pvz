@@ -6,3 +6,8 @@ test('a running ticket checkpoint does not send a redundant empty database reque
 test('completed ticket lists still finalize scope completeness after their rows',async t=>{const calls=await fixture(t);await saveScope({scope:'wb:test',tickets:[ticket],complete:true,status:'ok'},lease);assert.equal(calls.length,2);assert.equal(calls[0].complete,false);assert.equal(calls[1].complete,true);assert.deepEqual(calls[1].tickets,[])});
 test('empty and partial scopes retain their final status writes',async t=>{const calls=await fixture(t);await saveScope({scope:'wb:test',complete:false,status:'partial'},lease);assert.equal(calls.length,1);assert.equal(calls[0].status,'partial')});
 test('goods retain their final count-validation request before archiving prior observations',async t=>{const calls=await fixture(t);await saveScope({scope:'wb:test',rows:[{barcode:'12345'}],complete:true,status:'ok',expected_count:1},lease);assert.equal(calls.length,2);assert.equal(calls[0].complete,false);assert.equal(calls[1].complete,true);assert.equal(calls[1].expected_count,1)});
+test('a ticket list is checkpointed in bounded batches before completion',async t=>{
+ const calls=await fixture(t);
+ await saveScope({key:'tickets',tickets:Array(41).fill(ticket),complete:true,status:'ok'},lease);
+ assert.deepEqual(calls.map(c=>[c.tickets.length,c.complete]),[[20,false],[20,false],[1,false],[0,true]]);
+});

@@ -541,7 +541,7 @@ export async function selectCollectionPeriod(page,heading){
  }catch(error){await page.keyboard.press('Escape').catch(()=>{});return {verified:false,error:String(error.message).slice(0,120)}}
 }
 
-export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgress=()=>{},renewPage=async current=>current,categories=['hanging','brak','podmena','tickets'],includeFinancial=false,movementSkip={},financialOrder=[],signal,budgetMs=100*60000}={}){
+export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveScope,onProgress=()=>{},renewPage=async current=>current,categories=['hanging','brak','podmena','tickets'],includeFinancial=false,movementSkip={},financialOrder=[],signal,budgetMs=100*60000}={}){
  const started=Date.now(),report={started_at:stamp(),state:'running',checked_points:0,rows:0,tickets:0,sections:[]};
  const checkedPoints=new Set(),detailQueue=[];
  const openScope=async(url,heading,org)=>{
@@ -584,10 +584,17 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
  // Opening individual conversations is the most variable part of the run and
  // must not delay inventory, status lists, or the daily financial pass.
  const includeTickets=categories.includes('tickets');
- const phases=['inventory',...(includeTickets?['tickets']:[]),...(includeFinancial?['secondary']:[]),...(includeTickets?['details']:[])];
+ const phases=['inventory',...(includeTickets?['tickets','details']:[]),...(includeFinancial?['secondary']:[])];
+ // Only reuse verified checkpoints from this three-hour scheduling window.
+ const start=Math.floor((started-17*60000)/10800000)*10800000+17*60000;
+ const done=new Set(progress.filter(s=>s.state==='ok'&&Date.parse(s.last_success)>=start).map(s=>s.scope));
+ const priority=t=>t?.reply_state==='needs_reply' && Date.parse(t.reply_due_at)>started ? Date.parse(t.reply_due_at) :
+   t?.reply_state==='unknown'?1e14:2e14;
+ const rank=org=>Math.min(Infinity,...tickets.filter(t=>t.organization_research_id===org.research_id).map(priority));
+ const ticketOrder=[...ordered].sort((a,b)=>rank(a)-rank(b));
  const financialRank=new Map(financialOrder.map((id,index)=>[id,index]));
  const financialRegistry=[...registry].sort((a,b)=>(financialRank.get(a.research_id)??Infinity)-(financialRank.get(b.research_id)??Infinity));
- for(const phase of phases)for(const org of (phase==='secondary'?financialRegistry:ordered)){
+ for(const phase of phases)for(const org of (phase==='secondary'?financialRegistry:phase==='inventory'?ordered:ticketOrder)){
   signal?.throwIfAborted();
   report.phase=phase;
   if(phase==='details'&&!detailQueue.some(task=>task.organization===org.research_id))continue;
@@ -607,6 +614,14 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
    }
   }catch(e){const state=e.code||'organization_unavailable';report.sections.push({key:org.research_id,state,errorType:e.name,message:String(e.message||'').split('\n')[0].slice(0,240),failureLog:String(e.message||'').slice(0,1800),diagnostic:e.diagnostic||await page.locator('body').evaluate(readOrganizationEvidence).catch(()=>({}))});onProgress(report);if(['blocked','authentication_required'].includes(state)){report.state=state;return report}continue}
   for(const section of sections.filter(x=>categories.includes(x.key)&&(phase==='inventory'?(x.state==='to-hold'):phase==='secondary'?financialStates.has(x.state):false))){
+   if(phase==='inventory'&&org.points.length&&org.points.every(p=>done.has(`wb:${org.research_id}:${p.wb_point_id}:${section.key}:to-hold`))){
+    for(const p of org.points){
+     checkedPoints.add(org.research_id+':'+p.wb_point_id);
+     report.sections.push({key:`wb:${org.research_id}:${p.wb_point_id}:${section.key}:to-hold`,state:'ok',checkpoint:true});
+    }
+    report.checked_points=checkedPoints.size;
+    continue;
+   }
    if(Date.now()-started>budgetMs){report.sections.push({key:'budget:goods',state:'partial'});break}
    for(let attempt=0;attempt<2;attempt++){
     report.current={organization:org.research_id,section:section.key,state:section.state,step:'opening_section',attempt:attempt+1};onProgress(report);
@@ -690,6 +705,10 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
    report.current={organization:org.research_id,point:point.wb_point_id,section:'tickets',namespace,step:'reading_tickets'};onProgress(report);
    if(Date.now()-started>budgetMs){report.sections.push({key:'budget:tickets',state:'partial'});break}
    const scope=`wb:${org.research_id}:${point.wb_point_id}:tickets:${namespace}`;
+   if(done.has(scope)&&done.has(scope.replace(':tickets:',':ticket-history:'))){
+    report.sections.push({key:scope,state:'ok',checkpoint:true});
+    continue;
+   }
    try{
     const readList=async()=>{
      await openScope(ORIGIN+(namespace==='legacy'?'/tickets':'/tickets/new-tickets'),'Тикеты',org);
@@ -708,7 +727,9 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
     };
     let list;
     try{list=await readList()}catch(error){
-     if(error.name!=='TimeoutError'&&error.code!=='ticket_point_filter_open')throw error;
+     if(['blocked','authentication_required'].includes(error.code))throw error;
+     signal?.throwIfAborted();
+     await sleep(1800);
      list=await readList();
     }
     const found=list.rows.filter(x=>x.point===point.wb_point_id);
@@ -746,7 +767,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],saveScope,onProgr
     await openScope(ORIGIN+(namespace==='legacy'?'/tickets':'/tickets/new-tickets'),'Тикеты',org);
     const search=page.getByPlaceholder('Поиск',{exact:true}).filter({visible:true}).last();if(await search.count())await search.fill('',{timeout:5000});
     await chooseTicketPoint(page,point.wb_point_id);
-    pending.sort((a,b)=>Date.parse(a.cached?.last_checked_at||'1970-01-01')-Date.parse(b.cached?.last_checked_at||'1970-01-01'));
+    pending.sort((a,b)=>priority(a.cached)-priority(b.cached)||Date.parse(a.cached?.last_checked_at||'1970-01-01')-Date.parse(b.cached?.last_checked_at||'1970-01-01'));
     let detailsOnPage=0;
     for(const task of pending){
      if(Date.now()-started>budgetMs){complete=false;break}

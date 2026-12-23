@@ -31,6 +31,10 @@ export function createHoldingArchive(account, rest) {
     }
   }
   return {
+    snapshot() { return account.user?.id===owner ? [...entries] : null; },
+    restore(uid, keys) {
+      if(account.user?.id===uid && Array.isArray(keys)){owner=uid;entries=new Set(keys)}
+    },
     has(key) {
       return account.user?.id === owner && entries.has(key);
     },

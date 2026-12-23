@@ -7,9 +7,9 @@ const source=await readFile(new URL('../../../assets/account.js',import.meta.url
 function setup(fetcher,session,{data=new Map(session?[['edpvz-auth-v1',JSON.stringify(session)]]:[]),locks,timeout=AbortSignal.timeout}={}){
  const events={};
  const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
- const window={addEventListener:(n,fn)=>events[n]=fn,dispatchEvent(){}};
+ const window={EdPVZPresence:{},addEventListener:(n,fn)=>events[n]=fn,dispatchEvent(){}};
  const {document}=parseHTML('<html><head></head><body></body></html>');
- vm.runInNewContext(source,{window,document,localStorage,fetch:fetcher,CustomEvent:class{},navigator:{locks},Date,JSON,Error,encodeURIComponent,AbortController,AbortSignal:{timeout},setTimeout,clearTimeout});
+ vm.runInNewContext(source,{MutationObserver:class{observe(){}},location:{pathname:'/test'},setInterval:()=>0,clearInterval(){},window,document,localStorage,fetch:fetcher,CustomEvent:class{},navigator:{locks},Date,JSON,Error,encodeURIComponent,AbortController,AbortSignal:{timeout},setTimeout,clearTimeout});
  return {api:window.EdPVZAccount,data,events};
 }
 const reply=(status,data)=>({status,ok:status<300,text:async()=>JSON.stringify(data),json:async()=>data});
@@ -51,7 +51,8 @@ test('a failed refresh in one tab cannot clear a newer session saved by another 
 test('point creation stores the selected marketplace and authenticated owner',async()=>{
  for(const market of ['wb','ozon','ym']){
   let body;const {api}=setup(async(url,opt)=>{assert.equal(opt.method,'POST');assert.equal(opt.headers.Prefer,'return=minimal');body=JSON.parse(opt.body);return {status:204,ok:true,text:async()=>''}},fresh);
-  await api.createPoint({point_id:'5000',name:'Point',market,owner_id:'forged'});
+  await assert.rejects(api.createPoint({point_id:'5000',name:'Point',market,owner_id:'forged'}),/нужный аккаунт/);assert.equal(body,undefined);
+  await api.createPoint({point_id:'5000',name:'Point',market});
   assert.equal(body.market,market);assert.equal(body.owner_id,'one');
  }
  const {api}=setup(async()=>reply(200,[]),fresh);await assert.rejects(api.createPoint({point_id:'5000',market:'unknown'}),/маркетплейс/);

@@ -43,15 +43,18 @@ Deno.serve(async req=>{
    return json(await rpc({kind:'request'}),202);
   }
   if(req.method==='GET'){
-   const [session,orgs,points,tickets,control]=await Promise.all([
+   const [session,orgs,points,tickets,control,replies,progress]=await Promise.all([
     db.from('edpvz_wb_encrypted_sessions').select('envelope').eq('owner_id',owner).maybeSingle(),
     db.from('edpvz_dispute_organizations').select('research_id,name_exact').eq('owner_id',owner).eq('is_active',true),
     db.from('edpvz_dispute_points').select('wb_point_id,organization_research_id,address_observed').eq('owner_id',owner),
-    Promise.resolve({data:[],error:null}),
-    db.from('edpvz_dispute_sync_control').select('next_due_at,last_state').eq('owner_id',owner).maybeSingle()
+    db.from('edpvz_dispute_tickets').select('id,organization_research_id,wb_point_id,namespace,ticket_number,last_checked_at,last_attempt_at,baseline_completed_at').eq('owner_id',owner).order('last_attempt_at',{ascending:false}).limit(1000),
+    db.from('edpvz_dispute_sync_control').select('next_due_at,last_state').eq('owner_id',owner).maybeSingle(),
+    db.from('edpvz_dispute_ticket_reply_state').select('id,reply_state,reply_due_at').eq('owner_id',owner).in('reply_state',['needs_reply','unknown']).order('reply_due_at',{ascending:false}).limit(1000),
+    db.from('edpvz_dispute_sync_scopes').select('scope,state,last_success').eq('owner_id',owner).eq('state','ok').gte('last_success',new Date(Date.now()-3*3600000).toISOString())
    ]);
-   if([session,orgs,points,tickets,control].some(x=>x.error))return json({error:'database_read_failed'},500);
-   return json({envelope:session.data?.envelope||null,registry:(orgs.data||[]).map(o=>({...o,points:(points.data||[]).filter(p=>p.organization_research_id===o.research_id)})),tickets:tickets.data||[],control:control.data});
+   if([session,orgs,points,control].some(x=>x.error))return json({error:'database_read_failed'},500);
+   const states=new Map((replies.data||[]).map(r=>[r.id,r]));
+   return json({progress:progress.data||[],envelope:session.data?.envelope||null,registry:(orgs.data||[]).map(o=>({...o,points:(points.data||[]).filter(p=>p.organization_research_id===o.research_id)})),tickets:(tickets.data||[]).map(t=>({...t,...states.get(t.id)})),control:control.data});
   }
   if(Number(req.headers.get('content-length')||0)>5000000)return json({error:'payload_too_large'},413);
   const text=await req.text();if(text.length>5000000)return json({error:'payload_too_large'},413);
@@ -66,7 +69,7 @@ Deno.serve(async req=>{
   if(body.sections&&!body.kind)return json({ok:true,updated:0,compatibility:'inspection_only'});
   if(!['claim','scope','finish','heartbeat'].includes(body.kind)||!/^[-\w]{10,100}$/.test(body.worker||''))return json({error:'invalid_payload'},400);
   if(body.kind==='scope'){
-   if(!Array.isArray(body.rows||[])||!Array.isArray(body.tickets||[])||(body.rows||[]).length>150||(body.tickets||[]).length>1)return json({error:'invalid_batch'},400);
+   if(!Array.isArray(body.rows||[])||!Array.isArray(body.tickets||[])||(body.rows||[]).length>150||(body.tickets||[]).length>(body.key==='tickets'?20:1))return json({error:'invalid_batch'},400);
    for(const row of body.rows||[]){
     if(!['Зависший','Брак','Подмена','Штраф'].includes(row.category)||!/^\d{4,40}$/.test(row.barcode||''))return json({error:'invalid_row'},400);
     if(row.photo_url&&!/^https:\/\/[^/?]+\.(wbbasket|wb|wildberries)\.ru\//.test(row.photo_url))return json({error:'invalid_image'},400);

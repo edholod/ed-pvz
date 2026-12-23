@@ -1,3 +1,4 @@
+import {parseHTML} from 'linkedom';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -7,9 +8,9 @@ const html=readFileSync(new URL('../../../index.html',import.meta.url),'utf8');
 const menu=html.match(/<script>\/\* Personal menu[\s\S]*?<\/script>/)[0].slice(8,-9);
 const owner='0f75065b-2b26-4a87-bf26-005f5a2284d4';
 function harness(){
- const window=new EventTarget(),document=new EventTarget(),data=new Map(),section={hidden:true};let calls=0;
- document.hidden=false;document.getElementById=()=>section;
- const context=vm.createContext({window,document,CustomEvent,localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},fetch:()=>{calls++;throw Error('Unexpected network request')}});
+ const window=new EventTarget(),document=parseHTML('<html><head></head><body></body></html>').document,data=new Map(),section={hidden:true};let calls=0;
+ window.EdPVZPresence={};document.hidden=false;document.getElementById=()=>section;
+ const context=vm.createContext({MutationObserver:class{observe(){}},location:{pathname:'/test'},setInterval:()=>0,clearInterval(){},window,document,CustomEvent,localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},fetch:()=>{calls++;throw Error('Unexpected network request')}});
  vm.runInContext(account,context);vm.runInContext(menu,context);
  const stored=id=>data.set('edpvz-auth-v1',JSON.stringify({access_token:'synthetic-test-session',user:{id}}));
  const storage=key=>window.dispatchEvent(Object.assign(new Event('storage'),{key}));
@@ -22,7 +23,7 @@ test('owner sign-in in iframe reveals private tiles in parent; logout hides them
 test('resuming the PWA refreshes owner visibility while another account never sees private tiles',()=>{
  const h=harness();h.stored(owner);h.window.dispatchEvent(new Event('pageshow'));assert.equal(h.section.hidden,false);
  h.stored('another-user');h.window.dispatchEvent(new Event('focus'));assert.equal(h.section.hidden,true);
- h.stored(owner);h.document.dispatchEvent(new Event('visibilitychange'));assert.equal(h.section.hidden,false);
+ h.stored(owner);h.document.dispatchEvent(new h.document.defaultView.Event('visibilitychange'));assert.equal(h.section.hidden,false);
  h.data.clear();h.storage(null);assert.equal(h.section.hidden,true);
 });
 test('private entry remains near the top and cannot be hidden by general tile preferences',()=>{
