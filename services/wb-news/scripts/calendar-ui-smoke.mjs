@@ -12,11 +12,20 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  const uid='11111111-1111-4111-8111-111111111111',staff='22222222-2222-4222-8222-222222222222';
  await context.addInitScript(({uid})=>{if(!sessionStorage.getItem('fixture-auth')){localStorage.setItem('edpvz-auth-v1',JSON.stringify({access_token:'synthetic-test-token',expires_at:9999999999,user:{id:uid}}));sessionStorage.setItem('fixture-auth','1')}},{uid});
+ const tasks=[];
  let cloudState=null;
  let inviteActivated=false;
  let ownerComment='Проверено по записи';
  const backend=route=>{
   const p=new URL(route.request().url()).pathname;let data=[];
+  if(p.endsWith('/edpvz_tasks')){
+   if(route.request().method()==='POST'){
+    const task=route.request().postDataJSON();
+    assert.equal(task.assignee_id,staff);assert.equal(task.owner_id,uid);assert.equal(task.point_id,'5000');
+    tasks.push({...task,status:'new',id:'test-task'});
+   }
+   data=tasks;
+  }
   if(p.endsWith('/edpvz_points'))data=[{point_id:'5000',name:'Тестовый',owner_id:uid}];
   if(p.endsWith('/edpvz_memberships'))data=[{point_id:'5000',user_id:staff,status:'approved'}];
   if(p.endsWith('/edpvz_profiles'))data=route.request().url().includes('select=role')?[{role:'owner'}]:[{user_id:staff,username:'fixture_employee',role:'employee'}];
@@ -51,9 +60,9 @@ try{
  await context.route('https://raw.githubusercontent.com/edholod/ed-pvz/main/assets/wb-disputes/**',route=>
   route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="purple"/></svg>'}));
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base+'/');await page.getByRole('link',{name:'Управление моими пунктами Команда, смены, задачи и все инструменты ПВЗ'}).click();
+ await page.goto(base+'/');await page.getByRole('link',{name:/Все инструменты управления/}).click();
  const frame=page.frameLocator('#viewer');
- await frame.getByRole('link',{name:'Сотрудники Локальные карточки и архив'}).click();
+ await frame.getByRole('link',{name:'Локальные карточки сотрудников Локальные карточки и архив'}).click();
  await frame.getByRole('heading',{name:'Сотрудники',exact:true}).waitFor();
  assert.equal(await frame.locator('#tasks').isVisible(),false);
  assert.equal(await frame.locator('#management-home').isVisible(),false);
@@ -61,26 +70,26 @@ try{
  await frame.locator('#employees').getByLabel('ПВЗ / адрес').fill('Тестовая точка');
  await frame.getByRole('button',{name:'Добавить сотрудника'}).click();
  await frame.getByRole('link',{name:'К моим ПВЗ'}).click();
- await frame.getByRole('link',{name:'Задачи Поручения и статусы'}).click();
- await frame.getByRole('heading',{name:'Задачи менеджерам',exact:true}).waitFor();
+ await frame.getByRole('link',{name:'Задачи и статусы Общие поручения сотрудников'}).click();
+ await frame.getByRole('heading',{name:'Task Manager',exact:true}).waitFor();
  assert.equal(await frame.locator('#employees').isVisible(),false);
  assert.equal(await frame.locator('#requests').isVisible(),false);
- assert.match(decodeURIComponent(page.url()),/section=tasks/);
- await frame.getByLabel('Задача',{exact:true}).fill('Проверить остатки');
- await frame.locator('#tasks').getByLabel('ПВЗ / адрес').selectOption('Тестовая точка');
- await frame.getByLabel('Исполнитель').selectOption({label:'Тестовый менеджер'});
- await frame.getByRole('button',{name:'Создать задачу'}).click();
+ assert.match(decodeURIComponent(page.url()),/apps\/tasks/);
+ await frame.locator('#who').selectOption(staff);
+ await frame.locator('#title').fill('Проверить остатки');
+ await frame.locator('#send').click();
+ await frame.getByText('Проверить остатки',{exact:true}).waitFor();
  await page.reload();
  await frame.getByText('Проверить остатки',{exact:true}).waitFor();
- await frame.getByRole('link',{name:'К моим ПВЗ'}).click();
- await frame.getByRole('link',{name:'Обращения Журнал обращений'}).click();
+ await page.goto(base+'/#section='+encodeURIComponent(base+'/apps/management/'));
+ await frame.getByRole('link',{name:'Локальный журнал обращений Журнал обращений'}).click();
  await frame.getByRole('heading',{name:'Учёт обращений',exact:true}).waitFor();
  assert.equal(await frame.locator('#tasks').isVisible(),false);
- await page.getByRole('button',{name:'Назад',exact:true}).click();
+ await page.getByRole('button',{name:'Управление',exact:true}).click();
  await frame.getByRole('heading',{name:'Управление ПВЗ',exact:true}).waitFor();
- await frame.getByRole('link',{name:'Календарь смен Графики сотрудников'}).click();
+ await frame.getByRole('link',{name:'График смен Графики сотрудников'}).click();
  await frame.getByText('Команда аккаунта обновлена.',{exact:false}).waitFor();
- assert.equal(await page.locator('.appbar:visible').count(),1);assert.equal(await frame.locator('#viewer').count(),0);
+ assert.equal(await page.getByRole('button',{name:'Домой',exact:true}).count(),1);assert.equal(await frame.locator('#viewer').count(),0);
  assert.match(await page.locator('#external').getAttribute('href'),/\/apps\/control\/$/);
  assert.match(await frame.locator('#app').innerText(),/Тестовый/);
  await frame.locator('.day').nth(4).click();
@@ -124,7 +133,7 @@ try{
  await page.locator('#viewer').evaluate((el,url)=>{el.src=url},base+'/#section='+encodeURIComponent(base+'/apps/control/'));
  await page.frameLocator('#viewer').getByText('Команда аккаунта обновлена.',{exact:false}).waitFor();
  assert.equal(await page.frameLocator('#viewer').locator('#viewer').count(),0);
- assert.equal(await page.locator('.appbar:visible').count(),1);
+ assert.equal(await page.getByRole('button',{name:'Домой',exact:true}).count(),1);
  await page.goto(base+'/');
  assert.equal(await page.locator('#owner-disputes').isVisible(),false);
  await page.getByRole('button',{name:'Ввести пароль к удержаниям',exact:true}).click();

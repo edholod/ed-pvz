@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';import{readFile}from'node:fs/promises';import{resolve}from'node:path';import{createHash}from'node:crypto';import{chromium}from'playwright';
-const root=process.env.CARDS_FIXTURE_DIR,owner='0f75065b-2b26-4a87-bf26-005f5a2284d4',id='10000000-0000-4000-8000-000000000001',photo='https://basket-1.wbbasket.ru/test.webp',asset='assets/wb-disputes/'+createHash('sha256').update(photo).digest('hex')+'.webp';let manualRows=[],removedOwner=false,authorized=true,notes=[],amount='2589.00',calls=0,currentId=id;
+const root=process.env.CARDS_FIXTURE_DIR,owner='0f75065b-2b26-4a87-bf26-005f5a2284d4',id='10000000-0000-4000-8000-000000000001',photo='https://basket-1.wbbasket.ru/test.webp',asset='assets/wb-disputes/'+createHash('sha256').update(photo).digest('hex')+'.webp';let offline=false,manualRows=[],emptyResponse=false,authorized=true,notes=[],amount='2589.00',calls=0,currentId=id;
 if(!root)throw Error('CARDS_FIXTURE_DIR required');const browser=await chromium.launch({headless:true,...(process.env.CARDS_BROWSER_EXECUTABLE?{executablePath:process.env.CARDS_BROWSER_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
- await page.route('https://edholod.github.io/**',async route=>{const path=new URL(route.request().url()).pathname;if(path.endsWith('/assets/account.js'))return route.fulfill({contentType:'text/javascript',body:`window.EdPVZAccount={signedIn:${authorized},user:{id:'${owner}'},ensure:async()=>({access_token:'synthetic'}),rpc:async(name,args)=>{
+ await page.route('https://edholod.github.io/**',async route=>{const path=new URL(route.request().url()).pathname;if(path.endsWith('/assets/account.js'))return route.fulfill({contentType:'text/javascript',body:`if(${authorized})localStorage.setItem('edpvz-auth-v1',JSON.stringify({user:{id:'${owner}'},access_token:'test.'+btoa(JSON.stringify({sub:'${owner}',exp:9999999999,session_id:'fixture'}))+'.test'}));
+ window.EdPVZAccount={signedIn:${authorized},user:{id:'${owner}'},ensure:async()=>({access_token:'synthetic'}),rpc:async(name,args)=>{
   if(args.p_org!=='org01')throw Error('Unexpected invitation scope');
   const accounts=window.testInviteAccounts ||= [{username:'existing_owner',state:'active'}];
   if(name==='edpvz_dispute_manage_password'){
@@ -17,7 +18,7 @@ try{
   return {accounts,password_set:!!window.testPasswordSet};
  }};`});const file=path.split('/apps/disputes/')[1]||'index.html';if(file.includes('..'))throw Error('Unsafe path');return route.fulfill({contentType:file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'text/javascript',body:await readFile(resolve(root,file))})});
  await page.route('https://raw.githubusercontent.com/**',r=>r.fulfill({contentType:r.request().url().includes('index.json')?'application/json':'image/svg+xml',body:r.request().url().includes('index.json')?JSON.stringify([asset]):'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="100"/>'}));
- await page.route('https://duerixyhzapotoeclggz.supabase.co/**',async route=>{calls++;const r=route.request(),table=new URL(r.url()).pathname.split('/').pop();let data=[];
+ await page.route('https://duerixyhzapotoeclggz.supabase.co/**',async route=>{calls++;if(offline)return route.abort();const r=route.request(),table=new URL(r.url()).pathname.split('/').pop();let data=[];
  if(table==='edpvz_dispute_organizations')data=[{research_id:'org01',name_exact:'ИП Тест'}];
  if(table==='edpvz_dispute_points')data=[{wb_point_id:'500001',organization_research_id:'org01',address_observed:'Москва, Тестовая 1'}];
  if(table==='edpvz_dispute_observations')data=[{id:currentId,organization_research_id:'org01',wb_point_id:'500001',wb_state:'to-hold',is_current:true,barcode:'59038506501',amount,category:'Зависший',title:'Товар WB',photo_url:photo,raw:{collection_since:'2026-10-01',date_label:'до 10.11.2026, 12:00',ticket_number:'777'}}];
@@ -33,12 +34,14 @@ try{
  }
  if(table==='edpvz_dispute_notes'){if(r.method()==='POST')notes=[{...JSON.parse(r.postData()),revision:0}];else if(r.method()==='PATCH'){assert.equal(new URL(r.url()).searchParams.get('observation_id'),'eq.'+id);notes=[{...notes[0],...JSON.parse(r.postData()),revision:notes[0].revision+1}]}data=notes.map(n=>({...n,source:{organization_research_id:'org01',wb_point_id:'500001',category:'Зависший',barcode:'59038506501',raw:{}}}))}
  if(table==='edpvz_dispute_tickets'){assert.equal(new URL(r.url()).searchParams.get('ticket_number'),'in.(777)');data=[{ticket_number:'777',organization_research_id:'org01',wb_point_id:'500001',status:'В работе',last_checked_at:'2026-11-10T09:00:00Z'}]}
- if(removedOwner&&['edpvz_dispute_organizations','edpvz_dispute_points','edpvz_dispute_observations','edpvz_dispute_notes'].includes(table))data=[];
+ if(emptyResponse&&['edpvz_dispute_organizations','edpvz_dispute_points','edpvz_dispute_observations','edpvz_dispute_notes'].includes(table))data=[];
+ if(table==='edpvz_dispute_sync_scopes')data=[{scope:'wb:org01:500001:brak:to-hold',state:'ok',last_success:new Date().toISOString()}];
+ if(table==='edpvz_dispute_ticket_reply_state')data=[{id:'one',organization_research_id:'org01',wb_point_id:'500001',namespace:'legacy',ticket_number:'777',created_local:'05.11.2026',status:'В работе'}];
  if(table==='edpvz_dispute_sync_control')data=[{last_state:'ok',last_report:{}}];
  return route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS'},body:JSON.stringify(r.method()==='OPTIONS'?{}:data)});
  });
  const enter=async()=>{await page.getByRole('button',{name:/ИП Тест/}).click();await page.locator('.point[open]').waitFor();assert.equal(await page.locator('.card-editor').getAttribute('open'),null);assert.ok(await page.locator('.case').evaluate(el=>el.getBoundingClientRect().height<280));await page.locator('.card-editor>summary').click()};
- await page.goto('https://edholod.github.io/ed-pvz/apps/disputes/');await enter();await page.getByText('WB: обращение № 777 · В работе',{exact:false}).waitFor();assert.equal(await page.locator('[name=ticket_number]').inputValue(),'');
+ await page.goto('https://edholod.github.io/ed-pvz/apps/disputes/');await enter();await page.locator('.wb-ticket').filter({hasText:/WB: обращение № 777.*· В работе/}).waitFor();assert.equal(await page.locator('[name=ticket_number]').inputValue(),'');
  await page.locator('#owner-invite summary').click();
  await page.getByLabel('Пароль для этого юрлица').fill('Synthetic-test-password-2026');
  await page.getByRole('button',{name:'Сохранить пароль',exact:true}).click();
@@ -71,7 +74,14 @@ try{
  await page.getByRole('button',{name:/ИП Тест/}).click();
  await page.getByRole('heading',{name:'Ручной зависший',exact:true}).waitFor();
  await page.locator('[data-case="'+currentId+'"] .card-editor>summary').click();
- await page.locator('[data-case="'+currentId+'"] [name=comment]').fill('Черновик удаляемого собственника');removedOwner=true;await page.evaluate(()=>window.dispatchEvent(new Event('edpvz-auth-changed')));await page.locator('[data-case="'+currentId+'"]').waitFor({state:'detached'});assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('edpvz-dispute-drafts-v1:0f75065b-2b26-4a87-bf26-005f5a2284d4')||'[]').length),0);
+ await page.locator('[data-case="'+currentId+'"] [name=comment]').fill('Черновик удаляемого собственника');emptyResponse=true;await page.evaluate(()=>window.dispatchEvent(new Event('edpvz-auth-changed')));await page.locator('#load-error').filter({hasText:/Не получен полный список|Неполный ответ/}).waitFor();await page.locator('[data-case="'+currentId+'"]').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('edpvz-dispute-drafts-v1:0f75065b-2b26-4a87-bf26-005f5a2284d4')||'[]').length),1);
+ offline=true;
+ await page.reload();
+ await page.locator('#sync-info').filter({hasText:/Снимок от/}).waitFor();
+ await page.getByRole('button',{name:/ИП Тест/}).waitFor();
+ emptyResponse=false;offline=false;
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await page.getByText('Данные WB обновлены',{exact:true}).waitFor();
  authorized=false;calls=0;await page.reload();await page.getByText('Доступ только для владельца раздела. Войди в свой аккаунт Эд ПВЗ.',{exact:true}).waitFor();assert.equal(calls,0);
  console.log('Cards UI passed: auto fields, edits, persistence, pastel status, mobile width, private gate, custom password setup and safe revocation, manual hanging item creation and reload.');
 }finally{await browser.close()}
