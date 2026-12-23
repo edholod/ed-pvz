@@ -789,6 +789,17 @@ export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveS
    }catch(e){const state=e.code||'unavailable';report.sections.push({key:scope,state,errorType:e.name,message:String(e.message||'').split('\n')[0].slice(0,200),diagnostic:await page.locator('body').evaluate(readOrganizationEvidence).catch(()=>({}))});onProgress(report);
     await saveScope({scope,organization:org.research_id,point:point.wb_point_id,key:'tickets',namespace,status:state,complete:false}).catch(()=>{});
     if(['blocked','authentication_required'].includes(state)){report.state=state;return report}
+    // Keep the list incomplete, but try known open conversations by exact
+    // number in the verified organization when WB omits a point option.
+    for(const cached of previous){
+     if(!cached.status||/^(?:реш[её]н|закрыт|заверш[её]н|отмен[её]н)/i.test(cached.status)||
+        !(localDate(cached.created_local)>='2026-09-30T21:00:00.000Z')||
+        detailQueue.some(t=>t.organization===org.research_id&&t.namespace===namespace&&t.ticket.ticket_number===cached.ticket_number))continue;
+     detailQueue.push({organization:org.research_id,point:point.wb_point_id,namespace,cached,lookup:true,
+      row:{point:point.wb_point_id,number:cached.ticket_number},
+      ticket:{ticket_number:cached.ticket_number,namespace,wb_point_id:point.wb_point_id,organization_research_id:org.research_id}});
+    }
+    report.pending_dialogues=detailQueue.length;
    }
   }
   if(phase==='details'&&categories.includes('tickets'))for(const namespace of ['legacy','new'])for(const point of org.points){
@@ -801,7 +812,8 @@ export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveS
     report.current={organization:org.research_id,point:point.wb_point_id,section:'tickets',namespace,step:'reading_dialogues'};onProgress(report);
     await openScope(ORIGIN+(namespace==='legacy'?'/tickets':'/tickets/new-tickets'),'Тикеты',org);
     const search=page.getByPlaceholder('Поиск',{exact:true}).filter({visible:true}).last();if(await search.count())await search.fill('',{timeout:5000});
-    await chooseTicketPoint(page,point.wb_point_id);
+    const byNumber=pending.some(t=>t.lookup);
+    if(!byNumber)await chooseTicketPoint(page,point.wb_point_id);
     pending.sort((a,b)=>priority(a.cached)-priority(b.cached)||Date.parse(a.cached?.last_checked_at||'1970-01-01')-Date.parse(b.cached?.last_checked_at||'1970-01-01'));
     let detailsOnPage=0;
     for(const task of pending){
@@ -809,10 +821,16 @@ export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveS
      signal?.throwIfAborted();
      const ticket={...task.ticket};
      try{
-      if(detailsOnPage>=10){await openScope(ORIGIN+(namespace==='legacy'?'/tickets':'/tickets/new-tickets'),'Тикеты',org);await chooseTicketPoint(page,point.wb_point_id);detailsOnPage=0;}
+      if(detailsOnPage>=10){await openScope(ORIGIN+(namespace==='legacy'?'/tickets':'/tickets/new-tickets'),'Тикеты',org);if(!byNumber)await chooseTicketPoint(page,point.wb_point_id);detailsOnPage=0;}
       detailsOnPage++;
       await closeDrawers(page).catch(()=>{});await page.keyboard.press('Escape');
       const search=page.getByPlaceholder('Поиск',{exact:true}).filter({visible:true}).last();await search.fill(ticket.ticket_number,{timeout:5000});await sleep(400);
+      if(task.lookup){
+       await page.getByRole('button',{name:'№ '+ticket.ticket_number,exact:true}).first().waitFor({state:'visible',timeout:8000});
+       const match=(await page.locator('body').evaluate(extractTicketRows)).find(r=>r.number===ticket.ticket_number&&r.point===point.wb_point_id);
+       if(!match?.status||!match.created_local||!match.title)throw new WBReadError('ticket_lookup_unconfirmed');
+       Object.assign(ticket,{status:match.status,created_local:match.created_local,title:match.title});
+      }
       for(let attempt=0;attempt<2;attempt++){
        try{
         Object.assign(ticket,await ticketDetail(page,task.row));
@@ -829,7 +847,7 @@ export async function syncWBDisputes(page,{registry,tickets=[],progress=[],saveS
       if(!firstFailure)firstFailure={ticket:ticket.ticket_number,errorType:e.name,message:String(e.message||'').split('\n')[0].slice(0,200)};
       await closeDrawers(page).catch(()=>{});
      }
-     await saveScope({scope,organization:org.research_id,point:point.wb_point_id,key:'ticket_history',namespace,tickets:[ticket],complete:false,status:'running'});
+     if(!task.lookup||ticket.history_complete)await saveScope({scope,organization:org.research_id,point:point.wb_point_id,key:'ticket_history',namespace,tickets:[ticket],complete:false,status:'running'});
      report.dialogues_attempted++;report.pending_dialogues=detailQueue.length-report.dialogues_attempted;report.dialogues_failed+=ticket.history_complete?0:1;onProgress(report);
     }
     await saveScope({scope,organization:org.research_id,point:point.wb_point_id,key:'ticket_history',namespace,complete,status:complete?'ok':'partial'});
