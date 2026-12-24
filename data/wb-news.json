@@ -3300,9 +3300,9 @@
   ],
   "source": "my-pvz",
   "status": {
-    "state": "ok",
+    "state": "unavailable",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-23T21:30:43.360Z",
+    "checked": "2026-12-24T01:51:37.459Z",
     "intervalMinutes": 30
   }
 }
