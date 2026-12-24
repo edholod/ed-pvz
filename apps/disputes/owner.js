@@ -1,3 +1,4 @@
+import {screenshotButton,exportHolding} from './holding-shot.mjs?v=1';
 import {loadSnapshot,saveSnapshot} from './snapshot.mjs?v=24';
 let receivedAt=0;
 import { holdingUpdateKeys, updateTime } from './update-time.mjs?v=coverage';
@@ -135,6 +136,7 @@ function card(row) {
     }
     article.append(details);
   }
+  addHoldingShot(article,[row]);
   return article;
 }
 
@@ -176,7 +178,7 @@ function render() {
       const cards = node('div', null, 'cases');
       const ticketGroups = new Map();
       for(const row of group.rows){const number=String(row.group_id||'').trim();const key=number?'ticket:'+number:'row:'+row.id;if(!ticketGroups.has(key))ticketGroups.set(key,[]);ticketGroups.get(key).push(row);}
-      for(const items of ticketGroups.values()){if(items.length===1){cards.append(card(items[0]));continue;}const box=node('article',null,'case '+(items.every(row=>rowNote(row.id).status===rowNote(items[0].id).status)?STATUS_CLASSES[STATUSES.indexOf(rowNote(items[0].id).status)]:'new'));box.style.gridColumn='1/-1';box.append(node('h3','Общее удержание · '+items.length+' товаров'));for(const row of items){const line=node('div');line.style.cssText='display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #9993';const pic=photo(row);pic.style.cssText='width:40px;height:48px;min-width:40px;overflow:hidden';const info=node('div');info.style.flex='1';info.append(node('strong',row.title||'Товар WB'),node('div','ШК: '+(row.barcode||'—')));line.append(pic,info,node('b',money.format(Number(row.amount||0))));box.append(line);}const dates=items.map(row=>rowNote(row.id).withholding_date).filter(Boolean).sort();const unique=values=>[...new Set(values.filter(Boolean))].join(' · ')||'—';const facts=node('div',null,'case-facts');for(const [label,value] of [['Общая стоимость',money.format(items.reduce((sum,row)=>sum+Number(row.amount||0),0))],['Обращение до (ближайший срок)',dates[0]?dates[0].split('-').reverse().join('.'):'Не указан WB'],['Тип удержания',unique(items.map(row=>row.category))],['Тикеты',unique(items.map(row=>row.ticket||row.wb_ticket_number))]]){const line=node('div');line.append(node('small',label),node('div',value));facts.append(line);}facts.append(node('span',unique(items.map(row=>rowNote(row.id).status)),'status-badge'));const detail=node('details');detail.append(node('summary','Подробности товаров'));const inner=node('div',null,'cases');inner.append(...items.map(card));detail.append(inner);box.append(facts,detail);cards.append(box);}
+      for(const items of ticketGroups.values()){if(items.length===1){cards.append(card(items[0]));continue;}const box=node('article',null,'case '+(items.every(row=>rowNote(row.id).status===rowNote(items[0].id).status)?STATUS_CLASSES[STATUSES.indexOf(rowNote(items[0].id).status)]:'new'));box.style.gridColumn='1/-1';box.append(node('h3','Общее удержание · '+items.length+' товаров'));for(const row of items){const line=node('div');line.style.cssText='display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #9993';const pic=photo(row);pic.style.cssText='width:40px;height:48px;min-width:40px;overflow:hidden';const info=node('div');info.style.flex='1';info.append(node('strong',row.title||'Товар WB'),node('div','ШК: '+(row.barcode||'—')));line.append(pic,info,node('b',money.format(Number(row.amount||0))));box.append(line);}const dates=items.map(row=>rowNote(row.id).withholding_date).filter(Boolean).sort();const unique=values=>[...new Set(values.filter(Boolean))].join(' · ')||'—';const facts=node('div',null,'case-facts');for(const [label,value] of [['Общая стоимость',money.format(items.reduce((sum,row)=>sum+Number(row.amount||0),0))],['Обращение до (ближайший срок)',dates[0]?dates[0].split('-').reverse().join('.'):'Не указан WB'],['Тип удержания',unique(items.map(row=>row.category))],['Тикеты',unique(items.map(row=>row.ticket||row.wb_ticket_number))]]){const line=node('div');line.append(node('small',label),node('div',value));facts.append(line);}facts.append(node('span',unique(items.map(row=>rowNote(row.id).status)),'status-badge'));const detail=node('details');detail.append(node('summary','Подробности товаров'));const inner=node('div',null,'cases');inner.append(...items.map(card));detail.append(inner);box.append(facts,detail);addHoldingShot(box,items);cards.append(box);}
       content.append(heading, cards);
     }
     const scope = { organization_research_id: displayedOrganization, wb_point_id: point.id, name: point.name };
@@ -350,3 +352,5 @@ setInterval(() => { if (!document.hidden) void loadAccess(true); }, 30000);
 void loadAccess();
 
 setInterval(() => { if (!document.hidden) updateReplyCountdowns(); }, 1000);
+
+function addHoldingShot(article,items){const wrap=document.createElement('div');wrap.innerHTML=screenshotButton();const b=wrap.firstElementChild;article.append(b);b.addEventListener('click',()=>{if(!userId||account.user?.id!==userId||!article.isConnected)return;void exportHolding(b,items.map(r=>{const n=rowNote(r.id);const img=[...article.querySelectorAll('img')][items.indexOf(r)];return {title:r.title,barcode:r.barcode,amount:r.amount,deadline:n.withholding_date,reason:r.category,status:n.status,color:STATUS_CLASSES[STATUSES.indexOf(n.status)],owner:picker.selectedOptions[0]?.textContent,point:points.find(p=>p.id===r.point_id)?.name||r.point_id,ticket:r.ticket||r.wb_ticket_number,wbStatus:r.wb_ticket_status,fault:r.employee_fault,comment:r.comment,photo:img?.src}}));});}
