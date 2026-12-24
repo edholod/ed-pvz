@@ -1,6 +1,37 @@
 {
-  "updated": "2026-12-23T21:30:43.340Z",
+  "updated": "2026-12-24T08:44:07.391Z",
   "items": [
+    {
+      "id": "wb-pvz-580689b86b4e3e615523c2f7",
+      "title": "Вебинар «Возврат товара»",
+      "content": "Сегодня, 24 декабря, в 11:00 мск состоится вебинар для менеджеров ПВЗ Wildberries.\n\nПрисоединяйтесь по ссылке: https://lnk.wb.ru/j3nO9 \n\nВо время подключения нажмите «Войти как гость» и обязательно укажите своё имя в поле «Вас зовут».\n\nЕсли не получается зайти по ссылке, введите код встречи: obucheniye_dlya_novykh_sotrudnikov_pvz\n\nРасписание встреч есть в нашем учебном центре: https://edtech.rwb.ru/pvz/ru/pvz-events\n\nПожалуйста, подготовьте для встречи вопросы на тему вебинара и посмотрите курс: 🟣про возвраты: https://lnk.wb.ru/rW3sw",
+      "date": "2026-12-24T07:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-580689b86b4e3e615523c2f7",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://lnk.wb.ru/j3nO9",
+          "url": "https://lnk.wb.ru/j3nO9"
+        },
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz-events",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz-events"
+        },
+        {
+          "text": "https://lnk.wb.ru/rW3sw",
+          "url": "https://lnk.wb.ru/rW3sw"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/0b98eeff-fae6-11f1-a06f-56d6577b2a54.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/0b98eeff-fae6-11f1-a06f-56d6577b2a54.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-db1873602544d1e1d7751a51",
       "title": "График работы ПВЗ Wildberries в новогодние праздники",
@@ -3300,9 +3331,9 @@
   ],
   "source": "my-pvz",
   "status": {
-    "state": "unavailable",
+    "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-24T01:51:37.459Z",
+    "checked": "2026-12-24T08:44:07.403Z",
     "intervalMinutes": 30
   }
 }
