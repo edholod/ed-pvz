@@ -1,6 +1,24 @@
 {
-  "updated": "2026-12-26T07:48:57.799Z",
+  "updated": "2026-12-26T14:53:00.994Z",
   "items": [
+    {
+      "id": "wb-pvz-8d7b9b0219acab0a2791309d",
+      "title": "Викторина WB Service: С Новым ремонтом! Ответ на задание 1",
+      "content": "В предыдущем посте мы скрыли дрель-шуруповёрт. Она совмещает в себе сразу два разных инструмента и поэтому пользуется популярностью у исполнителей.\n\nСтавьте реакцию ⚡️, если размялись и готовы к новому заданию.",
+      "date": "2026-12-26T08:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-8d7b9b0219acab0a2791309d",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/29b9dd47-004a-11f2-a49a-76d5d2f20ec0.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/29b9dd47-004a-11f2-a49a-76d5d2f20ec0.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-7c48ef8685590681708c6739",
       "title": "Мотивация за скорость приёмки товаров в праздничные дни",
@@ -17,6 +35,33 @@
       "image": "https://pvz-infra.wb.ru/static/29/1/123/7e2918ee-0076-11f2-aa8b-569a94c69185.webp",
       "images": [
         "https://pvz-infra.wb.ru/static/29/1/123/7e2918ee-0076-11f2-aa8b-569a94c69185.webp"
+      ],
+      "origin": "my-pvz"
+    },
+    {
+      "id": "wb-pvz-f48acf3651265ea3f1f45364",
+      "title": "Викторина WB Service: С Новым ремонтом! Задание 2",
+      "content": "На WB Service выполняют свыше 200 видов заданий. Но некоторые партнёры заказывают одинаковые услуги почти каждый день.\n\nКакие 3 услуги в WB Service особенно популярны?\n\nПодсказка: об этих услугах мы рассказывали на вебинаре https://linkwb.ru/3FcSF\n\nСвои ответы оставьте в форме по ссылке: https://forms.wb.ru/s/c3j9N",
+      "date": "2026-12-25T12:33:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-f48acf3651265ea3f1f45364",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [
+        {
+          "text": "https://linkwb.ru/3FcSF",
+          "url": "https://linkwb.ru/3FcSF"
+        },
+        {
+          "text": "https://forms.wb.ru/s/c3j9N",
+          "url": "https://forms.wb.ru/s/c3j9N"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/37bc8b48-005f-11f2-aa8b-569a94c69185.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/37bc8b48-005f-11f2-aa8b-569a94c69185.webp"
       ],
       "origin": "my-pvz"
     },
@@ -3428,7 +3473,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-26T07:48:57.814Z",
+    "checked": "2026-12-26T14:53:01.014Z",
     "intervalMinutes": 30
   }
 }
