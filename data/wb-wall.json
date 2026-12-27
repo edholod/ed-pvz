@@ -1,6 +1,55 @@
 {
-  "updated": "2026-12-26T23:55:48.001179+00:00",
+  "updated": "2026-12-27T06:22:11.296540+00:00",
   "items": [
+    {
+      "title": "«Расписание видишь? Какого х*я я должен ждать тебя?»\n\nМужчина устроил скандал в пункте выдачи, когда пришёл за заказом и обнаружил, что у сотрудника перерыв. Как оказалось, тот…",
+      "url": "https://t.me/vsedlyamp/15562",
+      "source": "Кухня Маркетплейсов",
+      "category": "seller",
+      "date": "2026-12-27T06:05:14+00:00",
+      "channel": "vsedlyamp",
+      "content": "«Расписание видишь? Какого х*я я должен ждать тебя?»\n\nМужчина устроил скандал в пункте выдачи, когда пришёл за заказом и обнаружил, что у сотрудника перерыв. Как оказалось, тот отходил в магазин за едой. Но клиента это не устроило, и он стал грубить парню.\n\nВ итоге работник решил не провоцировать конфликт и молча выдал товар. Получив долгожданный заказ, посетитель успокоился и ушёл, как ни в чём не бывало.",
+      "links": [],
+      "images": [],
+      "video": true,
+      "forwarded_url": "",
+      "videos": [],
+      "duplicate_keys": [
+        "telegram:vsedlyamp/15562",
+        "text:68438c9b65d419b7e788d83757df4c05134afee6320216fe6eeae8aeecf77444"
+      ]
+    },
+    {
+      "title": "«Свой вонючий мусор забирайте с собой»\n\nНайден, пожалуй, самый клиентоориентированный ПВЗ.\n\nmax.ru/channel_pvzz",
+      "url": "https://t.me/pvzjestka/5314",
+      "source": "ПВЗ Жесть",
+      "category": "stories",
+      "date": "2026-12-27T04:33:01+00:00",
+      "channel": "pvzjestka",
+      "content": "«Свой вонючий мусор забирайте с собой»\n\nНайден, пожалуй, самый клиентоориентированный ПВЗ.\n\nmax.ru/channel_pvzz",
+      "links": [
+        {
+          "url": "http://max.ru/channel_pvzz",
+          "text": "max.ru/channel_pvzz"
+        }
+      ],
+      "images": [
+        "https://cdn4.telesco.pe/file/MNJZVQoIVte2IhQ-H-ORN7WdBq0vE8nVT0bg799rZSpKxeYvxo8Uql62UrsuvXcOWZ_lVMZzh5itvxve5N8YXMM7Sg9ra2iD--ZaOE3tO7RXXD2Yl2ysGQmK7LgZIjIGBq-1F9cbf4C_aRCe0sUDh59s0bMK8jWLPJy6_vdH7CL6-kcfcfPL35Y22cEnx5XdXXU4Uj6ijU7lGMyiQhOJP9IKG5XE50_5egTPwwbLTwZwMc6Bawn18pu8jROYMEEiSFSW16K3-jde3_4_YHGNWDPzc-R2Q2a36iP462loBrbp1UN2PCv5z7a49nLuViQ3f2-78wqyU6CpJFJzwOwnCA.jpg"
+      ],
+      "video": false,
+      "forwarded_url": "",
+      "marketplaces": [
+        "wb",
+        "ozon",
+        "market"
+      ],
+      "videos": [],
+      "duplicate_keys": [
+        "images:8066ffb8184e43f3b4ec86df6864ff901328eb233be1a19d704f2de1e3a18747",
+        "telegram:pvzjestka/5314",
+        "text:cc3ba8a9dec4193ff7f8edd0b38b5ddf422b4dbd69c7d94be5e75fa941b8127d"
+      ]
+    },
     {
       "title": "Пломбир каштан-груша-карамель появился в Пятерочке — сладкоежки в восторге от этого десерта.\n\nПо словам первых дегустаторов, у мороженого насыщенный вкус груши и каштана с нотками…",
       "url": "https://t.me/russian_ecom/17492",
@@ -26,12 +75,12 @@
         "lamoda",
         "ali"
       ],
-      "videos": [],
       "duplicate_keys": [
         "images:6697566783f73a509e210a68b0db64daef0344d9df9d28533b295a6dbf89f895",
         "telegram:russian_ecom/17492",
         "text:4b4f2c61ada3aec618dab4f747fcc54837b3e4459fdf406020761a52f8748db1"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Протеиновую колу от Черноголовки завезли в Перекресток — в одной банке содержится 10% суточной нормы белка.\n\nВсего-то 10 банок, и норма белка набрана.",
@@ -57,12 +106,12 @@
         "lamoda",
         "ali"
       ],
-      "videos": [],
       "duplicate_keys": [
         "images:5f2a02df7de6f8dae2adc63d2e3987fe0fe0617b505bf70634b82a7783a89177",
         "telegram:russian_ecom/17491",
         "text:a839cdf557b9110184f6b3aaf139e088d0f41b2f9879f88b43eaab0beb9e6372"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Тот самый покупатель за пять минут до закрытия ПВЗ:",
@@ -629,14 +678,15 @@
       "content": "Wildberries добрался и до нового сериала по «Гарри Поттеру»: в пиратских версиях встроили рекламу, где дом Дурслей завален коробками с маркетплейса, а на одной из улиц уже работает ПВЗ",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/PAzFKhBO5xzN311rHANhE44jRP-o1uLa5Nr2IGPdp6we491QERT_gdAe3xtCJ7GhFry-17eqimekcwXMZMmuSuX4j1DFO0vu0dESd4qT9b6OIoU7yI2mDo3GIqZrr82_8pfZqoF37gt5AmCoH0aIxoXSsh_9ibDM1Mdj9sGerYjIWHMB_6cbM6H_ns2y5TmEL7Z07d5B9TZ3_SKESSdzxWsdAkI6ZP82jMlbUi9nAqf_rwIR6wdHl20v7Dzjol_UY1gtHLTrsVHFJVT3vIKXjpdC1KUewqkHxrt3PY5rvExBcg94dlD-_YsdNLp6or-QgDnlZHSFLn45ltrGT2ZLDA.jpg",
-        "https://cdn4.telesco.pe/file/SmzRFM1D4gMusQY0ZA_EhAwF0pxSakBZJNQzuME9nwYb-y6sWLacjgU8-Zp29asFBifq4NKpbrHSPkFQPcFYR78s4ouPO2zmY6isZxpaXqNJEidMy0Zm9GFedVS9ycefm8EBVTjttrKYXD5Rpo2IKB9bzK7I402id1rb0P2hpmt_9wuIJl81_4bb2WY1aETgzewayMWOtnn2Q681Fmg4ITEfSYc3GOMnCzTFuAWKz2_rBrgn6pkeQ9YctVQM3E5sg8WkyZURI_A0sKLnIVTUocFaVgtnfv7l8xggMjjKpHatI4mLpT58aaVJ4FCNJ0ggcKJeoAnRFCOrZsVpl4C9fA.jpg",
-        "https://cdn4.telesco.pe/file/e5cgz35ejby8T3bJyNh5E9EMtN211BFAaDwlTKlTEKBih_cZ0OrGaAhj7Y6llKy-x4bw8rEe7ztBPuOWLm-RxmKe2QX9y22p2N-U32sz9GzEd0y8NYeIUgg-3fqP9ZLl0aiwjmT4ZvT9Ix--MZpbxt3hZfoTBFOVhplDlXztsC5jpu5x17q6Rrna3myvEpQddyp921fUEq7-xfDk-mC1F4volTa1qsQhGKqnTlnJ5adQ0Y2DQs7iDbdDGAw782yBy-kEmkRjDhUQ328zwl9b_fTXQEIHSQ-XljLSSv6lwdgNwbk3WRy0VNfOfZ9WZQQL23A4tCQyoP36xaKHAx4p8A.jpg"
+        "https://cdn4.telesco.pe/file/p2wYZ6WjKptbl646uBUp7BsqNzS1bkIjCFqdpaQ2kr6x3Z7toO1g2egk6VpSC0ZiQmV2O7K7i8weEoj_7gugEBaYLLji3r2BcR_dq26etsbImFoCjodInLa9yizB8bymwteU6rzc-6d0dk98Sw3HFC_xV6TWEHlQqGEmxuVOITmA6EC92Q6CAAKLo-uWLPY1hEK4ib0lnfxuxtQFokMctc8gGUamfqpi1XWb6paPEhO_H-IRS4wMx87WdLsLiI_YbWPaETMHJLKbW7ZVfrEJ2QBJMwz_MYLYJwWl6-vJTpLsaRAF-aAbCB3CMuZPvY5U6zUcVb6Yf2z4S9ZkbbaKag.jpg",
+        "https://cdn4.telesco.pe/file/kC_kx51RBIunVsZrI3SAB9xwZKEetNVpbSRBABFrHPFN7mrU7r-oQdwwixSBIVill82GeUrKa2L7zW_yXDMQrB4E44dLhGCQ8wuv8uFLLJjgcF5IcPfbQXA6NN0NDhhx6JrKwRnCPcyyptH_BeK8yF0el12R2P4R-qln0Doj988JRymgRC6Wk3eFCeWwwjTcseJldtZxN15J3oIqmb8WD1ISN0wSjaEcle7zgVCE6kLjefIL6DT2MwmRM5giUfF3ZkNsga1IcaDpCZY_TEGtqyYdLlZgMdNvr1m9TRG664HO03USpeIOrOZRDEDDKY159tEohFmzFtBWgirVE2TIkg.jpg",
+        "https://cdn4.telesco.pe/file/Ys2FlTon5v5Eg3hnTvCTwtpLC3n_cK8F8GvG7tQXFwOCNGWIqjp9o_6thqde16vJU_3Ozf4dcs3MLlOshGN74W9U3cLANpQ7Um1YV-gs4BxZxvB_eD9HVES8BZc2VaT9-xbo1BZCRBgAJMw1PCXbcg5OcWPLhegV0iinG8xfbE82GY9-SOtnQU762k9fgrr8Q5Qg59AC9Po6lwZaZK1X89YXWuWhy88_HOk-6PURAFcvbB-WwyYBkqOnAbQFGdiKOBtbTgbUv8OGMbR15ivD5x73eoHkn7cybGK6j8LcFBc08GNbmVsbLpGRFRQiyMTl1BEQc9FYfQjZfDk7eomyvg.jpg"
       ],
       "video": false,
       "forwarded_url": "",
       "duplicate_keys": [
         "images:454c85c9f677a09e4d2f7687e8b226b616e9cf89bf55facc1a405051acc56011",
+        "images:5c89c2c2dd9b906e89614e50f9f6decb581881440beda2d90ebc71950ed2d628",
         "telegram:vsedlyamp/15547",
         "text:9d6fde50b2900b037fbf49e4f11e293d7970cb01c8ceb403ff010bd61cd58ab5"
       ],
@@ -1009,6 +1059,7 @@
       "duplicate_keys": [
         "images:a0376cd00b8bf8daccc9168035605eee4a1fee0110cf7ae49a96bc08771c0f38",
         "images:b7ca606930d0cc4733823e8e89c350caecbf06389377f4658bf4100980a52141",
+        "images:cc42629096b51918e95dd23d50bbbd531c9f2f95ebcf328d02ea41543133bdb5",
         "images:d450bad33f2c2ba6c48590791819a83731a9d02060c4303c37194b246842167c",
         "images:de8a2788663b27c1651f4450c784daea6891b7aa05869a7b74a5d33e09d0d808",
         "telegram:bespwb/10355",
@@ -2114,8 +2165,8 @@
         "text:5fb619d7094af1ce5248212b9001045611dc24e8b5851b1e730a271cfdeee423"
       ],
       "videos": [
-        "https://cdn4.telesco.pe/file/99bc092385.mp4?token=kmch6zVAbWpogQ9h4vttbGyL2qi0uYNwob9DDHibLsYjPj4XhQd6F9jFsIwJ80kwLCqg37-Us3Ncqv-bvsuXU75mpOD_z-62Ld2aMtGkZg8fenDbNZ6Pse9xHA7VgTIZ6pZVMBkYyJG0026GCGc4jFjSZt_Eoju-EREVcFjr1iGPHwXOfr4_F-RwZO2XPPcR68uD11nfUM6fA73177lARrPlXviqOhm4dMnax6nyDduyy69QwjN36yGxbYXEDo_8zcmX_uqlYHzFgsxu4lAGydXODV57rkoFq5ZP1v1OrB_aPvDrFoNw-BDDlFUD_9DDi0N5CrKw_u3bms1qPeEulg",
-        "https://cdn4.telesco.pe/file/99bc092385.mp4?token=kmch6zVAbWpogQ9h4vttbGyL2qi0uYNwob9DDHibLsYjPj4XhQd6F9jFsIwJ80kwLCqg37-Us3Ncqv-bvsuXU75mpOD_z-62Ld2aMtGkZg8fenDbNZ6Pse9xHA7VgTIZ6pZVMBkYyJG0026GCGc4jFjSZt_Eoju-EREVcFjr1iGPHwXOfr4_F-RwZO2XPPcR68uD11nfUM6fA73177lARrPlXviqOhm4dMnax6nyDduyy69QwjN36yGxbYXEDo_8zcmX_uqlYHzFgsxu4lAGydXODV57rkoFq5ZP1v1OrB_aPvDrFoNw-BDDlFUD_9DDi0N5CrKw_u3bms1qPeEulg"
+        "https://cdn4.telesco.pe/file/99bc092385.mp4?token=f1NoNxpOXy1wJoZ1llg2uchehGcvZLO6_BaJmnaLM4nOZTPV03_PT8XPxkQAh2vmKeeAx0WM4V8FizS7rz2uL77r9VriyFaISuwd2p6chWDeSAklXApFs3EHLvxXvAWBJFIJ_ebTC-a-aUEVED7uxJK2e6P5Lfii8-uRNXoG9ksozLkCQwxk1s-2GERwClAiMutNXK4FISQfzdNp_11iZN2GeFugun0XFicw7azIf-zLaZeLQqr7xZQoomQlPlE6WhsYR3I-EszQ9WTFtSWT0yN4nbdsbwJCJ7cpMfcproYtgjYXSQKAxupBhJU5hMo6KEGAJB21btSZON9-VaTR6w",
+        "https://cdn4.telesco.pe/file/99bc092385.mp4?token=f1NoNxpOXy1wJoZ1llg2uchehGcvZLO6_BaJmnaLM4nOZTPV03_PT8XPxkQAh2vmKeeAx0WM4V8FizS7rz2uL77r9VriyFaISuwd2p6chWDeSAklXApFs3EHLvxXvAWBJFIJ_ebTC-a-aUEVED7uxJK2e6P5Lfii8-uRNXoG9ksozLkCQwxk1s-2GERwClAiMutNXK4FISQfzdNp_11iZN2GeFugun0XFicw7azIf-zLaZeLQqr7xZQoomQlPlE6WhsYR3I-EszQ9WTFtSWT0yN4nbdsbwJCJ7cpMfcproYtgjYXSQKAxupBhJU5hMo6KEGAJB21btSZON9-VaTR6w"
       ]
     },
     {
@@ -2128,7 +2179,7 @@
       "content": "За что я всё-таки люблю праздники\n\nКак предприниматель я не очень люблю длинные выходные. \nВ бизнесе просадка, и половина разговоров заканчивается фразой «давайте уже после праздников».\n\nНо сегодня я выключил оба будильника: на 7:00 и на 7:10. \nИ вспомнил, как когда-то мечтал уйти в своё дело, чтобы не вставать рано утром и не ехать час на работу.\n\nВ своё дело я ушёл. \nА потом дочка пошла в первый класс, и будильник вернулся. \nТолько теперь он называется «В школу» 😄\n\nЗато ближайшие пару недель можно просыпаться, когда выспался. \nВот за это я праздники и люблю.\n\nА вы уже выключили будильники?\nНа праздники или на всю жизнь?)",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/ZiUlsfmIPR-Yy_tcmsJbDX9C-Bf4N5FyEj4olsJ8mTK2bM7Vud9ZHmBnUDPQKAbpQbkYCfUKQnu6ytEOz2-u3rS-_gSIyktpx7X6jp6kewj7BHQNqw9X4HLazlJ1op7Pf8FXnXXJVg1W-QXumUrEsHWxJpe1fuJK77UjTW9d0tnp40s1-d32Bxk40LD1bl5XLh4YrWoK-LaCDq6jlysuokLJz8Kjk1l_PfO6flARC93V1xNAAOUIeYiFQdfpov5NUM-UIuL4YhnO9NI8LDSqh0LcU3cjDoZpERNj92I1SkJhnYKEfiJj73MkIf6z29HfayeRpVCxMA2ckrPOjgUfLQ.jpg"
+        "https://cdn4.telesco.pe/file/RyuguJHdkFE7_QtPZE-4DIKzmiwgdshKeOC7lGignpcgFDEhI1X8D1TiQG-jjKJthbqkDYgEl3ce2nUYL1MTQ0Yox__3lKDrqqHXoEDLJ05dd4SkMyZ9ReYH8Vc1enSiDE9SeIkz7GfMlaM83diffmGkIAbdZ0kLzcUzFvk0cE96LL5Ug3N8ywcqgwJEipfVAnhSLchiHPX2S5KRyOfrS0yRSer2z__2G-3RG_yjvmGlR5XhIbzRfBX1eZRU6f6YmprbEsC_Y3xeiB3eJopsJOZbqXb876XW9_uiW5QCX2LZUcmTbbcbR8HgUmp3TYGjbVHWeaLDNVFMmMo1BQcY6Q.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -2137,6 +2188,7 @@
       ],
       "duplicate_keys": [
         "images:09f457d60c8d571ed63de3c3cd77d04bfbb20e37184cfcb1599dd1ef70a2867d",
+        "images:bcffe2148494573e9fbaafaaab440bd08085efcbbac4c3a767279b4ed19abc9e",
         "images:ff93f2b6f9b4d520e266171fee0253c15debeec17d10321ac5471795d70e12d6",
         "telegram:avitolog_gorbachev/2913",
         "text:37720709e5ade23c3d3130198596c5bae8151624426a30dfd6cbc68e1309a89b"
@@ -3579,8 +3631,8 @@
         "text:8d194583e27e3b6d0a336dbee3544091f3d93b072cfaf4328dde6fd1ca758e58"
       ],
       "videos": [
-        "https://cdn4.telesco.pe/file/e6dfc968ee.mp4?token=Jz_JCaaBwquUcoyPdfZjH0qhkUWN2Rp2w3XebP-Dgw3maMyIwdCcnROuu8HX7c1NVIN1uf6z9MefjidMCLP9vpobtc96ApyNwe8NMUXY_HavFxBOwzJkmumYI1xKai_c9XmnGpufYDt6t_JvScNJcl29-p-aP910Yq0zt7kg7zuA07pKc1vOjhDfrnT4bn2dqRutsGj12q9vAVCBcc_TtZQbIYKw6CaU8WF9YdNsw3MvbnTx19IZptuRdqs88C_cWntyikFW_rXgIHUyA3sC4kSxCsG4fLYKZAvPsXMiWy73R3OqbaC9tz5Z1ZG-ZrfE3OI_3LxqWXmo7IfzVpzdzg",
-        "https://cdn4.telesco.pe/file/e6dfc968ee.mp4?token=Jz_JCaaBwquUcoyPdfZjH0qhkUWN2Rp2w3XebP-Dgw3maMyIwdCcnROuu8HX7c1NVIN1uf6z9MefjidMCLP9vpobtc96ApyNwe8NMUXY_HavFxBOwzJkmumYI1xKai_c9XmnGpufYDt6t_JvScNJcl29-p-aP910Yq0zt7kg7zuA07pKc1vOjhDfrnT4bn2dqRutsGj12q9vAVCBcc_TtZQbIYKw6CaU8WF9YdNsw3MvbnTx19IZptuRdqs88C_cWntyikFW_rXgIHUyA3sC4kSxCsG4fLYKZAvPsXMiWy73R3OqbaC9tz5Z1ZG-ZrfE3OI_3LxqWXmo7IfzVpzdzg"
+        "https://cdn4.telesco.pe/file/e6dfc968ee.mp4?token=NIR1xEoPar25p27gLiL5aCdLgd8KaTO3VlsZookTOAHH9qTKy8-qbgYrdma-XUZgupzk-reo1FHUSC2RDDiUnFx6055-5m_ds0qAdBUi5M0WP0eFbblPSS9wQxUJTSZcRF-xw1BVfkeG2l82ma-ot8-kDpgBG2Z_icEeF71-UlxCgU1Jz-LC5ZNzC7ccGiHh3RQb2hhVC0cnVCQh6TZ4MtWN0q3fSaip16CIoGSpArJF7S2g-GSPk48Bdrgfn8em-pfaiVpwb71GCg1ujCQ6lwsbv_7nEmjGQoM2a7a3eUhUfFAGkS67dOI3jtXBAJEbfHJNyo108EQW2vrTYbbONw",
+        "https://cdn4.telesco.pe/file/e6dfc968ee.mp4?token=NIR1xEoPar25p27gLiL5aCdLgd8KaTO3VlsZookTOAHH9qTKy8-qbgYrdma-XUZgupzk-reo1FHUSC2RDDiUnFx6055-5m_ds0qAdBUi5M0WP0eFbblPSS9wQxUJTSZcRF-xw1BVfkeG2l82ma-ot8-kDpgBG2Z_icEeF71-UlxCgU1Jz-LC5ZNzC7ccGiHh3RQb2hhVC0cnVCQh6TZ4MtWN0q3fSaip16CIoGSpArJF7S2g-GSPk48Bdrgfn8em-pfaiVpwb71GCg1ujCQ6lwsbv_7nEmjGQoM2a7a3eUhUfFAGkS67dOI3jtXBAJEbfHJNyo108EQW2vrTYbbONw"
       ]
     },
     {
@@ -3655,8 +3707,8 @@
         "text:23408e1ad850787702d436efd26234e8ad9f700a43380dc0ca146b03d929183e"
       ],
       "videos": [
-        "https://cdn4.telesco.pe/file/2d6764b997.mp4?token=nEE3OdQoxTknZQmOXVVgOd_m5m5_ZomoRk0K92wr8KFSVEHAeH189inMFG1MeKOAjPL4mJgkOp2vC8KGwjJBP8zp5MAv4oYAgZe-Vr0GjIl5wFBBcWjIXo3lYRWuPD45WE53ObMdahX5KH6ZS5Dgt1QUd9pDwOjblwXMh_pP3v6SB-o6WxE2ttTNqahSW0LuRVAXaKmLPC9qsDP7Hz2PkN1zPzrkKpna_5efB5mz6WwDgSdEFNmIQ_upBFpchqjXRxV8Pi0Ml_2pW2DCr43xMDiJNkj5Hl0HIVbE7F4NVQlJhZLlIzXzOKpJWO2IIQD0m0xzMpaKsWzPJ3OoUlGCQg",
-        "https://cdn4.telesco.pe/file/2d6764b997.mp4?token=nEE3OdQoxTknZQmOXVVgOd_m5m5_ZomoRk0K92wr8KFSVEHAeH189inMFG1MeKOAjPL4mJgkOp2vC8KGwjJBP8zp5MAv4oYAgZe-Vr0GjIl5wFBBcWjIXo3lYRWuPD45WE53ObMdahX5KH6ZS5Dgt1QUd9pDwOjblwXMh_pP3v6SB-o6WxE2ttTNqahSW0LuRVAXaKmLPC9qsDP7Hz2PkN1zPzrkKpna_5efB5mz6WwDgSdEFNmIQ_upBFpchqjXRxV8Pi0Ml_2pW2DCr43xMDiJNkj5Hl0HIVbE7F4NVQlJhZLlIzXzOKpJWO2IIQD0m0xzMpaKsWzPJ3OoUlGCQg"
+        "https://cdn4.telesco.pe/file/2d6764b997.mp4?token=rxYsdrOxJwS2JH2Hf2br1akdxZO3Wo3Rnchw6UtCDd3Svtf5n0lsZdKN5pdH91q54rygc2m3gYxYvhyddJZX3nkM7CrAFbsKXU3isxG578amyLNEqkelTPiy47wmR80JAYlimPv653WrMazuhm7T0EM-d9R1yNDjoYcMFBGvc46eCJprzwi2kgdmpWP-u6NY5D6Ek1lXrmff2PXJBOkhRuPvzipIwJutHJSvlnKIoX3JgAfdEznBsdapdwHHCkhGTUFq-thAYwToYnhoWahdTCxJE-GHWAY4O_figTgyBjVkWw6TM-zLB7qQxpWLeYfX8Di3JxSBnkYBngYqmUuyvw",
+        "https://cdn4.telesco.pe/file/2d6764b997.mp4?token=rxYsdrOxJwS2JH2Hf2br1akdxZO3Wo3Rnchw6UtCDd3Svtf5n0lsZdKN5pdH91q54rygc2m3gYxYvhyddJZX3nkM7CrAFbsKXU3isxG578amyLNEqkelTPiy47wmR80JAYlimPv653WrMazuhm7T0EM-d9R1yNDjoYcMFBGvc46eCJprzwi2kgdmpWP-u6NY5D6Ek1lXrmff2PXJBOkhRuPvzipIwJutHJSvlnKIoX3JgAfdEznBsdapdwHHCkhGTUFq-thAYwToYnhoWahdTCxJE-GHWAY4O_figTgyBjVkWw6TM-zLB7qQxpWLeYfX8Di3JxSBnkYBngYqmUuyvw"
       ]
     },
     {
@@ -5015,8 +5067,8 @@
         "telegram:podslushano_pvz/4238"
       ],
       "videos": [
-        "https://cdn4.telesco.pe/file/2640530e7b.mp4?token=Kw9Am-p7sfi2snVPkbWi2VIbf-mIfAsicjs_stPC9R_PhriK1ngf1uBLh6tq3Vu80A9ayFebdO2ZI4-O0hUAea5reIddLI7O4uAre3ikKe79WaCuP6lTjdKUudZGtcnMi5P4Wb_2Cp4crHotfeMLIOXujqFYGoKeZ-gmE3_ex0fZm4u_1LcN_n0aQfLk_dz8WnVNKuK9AUEw_lYUo-YgHQlNbZeECNlt11MvdbC1SopG3JMMH5QBqm30ae-QxCdIJDjMTqLGe5o1ZI7mr9uvqSDGt3DUpe1qSLSECeLLy_OGZkz7ulzpqH2z11CKBw0zTRSHxzwOd_h5gIBPnUjVOg",
-        "https://cdn4.telesco.pe/file/2640530e7b.mp4?token=Kw9Am-p7sfi2snVPkbWi2VIbf-mIfAsicjs_stPC9R_PhriK1ngf1uBLh6tq3Vu80A9ayFebdO2ZI4-O0hUAea5reIddLI7O4uAre3ikKe79WaCuP6lTjdKUudZGtcnMi5P4Wb_2Cp4crHotfeMLIOXujqFYGoKeZ-gmE3_ex0fZm4u_1LcN_n0aQfLk_dz8WnVNKuK9AUEw_lYUo-YgHQlNbZeECNlt11MvdbC1SopG3JMMH5QBqm30ae-QxCdIJDjMTqLGe5o1ZI7mr9uvqSDGt3DUpe1qSLSECeLLy_OGZkz7ulzpqH2z11CKBw0zTRSHxzwOd_h5gIBPnUjVOg"
+        "https://cdn4.telesco.pe/file/2640530e7b.mp4?token=U12huEUe63IJD-1K1jCbA_zIjjpV91Fohaldp1jbJhmchn7SsTYiDiXZrbGjsVMronV1r7Nv7X3uMouMa95GysKpswUsrmr-z_V3LSza8gSgT7pcDMkxRf6TBwMrvjotedy_0xhMmFJnonFfBmWc1a_y02o2DnOeUYfvqBkJUxA8hYciUoGafhRbexXLh8hfrf-LPobf2SiyVwuZbgMp-iyGahm5hSAPtzPYI8jYHmij0Bx2LuLjW5j0XG8-FTMl0QfCZjg53D3URkI0yCmKL9gzC-w4hbCbmxN69KTCyYNtZEXNDVc3E_VZb6Hr5iYM7-rYK9s55jCQfonP8n8PxQ",
+        "https://cdn4.telesco.pe/file/2640530e7b.mp4?token=U12huEUe63IJD-1K1jCbA_zIjjpV91Fohaldp1jbJhmchn7SsTYiDiXZrbGjsVMronV1r7Nv7X3uMouMa95GysKpswUsrmr-z_V3LSza8gSgT7pcDMkxRf6TBwMrvjotedy_0xhMmFJnonFfBmWc1a_y02o2DnOeUYfvqBkJUxA8hYciUoGafhRbexXLh8hfrf-LPobf2SiyVwuZbgMp-iyGahm5hSAPtzPYI8jYHmij0Bx2LuLjW5j0XG8-FTMl0QfCZjg53D3URkI0yCmKL9gzC-w4hbCbmxN69KTCyYNtZEXNDVc3E_VZb6Hr5iYM7-rYK9s55jCQfonP8n8PxQ"
       ]
     },
     {
@@ -6538,7 +6590,7 @@
         "text:5897d87bb6a27e775900b81eace750bb3f7faa1f55cd04c6b036965a42a329a5"
       ],
       "videos": [
-        "https://cdn4.telesco.pe/file/d19d87a524.mp4?token=kLjdOGUAUCa12UHQy-88CgQXf9oqR2kMVRSWDlL4dr95iRgMYrK9vv22dn4GzWEp7V9g06oeNNAAHOp6EOlJff8JnZ6Qd96AFPj0ErPjWkFSEKGSGCSBZdjuWltDgHp75lE9AxYMlwRmSfO4xCTxcH4QrrwmdlFeqCAnxdVYKbxy5MSau7eVWUmh7OxEpEZ-kWCrg6K7OvCzWh82vJAfU5YubkTYe-dzNIl1LsBhv__DPQCaNb8sbx_NI2XB56du-vn8GXNT4n_NsTcIAJtxZL6XKRwcn0EZ87FYG7P4WtQBN1cMxjHBrB8mGemNCFolxjhHkPfMgchUOKbCnxs2Ag"
+        "https://cdn4.telesco.pe/file/d19d87a524.mp4?token=G1o1449GgCnpK9q7-SH6YXPzc_XWkkDpghX2ZZt2o1MxOqcqa1gVgQVolwq9-6_K-OTmB6l-GRED9wBEAbrCLrUsOUyEllU200X91CEu1CJCtwJH9SM_u9_xGOifKrwx81981dQifKxWY0VzYvS8JV3z_Ly-h73Qsj5gmtBZloXpKo1VKoaPrJFzmPN-00tdp5KJ6Dy5f-yp3tzUUrWMzmSKQhUJ-tA7JUZADXsJwsfIRFzR-N3tGJfFLy7ND5khI0XK8wa7oP3ifVytRyCZ8jbrslNPFoycW5o5M-wEPENk5UXKdPT1IB9M9t5asPH7YhZwX8SqQ3uCIrGLprK54g"
       ]
     },
     {
@@ -6865,6 +6917,7 @@
       "duplicate_keys": [
         "images:01331c877863e03031d991802facf1ab60be61b279d43eab1df33cbafd83c9bf",
         "images:05a1760cf74ae085b5c955af94e08e5a558dabc468d81ec0f03db8e44ba3e7d2",
+        "images:2ee3bf0fc817f97cbca19eacf4c2a769d019619eae1835e867cd6cfa798a5895",
         "images:3aef82298aea8364fb81d242a283df10fd0d1b2e80641726bff6a983a9e723c1",
         "images:419e9f056dad57d59dacfc38fb253be7d9492816a262d4b28f35c3ab4f6976ac",
         "images:4abf4cd726c76d1ee06739cc431794e19f9ad0706e5f61032f84f7d5bf8542ca",
@@ -7975,8 +8028,8 @@
         "text:07e3096fa76ec227204387bf345773b95c57396b35c4f2d3d7fc456c4d773cff"
       ],
       "videos": [
-        "https://cdn4.telesco.pe/file/7246e8319d.mp4?token=pYxg3zyQYxUziuyL6aHdzoKTqTVe3E2Gt49LKY-x8J8iJ9cQk0rhaKCZ69XYPyg80Svq5yPVIhxMxKCYnK2AGSeUpesUidht0SGqvrp-KERZ8_wluE2vpDXB8trLSo-T8ybK6LW3jFhmYNJRYFefu9XldtZ2s5wUIucgliLU3VrQa_cpWcAbnLZg-DnWqT3K4YabnUWrtAKrJTUyq0oCUmjM7pLSIBOMC-EIr6ulyn2oEh1fPI-LtEY4e90JvQqxO4jPFfc2W67Vp0mlWJ3CqyAIlXzoLNS3TFrneV8Fi2khLYRRcFaoXExh6Iw5QZ0ScAyFiR38T3cge12jkZB5SA",
-        "https://cdn4.telesco.pe/file/7246e8319d.mp4?token=pYxg3zyQYxUziuyL6aHdzoKTqTVe3E2Gt49LKY-x8J8iJ9cQk0rhaKCZ69XYPyg80Svq5yPVIhxMxKCYnK2AGSeUpesUidht0SGqvrp-KERZ8_wluE2vpDXB8trLSo-T8ybK6LW3jFhmYNJRYFefu9XldtZ2s5wUIucgliLU3VrQa_cpWcAbnLZg-DnWqT3K4YabnUWrtAKrJTUyq0oCUmjM7pLSIBOMC-EIr6ulyn2oEh1fPI-LtEY4e90JvQqxO4jPFfc2W67Vp0mlWJ3CqyAIlXzoLNS3TFrneV8Fi2khLYRRcFaoXExh6Iw5QZ0ScAyFiR38T3cge12jkZB5SA"
+        "https://cdn4.telesco.pe/file/7246e8319d.mp4?token=DqQ3lPWS66KQwFFWkL7x6kAaksDLQ4sBxhGaPwPFIX2_mbifAz4pB1tNcCMtEdg2wlCDIKQkSqHED8X3qrBIPZanAL4BCCOyTPlMmGVkaaqTocbvWxtdjuhUv0aB9JAZGtzUykV9ad4qGGfHtgubhAg04wOTV5xnPIiVFMiDDyzaUyzOnKMIQR98DYsGyjfv7IAYbmj5Q-pbndzehCx3DCmcczDCBeNGojB77y9YMqUtHtXtd8EUjm0G6kmAqNgAZlkBLnYQHhR33Uk62XLw8mMZsVfq9KJFX5KAHjkwdbyQJyV1Npz2lUwWrtbyT10odrXEIu0giE0qwFQuMkSd0A",
+        "https://cdn4.telesco.pe/file/7246e8319d.mp4?token=DqQ3lPWS66KQwFFWkL7x6kAaksDLQ4sBxhGaPwPFIX2_mbifAz4pB1tNcCMtEdg2wlCDIKQkSqHED8X3qrBIPZanAL4BCCOyTPlMmGVkaaqTocbvWxtdjuhUv0aB9JAZGtzUykV9ad4qGGfHtgubhAg04wOTV5xnPIiVFMiDDyzaUyzOnKMIQR98DYsGyjfv7IAYbmj5Q-pbndzehCx3DCmcczDCBeNGojB77y9YMqUtHtXtd8EUjm0G6kmAqNgAZlkBLnYQHhR33Uk62XLw8mMZsVfq9KJFX5KAHjkwdbyQJyV1Npz2lUwWrtbyT10odrXEIu0giE0qwFQuMkSd0A"
       ]
     },
     {
@@ -10622,7 +10675,7 @@
       "content": "🔵 Ozon тестирует снижение комиссий для небольших продавцов\n\nOzon начал тестировать «Стартовый тариф» с комиссией не выше 15% для продавцов с оборотом до 2 млн рублей за три месяца. Для предпринимателей, чьи товары представлены на региональных витринах «Сделано в России», порог увеличен до 4 млн рублей.\n\nНовый тариф распространяется на все модели работы: FBO, FBO Fresh, FBS и realFBS. Он действует во всех товарных категориях, где стандартная комиссия превышает 15%. Пока доступ к нему открыли ограниченной группе продавцов.\n\nПодключить тариф можно через специальный баннер в разделе «Финансы» → «Баланс». После принятия условий он начнёт действовать со следующего дня в 00:00 по московскому времени. В этом же разделе продавцы смогут отказаться от тарифа.\n\nСнижение комиссии не обязательно увеличит доход селлера. В примере Ozon при уменьшении комиссии с 52% до 15% предельная цена товара сокращается с 1 000 до 565 рублей. При этом цена для покупателя остаётся прежней (500 рублей), как и доход продавца до вычета прочих расходов (480 рублей).\n\nТакой результат объясняется одновременным пересчётом предельной цены и изменением возможностей предоставления скидок за счёт маркетплейса. При этом расходы на логистику, хранение, возвраты и продвижение продолжают учитываться отдельно.\n\nКак вы оцениваете новый тариф Ozon: действительно ли он поможет небольшим продавцам сократить расходы или снижение комиссии компенсируется другими изменениями условий? Делитесь мнением в комментариях.\n#OZONews",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/h0fYNfCQLcx7CT11bq009UdqxCALDGryhmPC0XjtuRmiz7yphaWVSTCdZc-I6QMAwvatvH9FCK6cIeTzL0Fg-ADaeFI5Q1nP8wOB3h3BgC6qVy3a1tSlyD9rFknrsSwz_RWz1pEMyp1eNYME-ae-WOXbyWZgvF_POoa3kJ6o6mPCGl9GFuRzqA-SBvPbXCprzXOP66tKlxbPvxdTZBBb7p67nMM4tP1j1_4oUsxgA1sRUsYbDUWvjZYbXQ9xujWWi6N3pjxxguJOwHc6uMVv00jR75XiZYxbGeVeAzw2WrzKMgJx4-TgoRvAEPZoYZQn02BsjUbUhHQsReR-FEVHxA.jpg"
+        "https://cdn4.telesco.pe/file/CiI7Ku9Bb6m0ye0BhPZEAEgmtmmHvbmi2Ngbi6DBCqXjbOjce08o_6-EoRlBctHmhgiNKiFJkVTCMox0bJNYfzeYf9l7OSF9qxhmu4K99ro6kvbXYSpymZvklM67WU3_1dmt9TXOsozzezcvAjiOUWo2VVqXulw4v6J2GdN1pWzy9TuHFkiDRniVAw7FzwtEgnNsFCmu_p7BbDiWuurTMPGYcj7jY6UFUk5fyuTWvQNlF4BPKuCLzLHs1W-CDi0PqBF_qJWe_Z9mTE3b6QveNp063dpunnzWepLAk_4kg2kAeV7rQ4zvze0rWPMMsqJjdMlHxOQ60ZJtvFvahFDpMg.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -10633,6 +10686,7 @@
         "images:7c59b9858fca62dd27f50af8cae53949784de88aa13c68b23b730cd8c21ce035",
         "images:8361a68c25a73acb4931637b5d69708acb6dc534a1be51ee6701131efa626fc6",
         "images:a0554dc6552d8e47fc929101b8757ba23b52775a6e4713a1550988daa2433c79",
+        "images:a4cde66e1ccf4518bd565f7247190208bce928324ec4838862f40618baa91280",
         "images:a9059dfd3ec399866c4b8e5ca022b9876a41e51daff9c0a21b2ad35005d265d6",
         "images:ca7615660d1929db991a5eb9f7c1f90be771bb8c57dc658c555a2931f9ee24bc",
         "images:e3be07e18db21b4b90be3220e3899dfa762721873e7f5533adeef793b729a63f",
@@ -10717,7 +10771,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/eqkZXB3ndy5eB2TJu5J3Jgrvj9AvzGUySY1VmT6oZDxCin5Fuca_bN0doxnUxsJTl6bKgcBq9wh08GNNmzh3EifY0xH4PTLwOhoOM-J1_CpTAGErJFyMGNxXRlIaCV9wyt3Ts1MnDhT9WmsFtRsXej7NVpYz7h1tDmfqTkNBaj4Y8PPCn0RiHyO7juPUUGpxQotD6k7izQoeADe4dF0HuLUQdBHqAXIGK12FUTGS1gtwQfJy4dJo5v3XgnDCmlnPKOH8QVO0aXz1In-AYW5BVPSAukUV0zOzIBBpxnFKRdDW9i6IO20L3VjlxGkhGui9ZaWBgyx4GFfeJvM1nx14cg.jpg"
+        "https://cdn4.telesco.pe/file/vB8AiDdFxLJIaOOl7g1V--FAy43cROmLgIqRniBe3i_eLgontH-yUgBoFU4e5Du4SeGsIEPVLJ8-kZ0F8F0ED3zauFpghGLlAyDH5yWSW7OCalddoV9jG-vjKPg_lJPAtUQsateiQMvjiT5mMOK8tDRZWYRiMMfl4Obst3b0fg2ALD6UYF_yeEnixBquJ8LqOXJpjd5hik2m_60FR3j23haRJejweXz2uqHc3xJhRfTZdfFZKO4dr4_akvI50uXRQVokJwfxa0wDzaz5bXfEknB28y8oV3aedJakChnpmkjS7xLtZQc7lBr6Io92rqYY2Gj0ioSolg2sXv_Jg4_KoA.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -10734,6 +10788,7 @@
         "images:da62fb8e89d5bcfe8814725cac20209390e570b401274e9cf031297c05d5bbcb",
         "images:f35d414d3443f631463639fd9a0dc77f3063cbae55814cadc2394a9710973ded",
         "images:f57b4db35f618cdf527de6463af2f87f070a9276ffe56a8e830b84848223e9de",
+        "images:f6f37d9685dd08a854e105eb03323f9ea96a967fbea69fbb658c758276af67a3",
         "telegram:wb_russia/3031",
         "text:d8047986e0e90b696ca24e99fb19cc0376d61b22e39ab503ecbd81a0be9259b7"
       ],
@@ -13631,7 +13686,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/VL7psqSOi0J6fHOq3HkzKi3F3U3goktHaCh7C4gG-59R1AxOA7ojiTHcC19Uve0KB70-isotJZm7ehGjWz3Clckb66_Vtt0do9JZtP01rQ0-NBVuaEUl-XcppIyMGjasg3IGFRnHJ-OFpUynNx4t3am9tE1PZj2k5LJ7PQ7B3De5qIUQSbi6Ia7ojjI9wsJLqZP5daD37490r5c4_7nScazsp5A99D44P4CV0C5tq66dnNmOVTPhtxwkKRbU6sfL4l46kPxRwhlo28izJIB0i9anr9iA7PSDnHE_WgvOYvDrO8w8obIJFRKMh9YOg81nQ2ITvXCO_MX6SC0KOQx9GQ.jpg"
+        "https://cdn4.telesco.pe/file/CZmHIedOy9B2XCN7tK45f4VPMvIm_2KUU1kesKKtIqpLfvRy6xuzCg9oxwPY4Sg4JBm-P_pT6OdSOF4jI6WlLdTFogiJ1Van9Q15A6100ZX7Nxu7VNRAgzZsyznPAlEUGU4_KJ8ZB03NASJpV3FgaA1df1cvXJxb-iM5__AcYeYA7RKIVO9sXGlclT5jV9EmRUrEauaoMu-bYf3hZ_afsRF85qCbmDy9ijWeh1uiQIcZjPuwXM_PYfsOPrgo_r_632QgrRlNmkYL0LFooQ1sLwIiX_65xFR8HoSJAJ4c4_ojAMDcO7eYm_dN-aW1IMg7Th2vkXRPAh7CaUWBkrOjng.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -13647,6 +13702,7 @@
         "images:a7320dbe699a59a12ec09a4b63c3880f5c42d81209d3323d3b62b21c3941f2e7",
         "images:b26bd6250540a3ebd923571cefec97f85fdac8279c0fb953dc96bc0def0d03da",
         "images:ce321e11c050da347c0adc426e0e02f617dbd8c2e0f2948e550b22c8192f863a",
+        "images:f7ccaad5c465a84eef7c6408aefd9c9ec25b0363ef15ba18c68098b3f6854966",
         "telegram:seo_for_wb/1634",
         "text:dcb3c1e3c7cc98b980dc432318040d1fe8fd67a3bb0299d617e340c6865b7a72"
       ],
@@ -15544,7 +15600,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/RCHHFsCHMUXWd1qjZRubhxhddhFT6G1Ra6pVQTNo74dEdJ79hfFuXe70GBi6ex5hl7psbGkpGmua5-ugP_QC1aTi5DYY29bffq1Shcot_lwZeVm3rA2G-wK-fC738hco_HqF2DymNUtEpxg0SJBfbqkNhswMmXL2t5NM5lNo20gbrpadd5Bc-6y7EKF0lAiDZdLwOdqqlorgGIMYoy3TpQy2xrf_kC1UMEyeVncX7EtOiEdryiG7So7ic3RehD9ylMu4_hoZv2fFJPSjGrSdC7yoLAIptoP-xuYcmYAmimltdqle_QguCujAn256JYHkyewFCrWDChXmp5jlCBXkaw.jpg"
+        "https://cdn4.telesco.pe/file/Wp0bu1nWvWE9DPJPvWlCVwrsHrwDm-HnjYteogw92BsfQCHVU9o1FM8TsyyVyp42mmSs3YqJGmSV03BymixzR_MwN0Xpf3EuOkta3SdpzTiqzxxRv47RS2Jzo9XGUDrvZcVA_BlsrFTeZ_-9VPM4yzcT8p87rqLVQb2W1lncjfjZa7rW47ILvRrZg0HpVlWGldkeKbfmk_rnTmb1X-vz4Z1XbhIY-18NR3B0NkPXL-pIRpo3ODNAxHSFwRua79fSM6WlFhApRu7RjKi2qt2anQpXvDfaz0VgPGuyxNppy9MBWKMpsFAlx5wCQhJLeROUdlj9bvvpPWaL4MEengKFWg.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -15562,6 +15618,7 @@
         "images:6f8a095b62a15e7bd0a752aa7c31a794d541de6b329d2661d8cba8abe1120d70",
         "images:71cfa06dbe75464d41419f5e7cffeeea8da603006139ca501adfc386fdafc37c",
         "images:80ec34501ba19a1c2f32f861aa8fba5282b369d18e8e84f53fae9239cfbf4093",
+        "images:a1239d624f3f65af1ffd67db3b9b3da96bae4d1253e0b285dab36148b8596fef",
         "images:b751b931ae537b8cf51b08085803fc09857274542d1afecd8852032264ebc3f7",
         "images:f0960bbbb2ee3a9dd1cbdcb6389cceae58381c71ec9eb0e7c4868c01b970003f",
         "telegram:avitolog_gorbachev/2897",
@@ -18701,7 +18758,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/RjnVbcruLBP-XYOQ944DnSpK9nyI57Qo-uoCLkdfRaiUcEXNTq9v9zdm5TDPnDZqO88f-xGClpZpuW7-pW4ydvKBH4UxJPrbA97W4yFCzmvLi9ssO_HEwm9WgzM9b-awuLYilzlzwjZhc9Ip1W58ob93UOPJzlN7yFJw6todc-EGdKht9h1tmHQLWepsN0tBg40R-YlXkffylz4VVRjcm9aDjwoh5xpgKMruG55wSleiNtNqeM6j27w9HY96IpxhFzfizLtnSmMv5UAVWDBUVw_QhXeRxXQXaykyBOEOuhh3KyDig4ho_DwJLM0eiGJ3fPOkmCQ_4FRf5vz7pko4DQ.jpg"
+        "https://cdn4.telesco.pe/file/dSpzH_yda20xva3ZiLvHOh9O_SyJD_zXkMPUyg3eeF1NlLmTqHQcv4VIl5_cG8CplUFTLEe4upO1GtRDPF6EsgBG6CmwzoDA3ih9-5yYNUEz37fNe9ZHZ4aJjUMVf_d54X-J8RCI_lMjwVZ1SExehUrsFTQsjOx5uoXCs16pGFTyjTdZeNkTjZeycvjhUS0URW3jR1V6pcA8YvuJCn9qQU48oxipog1r5lTWbBHvjdGFXgTVgK_Xtjyb3uwgJK_n_fDzbD6fMBTf9RfJ38tk_NMv0waxMFidZqnOvtCftQkF9aiIu7EkDGpilcbhQFoDBRNYOh3SWL-sXFnYw422nQ.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -18724,6 +18781,7 @@
         "images:ca5d4e836b0c7f79486a7033feaaefa37039dc24169df62676049eb7638f9e4a",
         "images:ce90189059a703789668ea658ffe3abf0fd3b9ddf4283e9f2d05489eb05fe3c0",
         "images:e11d41dcb68dd9f6d26fe08924df1665af10d3344456fb652dfa35e6a0ae009d",
+        "images:e849e0126a147bfdc2fc4e84aab77f8213d23d1e683183fbd72b07ee53abb015",
         "images:e872be79c9b5b3c4031b57d9451f5359f8436a2732db68b7030d39dcac408498",
         "telegram:apvzozonlearning/2481",
         "text:ccccf603b68619a9090c6bc7066eb0a1b2d59d53743e3681dd2529ab4709e1ef"
@@ -18936,8 +18994,8 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/pvkdw20zA4LHM8ML8zxftF7S6ZSCX8K3LcoQEnrgKGjFw4yWo8jfnfeHEpSoSJmZYxUu-hinowVpwetr3V9hRBrq624DBJSLyAjOrbJZl0C4K8bDc3JPHzaYCTss3KEDa9aXpGddVxUaSPIDsCrqR_BSbYgz2IVMPuS5bA3O9NHIPdqK8PS16Qi5uWz7zL5yTZ_L_WTtbmyfmecrT-53XkJDrJn7I4mhonkbhfLOAfYCI-M3EXA-mYuqzwmAC1NZ6aXWeWmBzRSUypwWuFn7HvhVU6TsylkisAcICHLfZbHPFyVDcbmSUtn4GGO6Ugao2J72dsBO5i_ZvlpvW2L15A.jpg",
-        "https://cdn4.telesco.pe/file/wAfXPByaYI8qLR6V1U6RNRjk-2qbE8W7yKXg5qtvVHnhZgAXObN2vw06IL_Azv879CXXkLGWqAnqNuzOzesaqmGNsiHNxj0lt8BIr9rZshCiprcCQl70UJBUpdOOEmej1ZA-Em0_RlWCdmFEDlurjd5T4q7htDk8mEMRiCS5NyIm5tjGTJ6V70zeqEHXDsmAWoeH_Ubtp1CIjebT0hj5lA5N0zFTIiO6-dIx8rg_t5AO3cak3skY_6V_oMhyfmb0TRMFHmVAY2dNMgSkxGKwot-HXZcEVDgLGCg0TXyrXZGDajiz2Jwhm6ayHkT1dfQuASDlYjJtXLcRAplU59ai-Q.jpg"
+        "https://cdn4.telesco.pe/file/oevIrzgvgobxGw3GWqgEMUCoVaY0j08XK6bDh0_cEFIziMHwkFv1COdKYKhsoA5ISZM8VbxvhPXldKz8hudCjWq3pNV5yjrNlnOMazS5RqAi2ZMGrW7wtA_NABfyvizRDjUB4GrfcvUHktdqmGzxDtDkVSOHSUD5YoETGiMkRo2gRULee3YAkMinON22LoaDaKR8QMzFUlkMDCJgM8RI1CfvjZdb3ySxZBYXqJYMHidKhUw0PE-eSfixar6heWsUukuzQo4ZpXPwP1C1K1fExgrzicrsUH4FQyLnR5EjNGa5zeaI1P1PskUFni2PP8BdU4PESQdIXLXufZ_K97xq7g.jpg",
+        "https://cdn4.telesco.pe/file/nkewdSwnoA9zmYiVLmqIYSxCGaqNlLM5GIzzw0GWIGfLlAyaImu80XRq3GW7_XgqHVD0z8SEhV3T1vkESPPKfVnYik25XtJ0zk4ZgK3_b7MZxH4gCIYBDKvsZ9dRQ77TR8MGz4EDtognCXHrENXLzCgCAVYkVq0kkqO4H96IdceRmhfYhOVVf5g2d54U-5usXC0evOaeAse-l8QpdusmUzW46UFSNk8OSxTStRHem3vEvs2WYcUj8Nbuqe3qDkcA7JElGFtHV2YjUYpN8sacOZmnawYET7Y3fpdqimberkvYNN6f3l3Aqa4UkxCnUoSUIeSY3V3KwFatR-C9xVqj1g.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -18951,6 +19009,7 @@
         "images:3763868529dd6fa7b47ed3be32bcef37643eb9698c7b55a6e2f2d3f25bf0e87f",
         "images:52436573683faae1419e68e9d2677b5e02a3d4fc2a5df1e4352dae9c1e98b286",
         "images:74c08c487431f2d7a4429801111c3d0c532cb8e9c7f3b3322b90454cdc379e54",
+        "images:7e7ffb18d1171002ba9e5e1a4daf792a1c7112164259f9f4dbf4e80aca1aeb87",
         "images:8983ab6164ca16a644ebc838d0d77249ef74b8d3ab5597cf152d333055811321",
         "images:a34f2ae0f67e5ab6752866fa95840d58f3900e34b855cc4ecee76cc30a57602f",
         "images:a613bf2f061680cd0ba40efb89d3e2ed1a348c743a354b67297909615c50f196",
@@ -19402,7 +19461,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/b61-VYLxhK_kfssYLaR7JpT_bk4rF9ehjngYsxznV2XMvCnMlQFxeYk83VY8EXkoC0v7H9yYs72ZFV7FXZf28TpaeEuTCsmVawKMI1D3dgHRUd4uqmRqcNgtbsePvqMPEdQjMhIO8yRiAo-guyurQGC0zRg7xn5-SJETJSvKybPDZ6aEiiOnbRfsQfHM9gva-Q_RO2sQQt_VzF9oGp-E5TTIxMVfjPQpGbuAYYyFgEtLwTT1M-6_3YThgrS6MchspPosTTEVWQIY6ImSfPYTVipiHM1hvKyn0PjPChZ7nEdNx3JZj5YTjtCER2u0MNLEPwRhMw5kYMEGp2LfmnMIlQ.jpg"
+        "https://cdn4.telesco.pe/file/OcpxS1vFgnvUybodyygT2WHNldRVwqzO9pzmIao5VJONB1z-UJ-GSrDPIwAqgYnZoYKanxCQRuyVhKeKQqprYz7XqjKvSir1TkPR_eJGXdqmaO4khL9YHwy5qEp8ic8f7h5vfef7a2fK26dsTf29SEv8LzC6sMWpla-ryC6mJu3P5fcDSf-0YOByZRYRc9UT30ofVZOWtIj3j5kWaofQGbR5kZ8zUO-4i0RTYPlthTB8Ntb0cUe1JcWQORFZTtMPnc8RpmpsGGjn8zW08K7RNZyfkfdgiMSg7jZISYLDJu67Z2yWIYTYMGV6a6LfHD4npXLe9F72MG9VQNvhbHJ8-w.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -19413,6 +19472,7 @@
         "images:08915d4213509a5a221d6f309f015faa926c322a3f733dbfd8fca7ba427d6ea6",
         "images:1f8f7e152560d20a72115422e70280f53f1522b8dc04db6157f7e017ef6b17f3",
         "images:40182bbf67a70bf2f687d7327988481dca68e5c26b97c5406df25af9c1eccd56",
+        "images:75ea6f5efa0a5666599bf74a3dcb52524a6749b810c1acf2f188af8d2816c049",
         "images:887a7390795966effaf5ad7731dcaea3485b22e9bd2d2e0a0426b0a01467d4cf",
         "images:8fca73d0461e675aeee7e8e317135310749a5d9138bbf8abedd8e26765976698",
         "images:a05a099b9ecc6a89571458f1801e64ee0fdafd4bc4ea1ca3b302f7ed519dc969",
@@ -22906,7 +22966,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/hs-H18CZjrqKy6DL614kUGtQlv6pDta6qz2MPwI0is_rkCo4gKj67Bbtm9sY4zc1g-QuozUDkIILjOlr-dcTJ3i6L8_Yjw4ZQHBx-An-WUSYwVF9MXP3UwXlqEQFM-dV23CBfpEdJZwmAFZnLff_HyloPU2cE6CynIY_ofU1bwUHVvtxZvdPlDBhXaTRcBhmzZ5AiHCWhc46LJh3gZq6gJU1TINNvVIXB4WeT-yu8BjECkoCBapEZmWOHUZYShh9cmIfpPDy1i85wt8St09gH0F2X1M3HRosDXLIhix1cFmM4HdniE_LvFwxRaU32Rs19ugNhapEuGmT3hJwpA54kg.jpg"
+        "https://cdn4.telesco.pe/file/VFOoiHyYRYxTkx1FPK9lpRLOrhlPNncpBdZ4npy1ce49GXlPK7dFWJHof241uDzUWI7nKLBT0V25jb9QylGtC2f2fjClZ__PhyFl1TxZYRQ3M-2mOtDtGMrBCBM3oKM28-l2W4Ycyump5HhGDUvt65Y7W3CyGH_VUxREODaHobOHQLnqLzxKF8_niU78ayRpyqoaVAMQOG9mqlS34TNDWMqw7D7kCb_CF4NboaWKSGcJ7BTIY7ks6RZJBdKDaD9AtO4hJwC55d6QTTD6gJQMm4PUB-oHWUJi6zFbxMMUnEdVKDhFVEL-dbhSNbxWCjLmwPuFq2szMObhAqu7KG319A.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -22917,6 +22977,7 @@
         "images:1021c144a4217b348b4bd8a2acc928573d9d34d3f1ac62efe12f788c705f2a6c",
         "images:1876575978944859924a4aa7740c7828860aaccf47974b4915415164356c8d61",
         "images:2ba0d8854740c2e46181f725b72dc4c6e178a337746972359e1c27419bf72c76",
+        "images:3360c2120b5045f8fe73fe9e8e003efb8548981c6b5bf672c3e363b2f56eb339",
         "images:368c954d022db09f5e52866d9c162095873c2d059d55762175eb07f912f0498a",
         "images:39650a4c22e2abd49f2f71529ebde614d7863cf340896ef02d2dc2cc5ab0b42d",
         "images:3ab9ac5753ff62164356335aa0e324840d5809e81eee87e922cff0c1659c4f50",
@@ -23480,7 +23541,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/qaLBNOpyLkOnEisgFj3rBJgAkl-3mXoMMjPh_2LjmqU58gdOykZ-7TRqlH1a-oi7J5PcONGNrtv1hcZe9q--2lvZ2hgQs7j5Vi_77YRATx6Rn1AGih2jtzAtFq6eFQR19BB81KN2wbMTBdfTMNlCXF4gsDsRgwEHLGgP3mFz79DOBI9vl83KBUk8NjIj8Z8TtWX9g3YwiGxX5ZBdox72NuzPuUWLZO_3WtPQgvabjQPrlLK5bM0hJK8FXl3-6Z7QIEXjEwtoNWrYiZZWgDiCwfnBPmLllekgTkvmGouW_n1Kf66K8HCsod4wU-6ZDmhBzBnN68PZpmlDioon3pykVg.jpg"
+        "https://cdn4.telesco.pe/file/viDTFHEfrcYA3EGrbgzut2Od3FMYcJ2FTMNVQxdR6R_QrIuBif_I44uOS-QXC_wAYcxxfTe2sOb1Jw4Is5tauN_jaVSdRHRrBd9QRAU6xPcD0l46XD6zR0jRKQEzsbquHbGwhwtsqjyhUu0iNtxJaLaZlBNAADLaVFrRWbNqTZm4pEeNQ7KSH6uvOUIvWge4WqS0RMoojHJqJ1zGt60gHKWIyVG_tPM4thMS8Favl5RhBYzsdbtWZVWyyzKhyEbXg0hBevbBVDHx8Igu3kiedL8umvKpRt09Qx4GgpeYGInWfpZuqbTAxLE5CD3F-zNohCQ7OQP2qSBUtNeciWwRzw.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -23505,6 +23566,7 @@
         "images:b4a2426a999318abd0c70aba1decf1de4f523e6260bd206c6d92b0830ec9a77a",
         "images:b75587b39318811e6acf6cbf1a2b63c0b92c8f4fbd9115976a4434ff17c79561",
         "images:bc5d7ecd6a4d3dafaa047961f65e6e0323338457173fb621754d79e93e15378d",
+        "images:c61860022024d4a6316d00fd7dadb34308e7f431f8cca56d119b8da193110ce2",
         "images:d3732c00e0b56f1bbe3f40dfd6d4111c8aa8cfdc032b29d9296280a15a4d8596",
         "images:d58574b623abcc54a13c645c60a19d8570200391e2ac979b1622ae45aa4c1f16",
         "images:f1372d85ca0eed163c1828f375aa656e30068619daf87f68a1b2bf68f3a3f84a",
@@ -25217,7 +25279,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/ntObiQjVC79FOVUYO8OhfmTaMbXiH1aX8suZrM_YaaFC2N5QTKQt2pD5v73ZTnAUK3BNDwIuluyzm51wIvr35PBzvvqLNeP2B1zRqaB84F21sUSOWtbtzcEZl778ZrAKTdN2Z6QksxNH6Fi3vXi2mY4sue-XWc2fqQu6XLeOrFdM83NsK3TxR8f-LI6zY0-fssnXt9bZ06vRSE1WWcyY0NydX-8UnG5QA4ncZ_32q5lx4n2BE2TNt8bb3UA3l3ZhYXLUBD5V8K7h0PsfZ92okifYDenSUYTCjh8W5hKQ7FCNGCxmEcZooId2M6AIODoJCdS5KJmTHc-7FOOOMVsHVQ.jpg"
+        "https://cdn4.telesco.pe/file/dR_uqKs3h2IaxeE25_GdlbHa90XS01BrBNqG19MDgE9XZUD2vJb84PyK67CbbZb_nsXr4X8nsnlEIdI5hMaHbfsUjIzPS052M2_eOY0WIJS8H13hxB0hDIVCbLLXmenQ27mZlHMqJe52NwVh77cZZKpjL5mXXogn8h8AcIzfVD3e2H59X-xwvSBDWxVnpzVCk00EiuVL22ij7yjnM1aG8ThNxOArL4-Q7_TomxhBUhZnlokEgJ03vVEBrZg9F-jA3vTTRME915DGMXwBhH3uiDF9oxSyz3O38_9aK2wefpTDdgNQEfU1ITlZdpvUGr1AilD_h4-OHHtWjFwJft21nA.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -25229,7 +25291,7 @@
       "archived": true,
       "videos": [],
       "duplicate_keys": [
-        "images:adbb232838584f9f176b070704edcf6a142c5d949c53daab57895775a3695ca1",
+        "images:dacb5b71d12f82a76e37671a35aac87e81d46ef21bfc2536a541b886567f71b2",
         "telegram:ruminblog/832",
         "text:9109fe14520ea913a3d45a7f06353383ad7e9e9973326e6fca0f034bcc074536"
       ]
