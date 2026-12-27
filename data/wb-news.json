@@ -1,6 +1,30 @@
 {
-  "updated": "2026-12-27T09:23:03.769Z",
+  "updated": "2026-12-27T16:36:06.396Z",
   "items": [
+    {
+      "id": "wb-pvz-aa4ec6d1e5aedcc2927cddc2",
+      "title": "С 28 декабря 2026 по 10 января 2027 вебинаров не будет",
+      "content": "Расписание следующих встреч опубликуем в новостном канале. Пожалуйста, следите за обновлениями.\n\nНа портале обучения вы всегда можете прочитать подробные инструкции по темам: https://edtech.rwb.ru/pvz/ru/pvz_knowledge-base\n\nС наступающим!",
+      "date": "2026-12-27T12:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/employees#ed-news-aa4ec6d1e5aedcc2927cddc2",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners",
+        "employees"
+      ],
+      "links": [
+        {
+          "text": "https://edtech.rwb.ru/pvz/ru/pvz_knowledge-base",
+          "url": "https://edtech.rwb.ru/pvz/ru/pvz_knowledge-base"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/306e33ee-006d-11f2-8d4c-565c11125c83.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/306e33ee-006d-11f2-8d4c-565c11125c83.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-c0b98d239a19252682275e06",
       "title": "Викторина WB Service: С Новым ремонтом! Задание 3",
@@ -3532,7 +3556,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-27T09:23:03.791Z",
+    "checked": "2026-12-27T16:36:06.424Z",
     "intervalMinutes": 30
   }
 }
