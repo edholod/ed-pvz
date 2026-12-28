@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T23:09:54.927082+00:00",
+  "updated": "2026-12-28T03:09:12.841184+00:00",
   "items": [
     {
       "title": "Каталог с ценами 2014 года обнаружили в сети. Например, двухлитровую бутылку колы можно было купить за 52 рубля, шоколадку Milka — за 41 рубль, а баночку энергетика — за 59…",
@@ -27,12 +27,12 @@
         "lamoda",
         "ali"
       ],
-      "videos": [],
       "duplicate_keys": [
         "images:8ffe67488977a45277aa83f00ee90d672f2f42408141af67a26356ec4cfd402d",
         "telegram:russian_ecom/17499",
         "text:31c6982373f47ea394a3324901002162dac6e9326f2ae2b2d3c116b7d5042dd7"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Пункты выдачи продолжают захватывать московские ЖК, обстановка:",
@@ -25674,7 +25674,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/s1t1i00_Bu2zM6z-fLJRYSiy1wydksg8073C8mJ_NZz9YVeeNNsYsC9FA_xqJENsx7W60ehQw3C9FOH-zsLP3ACXrkK68xYuPgqoxQnDu7dQ4w8mIft3BdLouVtCtcFsH7BjC1AMUUjWJLUcIAcA2dR5apEhh1TosrKM58XYyWakTrJ1jbm7gNCcaQCysMvGrZj3yUxl4AybyPL9TPdI4znqWZVzTBXb9lnM4eRDaiWjkGsSXgukFYFgtDD7HRm2e8jth3fcbaphItQHBcB7eaIZxqx9pseSk9j9TH8V7jUaKTyQvWnrPtxbOCk0JQfDtbketwwxyk3TsN_7c9eBGQ.jpg"
+        "https://cdn4.telesco.pe/file/ZcWn7tkIynxhh0HQuzbiAyk3WTVKcrLFKwwBEAefS9-9Et0Zx70WQ_5N8tDXAVxw0ByRG62N8N8fYklvy5t6tLQLYfI99KxnIPrdXONgkcfEhe5C46O2HPTuJtnkiMNAhrToJ9We0SNBVrTcEVgtjB2SiLiP_ij9hfw4T63QWFltwkacV5OFI195sMomhWWmdIeStYmqUFtNelpI7aNh0fe54GeezWTVZWpJAFqgsPFjlPwADHrfReX-Xo6wT4I4A-MSe1kC9ZiugbCN_exv-xp5XlT4wwMpOs3b5WQA3RpI5UXrU8hZcOBRkdoF0KGUgYqZ0W3urzOjFZG0fcod4w.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -25686,7 +25686,7 @@
       "archived": true,
       "videos": [],
       "duplicate_keys": [
-        "images:d33c061fd4025911aecbc88877b4c85a62bceb0e227aae8db8b9308d19bd9a7a",
+        "images:9162a215e3aefe849cc92e8ef29e7bcb5b8736e44154b4a060c214754f4300e0",
         "telegram:ruminblog/832",
         "text:9109fe14520ea913a3d45a7f06353383ad7e9e9973326e6fca0f034bcc074536"
       ]
