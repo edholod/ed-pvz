@@ -336,3 +336,126 @@ setInterval(() => { if (!document.hidden) updateReplyCountdowns(); }, 1000);
 window.addEventListener('online',()=>{if(permitted())void refresh()});
 
 $('view').addEventListener('click',e=>{const b=e.target.closest('[data-holding-shot]');if(!b||!permitted())return;const a=b.closest('article.case'),id=a.dataset.case,g=a.querySelector('[data-group-editor]')?.dataset.groupEditor;const pool=[...observations,...pastCards];const rows=id?pool.filter(r=>r.id===id).slice(0,1):pool.filter(r=>JSON.parse(b.dataset.shotIds||'[]').includes(r.id));const unique=[...new Map(rows.map(r=>[r.id,r])).values()];void exportHolding(b,unique.map(r=>{const n=note(r.id),p=photos.get(r.photo_url);return {title:r.title,barcode:n.sticker||r.barcode,amount:n.cost,deadline:n.withholding_date,reason:n.withholding_type||r.category,status:n.status,color:STATUS_CLASSES[STATUSES.indexOf(n.status)],owner:organizations.find(o=>o.research_id===r.organization_research_id)?.name_exact,point:points.find(p=>p.organization_research_id===r.organization_research_id&&String(p.wb_point_id)===String(r.wb_point_id))?.name||r.wb_point_id,ticket:n.ticket_number||r.wb_ticket?.number||r.raw?.ticket_number,wbStatus:r.wb_ticket?.status,checked:r.wb_ticket?.checked_at,fault:n.employee_fault,faultDate:n.employee_fault_date,comment:n.comment,draft:drafts.has(r.id),photo:readyPhotos.has(p)?'https://raw.githubusercontent.com/edholod/ed-pvz/main/'+p:null}}));});
+
+
+function installCatalog(){
+ const dialog=document.createElement('dialog')
+ dialog.id='rc';dialog.setAttribute('aria-label','Решённые удержания');document.body.append(dialog)
+ let serial=0
+ const reset=()=>{serial++;dialog.replaceChildren()}
+ dialog.onclose=reset
+ const fmt=v=>v?new Date(v).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'}):'—'
+ const key=r=>[r.organization_research_id,r.wb_point_id].join('/')
+ const num=v=>String(v||'').trim()
+ const money=v=>v==null?'':Number(v).toLocaleString('ru-RU')+' ₽'
+ const normalize=v=>String(v).toLowerCase().replace(/ё/g,'е').replace(/[№\s]/g,'')
+ async function start(){
+  if(!permitted())return
+  const token=++serial,valid=()=>token===serial&&dialog.open&&permitted()
+  dialog.innerHTML='<header><b>Решённые удержания</b><button type="button" aria-label="Закрыть">✕</button></header><section>Загружаем историю…</section>'
+  dialog.querySelector('button').onclick=()=>dialog.close()
+  if(!dialog.open)dialog.showModal()
+  const main=dialog.querySelector('section')
+  try{
+   const [obs,ns,ts,ps]=await Promise.all([
+    all('edpvz_dispute_observations?select=id,organization_research_id,wb_point_id,category,barcode,title,amount,wb_state,is_current,observed_at,last_seen_at,ticket:raw->>ticket_number,reason:raw->>reason,day:raw->>date_label&order=last_seen_at.desc,id.asc'),
+    all('edpvz_dispute_notes?select=*&order=observation_id.asc'),
+    all('edpvz_dispute_tickets?select=id,organization_research_id,wb_point_id,ticket_number,title,status,created_local,last_checked_at,history_complete&order=id.asc'),
+    all('edpvz_dispute_points?select=organization_research_id,wb_point_id,address_observed&order=wb_point_id.asc')])
+   if(!valid())return
+   const addresses=new Map(ps.map(p=>[key(p),p.address_observed])),marks=new Map(ns.map(n=>[n.observation_id,n])),tickets=new Map(),related=new Map()
+   for(const t of ts){const k=key(t)+'/'+num(t.ticket_number);if(!tickets.has(k))tickets.set(k,[]);tickets.get(k).push(t)}
+   const labels=['Все записи','Тикет решён','Итог неизвестен','Удержано','Деньги возвращены','Есть решение сотрудника']
+   const rows=[]
+   for(const r of obs){
+    const n=marks.get(r.id)||{},numbers=[...new Set([num(n.ticket_number),num(r.ticket)].filter(Boolean))]
+    const links=numbers.flatMap(x=>tickets.get(key(r)+'/'+x)||[])
+    const solved=links.some(t=>/^реш[её]н/i.test(t.status)),manual=STATUSES.slice(2).includes(n.status)
+    const group=r.wb_state==='paid'?4:r.wb_state==='withheld'?3:manual?5:2
+    const address=addresses.get(key(r))||r.wb_point_id
+    const rec={r,n,numbers,links,solved,manual,group,address,search:normalize([address,r.wb_point_id,r.barcode,r.title,r.reason,r.amount,money(r.amount),n.sticker,n.comment,n.status,numbers.join(' '),r.day,fmt(r.last_seen_at)].join(' '))}
+    if(r.barcode){
+     const k=key(r)+'/'+r.category+'/'+r.barcode
+     if(!related.has(k))related.set(k,[])
+     rec.others=related.get(k);rec.others.push(rec)
+    }
+    if(!r.is_current||group!==2||solved)rows.push(rec)
+   }
+   main.innerHTML='<div class="rcTools"><input type="search" aria-label="Поиск по истории" placeholder="Тикет, ШК, стикер, товар или сумма"><select aria-label="Пункт"></select><select aria-label="Категория"></select><select aria-label="Результат"></select><button>Обновить</button></div><p></p><div class="rcList"></div>'
+   const [pv,cat,status]=main.querySelectorAll('select'),q=main.querySelector('input'),out=main.querySelector('.rcList'),count=main.querySelector('p')
+   main.querySelector('button').onclick=start
+   pv.add(new Option('Все пункты',''))
+   for(const [k,v] of [...new Map(rows.map(x=>[key(x.r),x.address]))].sort((a,b)=>a[1].localeCompare(b[1],'ru')))pv.add(new Option(v,k))
+   cat.add(new Option('Все причины',''))
+   for(const v of new Set(rows.map(x=>x.r.category)))cat.add(new Option(v,v))
+   labels.forEach((v,i)=>status.add(new Option(v,i)))
+   let page=0,detailId=0
+   function draw(){
+    detailId++
+    const term=normalize(q.value),s=+status.value
+    const hits=rows.filter(x=>(!pv.value||key(x.r)===pv.value)&&(!cat.value||x.r.category===cat.value)&&(!s||(s===1?x.solved:s===5?x.manual:x.group===s))&&x.search.includes(term))
+    count.textContent='Записей · '+hits.length+'   /   Сначала последние обновления. Время московское.'
+    out.replaceChildren()
+    if(!hits.length)out.textContent='Совпадений нет. Попробуйте другой ШК или номер тикета.'
+    for(const x of hits.slice(page*35,page*35+35)){
+     const {r,n,numbers,links,address,group}=x
+     const b=document.createElement('button');b.className='rcRow'
+     b.innerHTML='<span><small>'+esc(address)+' · '+esc(r.category)+'</small><b>'+esc(r.title||r.category)+'</b><small>'+esc([r.barcode&&'ШК '+r.barcode,...numbers.map(a=>'№'+a),...links.map(t=>t.status)].filter(Boolean).join(' · '))+'</small></span><span><b>'+esc(money(r.amount??n.cost))+'</b><em class="rc'+group+'">'+esc(group===5?n.status:labels[group])+'</em><small>'+esc(fmt(r.last_seen_at))+'</small></span>'
+     b.onclick=()=>detail(x,b);out.append(b)
+    }
+    for(const [title,delta] of [['Назад',-1],['Далее',1]])if(delta<0?page>0:hits.length>(page+1)*35){const b=document.createElement('button');b.textContent=title;b.onclick=()=>{page+=delta;draw();dialog.scrollTop=0};out.append(b)}
+   }
+   async function detail(x,origin){
+    const current=++detailId,{r,n,numbers,links,address,group}=x
+    const pos=dialog.scrollTop
+    const box=document.createElement('div');box.className='rcDetail'
+    main.hidden=true;dialog.append(box);dialog.scrollTop=0
+    function add(tag,value,parent=box){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
+    add('button','‹ К списку').onclick=()=>{detailId++;box.remove();main.hidden=false;dialog.scrollTop=pos;origin.focus({preventScroll:true})}
+    add('h2',r.title||r.category)
+    add('p',[address,r.category,money(r.amount??n.cost),r.barcode&&'ШК '+r.barcode,n.sticker&&'Стикер '+n.sticker].filter(Boolean).join(' · '))
+    add('b',group===5?n.status:labels[group])
+    if(group===2)add('p','Закрытие тикета или исчезновение из списка не подтверждает списание или возврат денег.')
+    if(r.reason)add('p',r.reason)
+    add('h3','История удержания')
+    add('p',fmt(r.observed_at)+' · Впервые появилось в Эд ПВЗ')
+    if(r.day)add('p','Дата в WB · '+r.day)
+    if(n.updated_at)add('p',fmt(n.updated_at)+' · Последняя отметка · '+n.status)
+    for(const [field,title] of [['withholding_date','Дата удержания'],['withholding_type','Тип'],['employee_fault','Сотрудник'],['employee_fault_date','Дата ошибки'],['cost','Стоимость'],['comment','Комментарий']])if(n[field]!=null&&n[field]!=='')add('p',title+' · '+n[field])
+    add('p',fmt(r.last_seen_at)+' · Последний раз в разделе «'+(r.wb_state==='to-hold'?'К удержанию':labels[group])+'»')
+    if(!r.is_current)add('p','При следующей проверке записи в этом списке уже не было.')
+    const movement=add('div','')
+    add('h3','Тикеты и переписка')
+    if(!numbers.length)add('p','Номер тикета не указан.')
+    for(const a of numbers)if(!links.some(t=>num(t.ticket_number)===a))add('p','№'+a+' · Переписка не загружена')
+    const tasks=links.map(t=>{
+     add('b','№'+t.ticket_number+' · '+t.status+' · '+(t.created_local||''))
+     add('p',t.title+' · Проверено '+fmt(t.last_checked_at))
+     const area=add('div','')
+     return async()=>{
+      const msgs=await all('edpvz_dispute_ticket_messages?select=author_role,message_at,message_text&is_current=eq.true&ticket_id=eq.'+encodeURIComponent(t.id)+'&order=sequence_number.asc.nullslast,message_at.asc,id.asc')
+      area.replaceChildren()
+      for(const m of msgs){add('small',fmt(m.message_at)+' · '+(m.author_role==='user'?'Пункт выдачи':m.author_role==='system'?'Система':'WB'),area);add('p',m.message_text||'Сообщение без текста',area)}
+      if(!msgs.some(m=>m.author_role!=='user'&&m.author_role!=='system'))add('p','В Эд ПВЗ нет сохранённого ответа WB.',area)
+      if(!t.history_complete)add('small','Переписка загружена частично',area)
+     }
+    })
+    if(x.others?.length>1){
+     add('h3','Другие записи по этому ШК на пункте')
+     for(const z of x.others)if(z!==x)add('button',fmt(z.r.last_seen_at)+' · '+(z.r.wb_state==='to-hold'?'К удержанию':labels[z.group])+' · '+money(z.r.amount)).onclick=()=>{box.remove();main.hidden=false;dialog.scrollTop=pos;detail(z,origin)}
+    }
+    tasks.push(async()=>{
+     const [item]=await rest('edpvz_dispute_observations?select=movement:raw->movement&id=eq.'+encodeURIComponent(r.id))
+     if(Array.isArray(item?.movement)&&item.movement.length){add('h3','Движение товара',movement);for(const m of item.movement)add('p',[m.date,m.time,m.label].filter(Boolean).join(' · '),movement)}
+    })
+    const results=await Promise.allSettled(tasks.map(fn=>fn()))
+    if(valid()&&current===detailId&&results.some(a=>a.status==='rejected'))add('button','Часть истории недоступна · Повторить').onclick=()=>{box.remove();main.hidden=false;dialog.scrollTop=pos;detail(x,origin)}
+   }
+   for(const e of [q,pv,cat,status])e.oninput=()=>{page=0;draw()}
+   draw();q.focus()
+  }catch{if(valid()){main.textContent='Не удалось загрузить историю. ';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=start;main.append(retry)}}
+ }
+ $('resolvedCases').onclick=start
+ window.addEventListener('edpvz-auth-changed',()=>{if(!permitted()){dialog.close();reset()}})
+}
+installCatalog()
