@@ -1,6 +1,56 @@
 {
-  "updated": "2026-12-29T02:20:15.920Z",
+  "updated": "2026-12-29T09:58:30.485Z",
   "items": [
+    {
+      "id": "wb-pvz-1f7f2c2083f122c00e7b8695",
+      "title": "Викторина WB Service: С Новым ремонтом! Задание 5",
+      "content": "С WB Service поддерживать комфорт и порядок в ПВЗ просто. Платформа помогает найти нужного специалиста, владельцу остаётся согласовать условия и оплатить услуги.\n\nВладелец ПВЗ из этого задания первый раз вызвал исполнителя WB Service и сфотографировал пункт выдачи до и фото после обслуживания.\n\nНайдите отличия на двух картинках и напишите их в форму по ссылке: https://forms.wb.ru/s/oy5ds\n\nПериод проведения викторины: с 25 декабря по 30 декабря включительно.\nПолные правила и условия участия в викторине опубликованы по ссылке: https://linkwb.ru/14fo32",
+      "date": "2026-12-29T09:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-1f7f2c2083f122c00e7b8695",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [
+        {
+          "text": "https://forms.wb.ru/s/oy5ds",
+          "url": "https://forms.wb.ru/s/oy5ds"
+        },
+        {
+          "text": "https://linkwb.ru/14fo32",
+          "url": "https://linkwb.ru/14fo32"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/25a8de02-0060-11f2-a49a-76d5d2f20ec0.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/25a8de02-0060-11f2-a49a-76d5d2f20ec0.webp"
+      ],
+      "origin": "my-pvz"
+    },
+    {
+      "id": "wb-pvz-2b4adcbc520b4e8fa8a830f3",
+      "title": "Викторина WB Service: С Новым ремонтом! Ответ на задание 4",
+      "content": "Если ПВЗ затопило, сразу обесточьте помещение и вызовите аварийную сантехническую службу, чтобы устранить причину затопления. После этого создайте заявку в WB Service на услуги электрика и специалиста по ремонту входной двери.\n\nА мы приближаемся к последнему заданию.\n\nВолнуетесь? Ставьте⚡️\n\nПериод проведения викторины: с 25 декабря по 30 декабря включительно.\nПолные правила и условия участия в викторине опубликованы по ссылке: https://linkwb.ru/14fo32",
+      "date": "2026-12-29T08:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-2b4adcbc520b4e8fa8a830f3",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [
+        {
+          "text": "https://linkwb.ru/14fo32",
+          "url": "https://linkwb.ru/14fo32"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/056bb7ed-0060-11f2-a5ce-124f0efd254a.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/056bb7ed-0060-11f2-a5ce-124f0efd254a.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-bf960b3d1e2fc7278034f2f1",
       "title": "Организуйте в ПВЗ место для использованной упаковки от заказов",
@@ -3637,7 +3687,7 @@
   "status": {
     "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-29T02:20:15.934Z",
+    "checked": "2026-12-29T09:58:30.502Z",
     "intervalMinutes": 30
   }
 }
