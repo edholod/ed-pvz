@@ -54,7 +54,7 @@ async function pair(raw,restore=false){
  if(box)connect.append(box)
  const item=parse(['WB3',m[1],info.gist,m[3]].join('.'))
  item.source=m[2]
- await load(item,true)
+ await load(item,true,false,true)
  }catch(e){if(id===watch){state.textContent=e.message;connect.hidden=false}}
 }
 function parse(s){
@@ -89,7 +89,7 @@ async function decrypt(p,g){
  for(;;){const {value,done}=await reader.read();if(done)break;if((total+=value.length)>12000000){await reader.cancel();throw Error()}chunks.push(value)}
  const d=JSON.parse(await new Blob(chunks).text())
  if(d.id!==p.point||d.version!==2||!Array.isArray(d.rows)||!Number.isFinite(ts))throw Error()
- return {d,ts}
+ return {d,ts,body}
 }
 function select(){
  document.body?.classList.toggle('bound',!!point&&target!==null)
@@ -102,34 +102,96 @@ function select(){
  if(target!==null&&permitted())try{if(localStorage.getItem(binding))$('#forget').hidden=false}catch{}
 }
 function clear(){
+ resetRetry();const cachePathForClear=point&&cachePath(point);if(cachePathForClear&&window.caches)caches.open('ed-stock-encrypted-v1').then(c=>c.delete(cachePathForClear)).catch(()=>{})
  lookupState=undefined;shelfState=undefined
  const box=document.querySelector('.download7');if(box)connect.append(box)
  seq++;point=null;data={};rows=[];stock=[];uid=null;view.replaceChildren();$('nav').replaceChildren();$('h1').textContent='Склад WB'
  state.textContent=target===null?'Подключи пункт для просмотра данных с ПК.':''
 }
-let busy=false
-async function load(p,adding=false,bg=false){
+let busy=false,retryTimer,pausedUntil=0,attempt=0
+const retryBox=el('div','','stockRetry')
+state.after(retryBox)
+function resetRetry(){clearTimeout(retryTimer);retryBox.replaceChildren()}
+function retry(p,adding,at){
+ resetRetry()
+ const b=btn('Повторить загрузку',run,'primary'),message=el('span')
+ retryBox.append(message,b)
+ function run(){
+  if(!permitted()||busy||Date.now()<at)return
+  resetRetry();load(p,adding,true)
+ }
+ function tick(){
+  const wait=Math.ceil((at-Date.now())/1000)
+  b.disabled=wait>0
+  message.textContent=wait>0?'Повтор через '+Math.floor(wait/60)+' мин '+wait%60+' сек.':''
+  if(wait<=0&&!document.hidden&&!busy&&(!point||$('#auto').checked)){run();return}
+  retryTimer=setTimeout(tick,1000)
+ }
+ tick()
+}
+const cachePath=p=>location.origin+'/apps/wb-stock/local/'+encodeURIComponent(JSON.stringify([owner,target,p.point,p.org]))
+async function saved(p){
+ try{
+  const c=await caches.open('ed-stock-encrypted-v1'),r=await c.match(cachePath(p))
+  if(!r)return
+  const {body,time}=await r.json()
+  if(Date.now()-time>86400000){await c.delete(cachePath(p));return}
+  const files={}
+  for(let i=0;i<4;i++)files['part'+i+'.txt']={content:body.slice(i*750000,(i+1)*750000)||'-'}
+  return {...await decrypt(p,{id:p.org,public:false,files}),time}
+ }catch{}
+}
+async function remember(p,body){
+ try{const c=await caches.open('ed-stock-encrypted-v1');await c.put(cachePath(p),new Response(JSON.stringify({body,time:Date.now()})))}catch{}
+}
+
+async function load(p,adding=false,bg=false,verified=false){
  if(!permitted()){state.textContent='Войдите в Эд ПВЗ и заново откройте склад.';return}
 
+ resetRetry()
  const n=++seq
  busy=true
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),25000)
  if(!bg)state.textContent='Загружаем данные склада…'
  let error='Сводка недоступна. Проверь подключение к GitHub.'
  try{
-  if(p.source&&!adding){
+  if(p.source&&!verified){
    const info=await link('read',p.source)
    if(n!==seq)return
    if(info.station!==p.source||info.gist!==p.org){list=[];clear();busy=false;select();connect.hidden=false;localStorage.removeItem(binding);linked=null;state.textContent='Связь с пунктом отключена.';return}
   }
-  const res=await fetch('https://api.github.com/gists/'+p.org,{cache:'no-store',credentials:'omit',redirect:'error',signal:ctrl.signal})
-  if(!res.ok){
-   if([403,429].includes(res.status))error='GitHub ограничил запросы. Автообновление приостановлено.' 
-   if(res.status===404)error='Gist недоступен. Проверь код или запроси новый.'
-   throw Error()
+  let snapshot,notice='',next=0
+  try{pausedUntil=Math.max(pausedUntil,Number(localStorage.getItem('ed-stock-next'))||0)}catch{}
+  const old=await saved(p)
+  if(n!==seq||!permitted())return
+  if((adding||bg)&&old&&Date.now()-old.time<115000)snapshot=old
+  else try{
+   if(pausedUntil>Date.now()){next=pausedUntil;throw Error()}
+   const res=await fetch('https://api.github.com/gists/'+p.org,{cache:'no-store',credentials:'omit',redirect:'error',signal:ctrl.signal})
+   if(!res.ok){
+    if(res.status===404){error='Данные склада не найдены. Проверьте подключение.';throw Error('missing')}
+    if(res.status===429||res.headers.get('x-ratelimit-remaining')==='0'||res.headers.has('retry-after')||(res.status===403&&/rate limit/i.test(await res.text()))){
+     const wait=Number(res.headers.get('retry-after'))*1000||0
+     const reset=res.headers.get('x-ratelimit-remaining')==='0'?Number(res.headers.get('x-ratelimit-reset'))*1000:0
+     next=pausedUntil=Math.max(Date.now()+Math.max(wait,Math.min(900000,60000*2**attempt++)),(reset||0)+2000)
+     try{localStorage.setItem('ed-stock-next',String(next))}catch{}
+    }
+    throw Error()
+   }
+   snapshot=await decrypt(p,await res.json())
+   if(n!==seq||!permitted())return
+   attempt=0
+   await remember(p,snapshot.body)
+  }catch(err){
+   if(err.message==='missing')throw err
+   notice=next?'GitHub временно ограничил доступ.':'Не удалось обновить склад.'
+   next=next||Date.now()+60000
+   snapshot=old
   }
-  error='Не удалось открыть склад. Проверьте код подключения и обновите программу на компьютере пункта.'
-  const {d,ts}=await decrypt(p,await res.json())
+  if(n!==seq||!permitted())return
+  if(next)retry(p,adding&&!snapshot,next)
+  if(!snapshot){error=notice;throw Error()}
+  const {d,ts}=snapshot
   if(n!==seq)return
   if(!permitted()){location.reload();return}
   if(adding){
@@ -139,6 +201,7 @@ async function load(p,adding=false,bg=false){
   const changed=point!==p||data.timestamp!==ts
   point=p;uid=owner||p.org;select()
   state.textContent=(target===null?'Источник '+p.point:'Склад подключён')+' · последняя отправка '+new Date(ts).toLocaleString('ru-RU')+' · проверено '+new Date().toLocaleTimeString('ru-RU')
+  if(snapshot.time)state.textContent=notice+' Сохранённая копия · данные на '+new Date(ts).toLocaleString('ru-RU')
   if(adding&&target!==null&&!p.source){
    try{localStorage.setItem(binding,['WB3',p.point,p.org,Array.from(p.key,x=>x.toString(16).padStart(2,'0')).join('')].join('.'))}
    catch{state.textContent+=' · Запомнить код не удалось'}
@@ -155,7 +218,7 @@ async function load(p,adding=false,bg=false){
  }catch(e){
   if(n!==seq)return
   state.textContent=error+(point?' Показаны данные за прошлое обновление.':'')
-  if(error.includes('приостановлено'))$('#auto').checked=false
+
   select()
  }finally{clearTimeout(timeout);if(n===seq)busy=false}
 }
@@ -183,7 +246,7 @@ picker.onchange=()=>{
  if(p)load(p)
 }
 $('#refresh').onclick=()=>{if(point)load(point)}
-setInterval(()=>{if(point&&!busy&&!document.hidden&&$('#auto').checked)load(point,false,true)},120000)
+setInterval(()=>{if(point&&!busy&&!retryBox.childElementCount&&!document.hidden&&$('#auto').checked)load(point,false,true)},120000)
 function paint(){
  $('h1').textContent=tabs[tab]
  $('nav').replaceChildren(...tabs.map((t,i)=>btn(t,()=>{tab=i;paint();if(i===3)view.querySelector('.traceBar input')?.select()},i===tab?'on':'')))
