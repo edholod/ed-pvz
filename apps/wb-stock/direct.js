@@ -115,7 +115,7 @@ function staff13(){
  const p=point,box=el('details','','panel');box.id='staff13'
  $('nav').before(box)
  box.append(el('summary','Доступ сотрудников и другие устройства'))
- box.append(el('p','На другом устройстве войдите в свой аккаунт и вставьте код из программы один раз. Сотруднику передайте только его ссылку и отдельный код. Для выдачи прав нужен «Склад 13» на ПК.'))
+ box.append(el('p','На всех устройствах склад открывается через ваш аккаунт без повторного ввода кода. Сотруднику передайте только его ссылку и отдельный код. Для выдачи прав нужен «Склад 13» на ПК.'))
  const name=input('Логин сотрудника в Эд ПВЗ','text'),grid=block('tools',box)
  grid.append(name)
  const checks=scopes13.map(t=>{const l=el('label'),c=el('input');c.type='checkbox';l.append(c,' '+t);grid.append(l);return c})
@@ -161,7 +161,7 @@ let linked=null,watch=0
 async function link(action,source){
  if(!permitted()||!target)throw Error('Войдите в профиль собственника')
  const a=JSON.parse(localStorage.getItem('edpvz-auth-v1'))
- const r=await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/ed_stock_link',{
+ const r=await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/'+(['restore','bind','migrate'].includes(action)?'ed_stock_owner_sync14':'ed_stock_link'),{
  method:'POST',credentials:'omit',redirect:'error',headers:{apikey:'sb_publishable_fKE2S2rAz7VMa54rgO4uvQ_vyzFPwmV',Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},
  body:JSON.stringify({dest:target,source,action}),signal:AbortSignal.timeout(15000)})
  if(!r.ok){
@@ -170,7 +170,32 @@ async function link(action,source){
  }
  return r.json()
 }
-async function pair(raw,restore=false){
+async function restore14(){
+ const attempt=++watch
+ connect.hidden=true;state.textContent='Открываем склад из аккаунта…'
+ try{
+  const info=await link('restore')
+  if(attempt!==watch||!permitted())return
+  let old
+  try{old=localStorage.getItem(binding)}catch{}
+  if(info.code)return pair(info.code,true,info)
+  if(info.station&&old?.startsWith('WB6.')&&old.split('.')[2]===info.station)return pair(old,true)
+  if(!info.station&&old?.startsWith('WB3.')){$('#forget').hidden=false;return load(parse(old),true)}
+  connect.hidden=false
+  state.textContent=''
+  if(info.station){
+   $('#connect h2').textContent='Завершите подключение к аккаунту'
+   $('#connect small').textContent='Откройте склад в прежнем браузере или один раз вставьте код с ПК здесь. На остальных устройствах код больше не понадобится.'
+   state.textContent='Ждём привязки к аккаунту…'
+   setTimeout(()=>{if(watch===attempt&&permitted()&&!field.value&&document.activeElement!==field)restore14()},20000)
+  }
+ }catch(e){
+  if(attempt!==watch)return
+  state.textContent='Не удалось проверить подключение аккаунта. '
+  state.append(btn('Повторить',restore14))
+ }
+}
+async function pair(raw,restore=false,confirmed=null){
  const id=++watch
  const m=/^WB6\.([1-9]\d{0,11})\.([a-f0-9]{64})\.([a-f0-9]{64})\.([a-f0-9]{12})$/.exec(raw)
  try{
@@ -179,17 +204,17 @@ async function pair(raw,restore=false){
  if(Array.from(new Uint8Array(check).slice(0,6),n=>n.toString(16).padStart(2,'0')).join('')!==m[4])throw Error('Код скопирован с ошибкой.')
  if(id!==watch)return
  state.textContent='Проверяем подключение…'
- const info=await link(restore?'read':'bind',m[2])
+ const info=confirmed||await link(restore?'migrate':'bind',raw)
  if(id!==watch||!permitted())return
  if(info.station!==m[2]){localStorage.removeItem(binding);linked=null;clear();select();connect.hidden=false;throw Error('Подключение изменилось. Вставьте действующий код.')}
  linked=m[2];connect.hidden=true;$('#forget').hidden=false
- try{localStorage.setItem(binding,raw)}catch{}
+ try{localStorage.removeItem(binding)}catch{}
  const box=document.querySelector('.download7')
  if(!info.gist){
  if(box)state.after(box)
 
  state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Если данные не появились через несколько минут, установите «Склад 13» на рабочем ПК и нажмите «Проверить».'
- setTimeout(()=>{if(id===watch)pair(raw,true)},20000)
+ setTimeout(()=>{if(id===watch)restore14()},20000)
  return
  }
  if(box)connect.append(box)
@@ -564,7 +589,7 @@ function warehouse(){
   const details=el('details'),field=input('Последний день хранения','date')
   field.value=manual.get(r)||''
   if(r[14])field.min=r[14]
-  details.append(el('summary','Указать продление'),field,el('small','Дата сохранится в этом браузере. Очистите поле, чтобы вернуть исходный срок.'))
+  details.append(el('summary','Указать продление'),field,el('small','Дата синхронизируется с вашим аккаунтом. Очистите поле, чтобы вернуть исходный срок.'))
   line.append(details)
   field.onchange=()=>{
    if(!field.validity.valid){field.reportValidity();return}
@@ -925,7 +950,7 @@ $('#many').onclick=()=>{
 if(target!==null){
  $('#add').hidden=$('#many').hidden=true
  $('#forget').textContent=ref13?'Забыть код':'Отключить пункт'
- $('#connect small').textContent='Установите программу на компьютере с WB ПВЗ. Скопируйте код из её окна и вставьте выше. Код даёт доступ к складу и сохранится в этом браузере.'
+ $('#connect small').textContent='Установите программу на компьютере с WB ПВЗ. Скопируйте код из её окна и вставьте выше. Введите код один раз. Он сохранится в защищённом хранилище аккаунта, и склад откроется на всех ваших устройствах.'
  $('#connect h2').textContent='Пункт не добавлен'
  $('#open').textContent='Подключить'
  field.placeholder='Вставьте код подключения'
@@ -940,12 +965,10 @@ if(target!==null){
   setInterval(async()=>{const p=point;if(p?.guest)try{if((await access13('open',p.guest)).id===p.guest)return}catch{}else return
    if(point===p){list=[];busy=false;clear();select();connect.hidden=false;state.textContent='Доступ не подтверждён. Проверьте подключение.'}
   },30000)
- }else{
- const forget=btn('Забыть код на устройстве',()=>{localStorage.removeItem(binding);location.reload()})
- document.querySelector('.upgrade').append(forget)
  }
  if(!permitted())guard()
- else try{const saved=localStorage.getItem(binding);if(ref13){if(saved)employee13(saved)}else if(saved?.startsWith('WB6.'))pair(saved,true);else if(saved){$('#forget').hidden=false;load(parse(saved),true)}}catch{}
+ else if(!ref13)restore14()
+ else try{const saved=localStorage.getItem(binding);if(saved)employee13(saved)}catch{}
 }
 
 $('#download7').onclick=()=>downloadStock()
