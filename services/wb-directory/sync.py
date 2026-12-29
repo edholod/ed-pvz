@@ -131,17 +131,17 @@ def stage(cursor, paths, previous):
 def publish(cursor, protected):
     cursor.execute("""
         insert into public.edpvz_wb_directory_history (wb_id, previous, current_values)
-        select d.wb_id, to_jsonb(d) - array['first_seen_at','last_seen_at'],
+        select d.wb_id, (to_jsonb(d) - array['first_seen_at','last_seen_at']) || jsonb_build_object('details', d.details - array['rating','holiday_schedule_raw']),
                case when i.wb_id is null
-                 then (to_jsonb(d) - array['first_seen_at','last_seen_at'])
+                 then ((to_jsonb(d) - array['first_seen_at','last_seen_at']) || jsonb_build_object('details', d.details - array['rating','holiday_schedule_raw']))
                       || jsonb_build_object('missing_since', now())
-                 else to_jsonb(i) || jsonb_build_object('missing_since', null)
+                 else to_jsonb(i) || jsonb_build_object('missing_since', null, 'details', i.details - array['rating','holiday_schedule_raw'])
                end
         from public.edpvz_wb_directory d left join incoming i using (wb_id)
         where (d.source <> ALL(%s::text[]) and i.wb_id is null and d.missing_since is null)
            or (i.wb_id is not null and
-               (d.country,d.address,d.latitude,d.longitude,d.source,d.details,d.missing_since)
-               is distinct from (i.country,i.address,i.latitude,i.longitude,i.source,i.details,null::timestamptz))
+               (d.country,d.address,d.latitude,d.longitude,d.source,d.details - array['rating','holiday_schedule_raw'],d.missing_since)
+               is distinct from (i.country,i.address,i.latitude,i.longitude,i.source,i.details - array['rating','holiday_schedule_raw'],null::timestamptz))
     """, (protected,))
     changed = cursor.rowcount
     cursor.execute("select count(*) from incoming i where not exists (select from public.edpvz_wb_directory d where d.wb_id=i.wb_id)")
