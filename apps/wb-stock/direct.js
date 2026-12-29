@@ -92,6 +92,7 @@ async function decrypt(p,g){
  return {d,ts}
 }
 function select(){
+ document.body?.classList.toggle('bound',!!point&&target!==null)
  if(target!==null)document.body?.classList.toggle('profile',!point)
  picker.replaceChildren(...list.map(p=>new Option('ПВЗ '+p.point,p.org)))
  if(point)picker.value=point.org
@@ -101,6 +102,7 @@ function select(){
  if(target!==null&&permitted())try{if(localStorage.getItem(binding))$('#forget').hidden=false}catch{}
 }
 function clear(){
+ shelfState=undefined
  const box=document.querySelector('.download7');if(box)connect.append(box)
  seq++;point=null;data={};rows=[];stock=[];uid=null;view.replaceChildren();$('nav').replaceChildren();$('h1').textContent='Склад WB'
  state.textContent=target===null?'Подключи пункт для просмотра данных с ПК.':''
@@ -143,7 +145,12 @@ async function load(p,adding=false,bg=false){
   }
   if(changed||!bg){
    data=d;data.timestamp=ts;rows=d.rows;stock=rows.filter(r=>r[0]==='На пункте')
-   if(!bg||tab!==4)paint()
+   if(!bg||tab!==4){
+    const active=document.activeElement,focused=active?.closest('.findCell'),pos=focused&&[active.selectionStart,active.selectionEnd]
+    const scroll=window.scrollY
+    if(bg&&tab===0&&view.querySelector('dialog[open]'))view.querySelector('dialog[open]').onclose=()=>{if(tab===0&&point)paint()}
+    else {paint();if(focused){const field=view.querySelector('.findCell input');field?.focus({preventScroll:true});field?.setSelectionRange(...pos)}if(bg)window.scrollTo(0,scroll)}
+   }
   }
  }catch(e){
   if(n!==seq)return
@@ -201,23 +208,152 @@ function pages(target,arr,render){
  if(i+60<arr.length)nav.append(btn('Далее',()=>{i+=60;draw();target.scrollIntoView()}))}
  draw()
 }
+let shelfState
 function warehouse(){
- const cells=new Map((data.cells||[]).map(c=>[c,[]]))
- for(let r of stock){let c=r[2]||'Без ячейки';if(!cells.has(c))cells.set(c,[]);cells.get(c).push(r)}
- const groups=[...cells].sort((a,b)=>a[0].localeCompare(b[0],'ru',{numeric:true}))
- metrics({'На складе':stock.length,'Занято ячеек':groups.filter(([c,v])=>v.length&&c!=='Без ячейки').length,'В пути':rows.filter(r=>r[0]==='В пути').length,'Старше 5 дней':stock.filter(r=>age(r)>=5).length})
- let q=input('Ячейка, ШК, название или 4 цифры телефона'),bar=block(),tools=block(),out=block(''),mode=0
- bar.append(q)
- function draw(){tools.replaceChildren(...['Все ячейки','Занятые','Пустые','От 5 дней','Товары'].map((t,i)=>btn(t,()=>{mode=i;draw()},mode===i?'on':'')))
- let s=q.value.trim().toLowerCase(),match=r=>r.join(' ').toLowerCase().includes(s)
- if(mode===4)return pages(out,stock.filter(match),item)
- pages(out,groups.filter(([c,v])=>(c.includes(s)||v.some(match))&&[true,v.length,!v.length,v.some(r=>age(r)>=5)][mode]),([c,v])=>{
- let d=el('details'),h=el('summary')
- h.append(el('strong',c),el('span',v.length?'Товаров · '+v.length:'Пустая'),el('p',[...new Set(v.map(tel).filter(Boolean))].join(', ')))
- if(v.some(r=>age(r)>=5))h.append(el('b','От 5 дней'))
- d.append(h);let g=block('cards',d);d.ontoggle=()=>{if(d.open&&!g.children.length)g.append(...v.map(item))};return d})
+ 
+ if(!shelfState||shelfState.id!==point.org)shelfState={id:point.org,query:'',mode:0,order:0,grid:false,limit:60}
+ const st=shelfState, byNumber=new Map(), ru=new Intl.Collator('ru',{numeric:true})
+ const money=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'
+ const num=(n,a,b,c)=>n+' '+(n%100>=11&&n%100<=14?c:n%10===1?a:n%10>=2&&n%10<=4?b:c)
+ const count=n=>num(n,'товар','товара','товаров')
+ function group(number){
+  const key=String(number??'').trim()
+  if(!byNumber.has(key))byNumber.set(key,{key,here:[],next:[]})
+  return byNumber.get(key)
  }
- q.oninput=draw;draw()
+ for(const c of data.cells||[])if(String(c??'').trim())group(c)
+ for(const r of stock)group(r[2]).here.push(r)
+ const transit=rows.filter(r=>r[0]==='В пути')
+ for(const r of transit)if(String(r[2]??'').trim())group(r[2]).next.push(r)
+ const cells=Array.from(byNumber.values())
+ const clean=s=>String(s??'').toLocaleLowerCase('ru').replace(/ё/g,'е').trim()
+ for(const c of cells){
+  const all=c.here.concat(c.next)
+  c.phones=[...new Set(all.map(r=>String(r[5]||'')).filter(s=>/^\d{4}$/.test(s)))]
+  c.days=c.here.reduce((n,r)=>Number.isFinite(age(r))?Math.max(n,age(r),0):n,-1)
+  c.total=c.here.length&&c.here.every(r=>Number.isFinite(r[7]))?c.here.reduce((n,r)=>n+r[7],0):null
+  c.text=clean([c.key,...c.phones,...all.flatMap(r=>[r[1],r[6]])].join(' '))
+ }
+ const occupied=cells.filter(c=>c.key&&c.here.length).length
+ const empty=cells.filter(c=>c.key&&!c.here.length).length
+ const shelf=block('shelf')
+ const metricsBox=block('shelfStats',shelf)
+ const icons=[
+ 'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+ 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ 'M2 5h13v12H8M4 17H2V5M15 9h4l3 5v3h-2M15 17h1 M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2',
+ 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6','M9 6l6 6-6 6',
+ 'M3 5h2M9 5h12M3 12h2M9 12h12M3 19h2M9 19h12','M6 6l12 12M6 18L18 6']
+ function icon(i){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path')
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',icons[i]);svg.append(p);return svg
+ }
+ const stats=[['Товаров на складе',stock.length],['Занято ячеек',occupied],['Товаров в пути',transit.length],['Лежат от 5 дней',stock.filter(r=>age(r)>=5).length]]
+ stats.forEach(([label,value],i)=>{
+  const stat=block('stat',metricsBox),symbol=el('span');symbol.append(icon(i))
+  stat.append(symbol,el('small',label),el('strong',value.toLocaleString('ru-RU')))
+ })
+ const controls=block('shelfHead',shelf),line=block('shelfLine',controls),search=el('label','','findCell')
+ const q=input('Ячейка, ШК, товар или телефон')
+ q.value=st.query;q.autocomplete='off';search.append(icon(4),q)
+ const order=el('select');order.setAttribute('aria-label','Сортировка ячеек')
+ ;['По номеру ↑','По номеру ↓','Сначала старые','Больше товаров','По сумме ↓'].forEach((v,i)=>order.append(new Option(v,i)))
+ order.value=st.order
+ const switcher=block('layoutSwitch',line)
+ const layouts=['Список','Карточки'].map((name,i)=>{
+  const b=btn('',()=>{st.grid=!!i;draw()});b.append(icon(i?1:6));b.title=name;b.setAttribute('aria-label',name);switcher.append(b);return b
+ })
+ line.prepend(search,order)
+ const filters=block('shelfFilters',controls)
+ const modes=[['Все',()=>true],['Занятые',c=>c.key&&c.here.length],['Пустые',c=>c.key&&!c.here.length],['От 5 дней',c=>c.days>=5],['Есть в пути',c=>c.next.length],['Все товары',()=>true]]
+ if(byNumber.has(''))modes.push(['Без ячейки',c=>!c.key])
+ const chips=modes.map(([name,test],i)=>{
+  const b=btn(name,()=>{st.mode=i;st.limit=60;draw()})
+  const n=i===5?stock.length:i===2?empty:cells.filter(test).length
+  b.append(el('span',n));filters.append(b);return b
+ })
+ if(!chips[st.mode])st.mode=0
+ const out=block('shelfOut',shelf)
+ const dialog=el('dialog','','cellDialog');shelf.append(dialog)
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+ const days=c=>c.days<0?'—':c.days===0?'Сегодня':num(c.days,'день','дня','дней')
+ const phone=s=>'••• '+s.slice(0,2)+' '+s.slice(2)
+ function openCell(c){
+  dialog.replaceChildren()
+  const wrap=block('cellWrap',dialog),head=block('cellTitle',wrap),title=c.key?'Ячейка '+c.key:'Без ячейки'
+  dialog.setAttribute('aria-label',title)
+  const close=btn('',()=>dialog.close());close.append(icon(7));close.setAttribute('aria-label','Закрыть')
+  head.append(el('h2',title),close)
+  const summary=block('cellInfo',wrap)
+  summary.append(el('span',c.here.length?count(c.here.length):'Пустая'))
+  if(c.total!=null)summary.append(el('b',money(c.total)))
+  if(c.phones.length)summary.append(el('span',c.phones.map(phone).join(' · ')))
+  for(const [label,arr] of [['На складе',c.here],['В пути',c.next]]){
+   if(!arr.length)continue
+   wrap.append(el('h3',label+' · '+arr.length))
+   for(const r of arr){
+    const row=block('cellItem',wrap),heading=block('itemHeading',row)
+    heading.append(el('span',r[6]||'Товар без названия'))
+    if(Number.isFinite(r[7]))heading.append(el('b',money(r[7])))
+    row.append(el('small',[tel(r),r[4],r[8]&&'Коробка '+r[8]].filter(Boolean).join(' · ')))
+    for(const code of codes(r)){
+     const copy=btn(code,async()=>{
+      try{await navigator.clipboard.writeText(code);copy.textContent='Скопировано';setTimeout(()=>copy.textContent=code,1200)}
+      catch{const range=document.createRange();range.selectNodeContents(copy);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);copy.title='Выделено для копирования'}
+     },'copyCode')
+     copy.title='Скопировать ШК';row.append(copy)
+    }
+   }
+  }
+  dialog.showModal();dialog.scrollTop=0
+ }
+ function card(c){
+  const b=btn('',()=>openCell(c),'shelfCell'+(!c.here.length?' vacant':''))
+  const id=el('span',c.key||'Без ячейки','shelfNum')
+  const phones=el('span',c.phones.length?phone(c.phones[0]):'—','phoneTail')
+  if(c.phones.length>1)phones.append(el('small',' +'+(c.phones.length-1)))
+  const n=el('span',c.here.length?count(c.here.length):'Пустая','qty')
+  const price=el('span',c.total!=null?money(c.total):'—','sum')
+  const time=el('span',days(c),c.days>=5?'duration old':'duration')
+  const next=el('span',c.next.length?'+'+c.next.length+' в пути':'—','incoming'+(c.next.length?' marked':''))
+  b.append(id,phones,n,price,time,next,icon(5));return b
+ }
+ function draw(){
+  chips.forEach((b,i)=>b.setAttribute('aria-pressed',String(st.mode===i)))
+  layouts.forEach((b,i)=>b.setAttribute('aria-pressed',String(st.grid===!!i)))
+  const s=clean(q.value),digits=s.replace(/[\s-]/g,'')
+  const hitPhone=p=>/^\d{4}$/.test(digits)&&p===digits
+  out.replaceChildren()
+  order.hidden=switcher.hidden=st.mode===5
+  if(st.mode===5)return pages(out,stock.filter(r=>!s||clean([r[2],r[1],r[6],r[5]].join(' ')).includes(s)||hitPhone(r[5])),item)
+  const list=cells.filter(c=>modes[st.mode][1](c)&&(!s||c.text.includes(s)||c.phones.some(hitPhone)))
+  list.sort((a,b)=>{
+   if(!a.key||!b.key)return Number(!a.key)-Number(!b.key)
+   const byId=ru.compare(a.key,b.key)
+   return Number(clean(b.key)===s)-Number(clean(a.key)===s)||[byId,-byId,b.days-a.days,b.here.length-a.here.length,(b.total??-1)-(a.total??-1)][st.order]||byId
+  })
+  if(!list.length){
+   const msg=block('shelfEmpty',out);msg.append(el('h3','Ячейки не найдены'),btn('Сбросить фильтры',()=>{q.value=st.query='';st.mode=0;draw();q.focus()}));return
+  }
+  const grid=block(st.grid?'cellGrid':'cellList',out)
+  if(!st.grid){
+   const row=block('columnNames',grid)
+   for(const name of ['Ячейка','Телефон','Товары','Сумма','Хранение','В пути',''])row.append(el('span',name))
+  }
+  grid.append(...list.slice(0,st.limit).map(card))
+  const foot=block('shelfFoot',out);foot.append(el('small','Показано '+Math.min(st.limit,list.length)+' из '+list.length))
+  if(st.limit<list.length)foot.append(btn('Показать ещё '+Math.min(60,list.length-st.limit),()=>{st.limit+=60;draw()}))
+ }
+ q.oninput=()=>{st.query=q.value;st.limit=60;draw()}
+ order.onchange=()=>{st.order=Number(order.value);draw()}
+ q.onkeydown=e=>{if(e.key==='Enter'&&q.value.trim()){
+  e.preventDefault()
+  const exact=byNumber.get(q.value.trim())
+  if(exact&&st.mode!==5&&modes[st.mode][1](exact))openCell(exact)
+  else if(out.querySelector('.shelfCell:only-of-type'))out.querySelector('.shelfCell').click()
+ }}
+ draw()
 }
 function goods(){
  let arr=rows.filter(r=>tab===3||r[0]===(tab===1?'В пути':'Возвраты'))
