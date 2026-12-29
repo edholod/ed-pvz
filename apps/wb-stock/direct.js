@@ -635,7 +635,7 @@ $('#download7').onclick=()=>downloadStock()
 async function downloadStock(b=$('#download7'),note=$('#downloadNote')){
 
  if(b.disabled)return
- b.disabled=true;note.hidden=true
+ const label=b.textContent; b.disabled=true;note.hidden=true
  try{
   let complete=0;b.textContent='Подготовка…'
   const parts=await Promise.all(Array.from({length:7},async(_,i)=>{
@@ -654,5 +654,7 @@ async function downloadStock(b=$('#download7'),note=$('#downloadNote')){
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   note.textContent='Откройте EdPVZ-Stock-11.exe в загрузках на компьютере с WB ПВЗ.'
  }catch{note.textContent='Не удалось загрузить и проверить установщик. Повторите попытку.'}
- finally{b.disabled=false;b.textContent='Скачать программу';note.hidden=false}
+ finally{b.disabled=false;b.textContent=label;note.hidden=false}
 }
+
+$('#get11').onclick=()=>downloadStock($('#get11'),$('#note11'))

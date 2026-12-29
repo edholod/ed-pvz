@@ -607,7 +607,7 @@ initializeAccount().catch(e=>msg(/load failed|failed to fetch|networkerror/i.tes
 const warehouse=tile('Склад','Остатки, движение и инвентаризация','▦','#861548',body=>{
  const frame=node('iframe');frame.title='Склад WB '+publicPointId(id);
  frame.style.cssText='display:block;width:100%;height:72vh;border:0;border-radius:14px';
- frame.src='/apps/wb-stock/?point='+encodeURIComponent(id)+'&v=101';body.append(frame)
+ frame.src='/apps/wb-stock/?point='+encodeURIComponent(id)+'&v=111';body.append(frame)
 });
 warehouse.addEventListener('toggle',()=>{if(!warehouse.open)warehouse.querySelector('.passport-body').replaceChildren()})
 }
