@@ -398,14 +398,16 @@ function trace(){
    st.selected=null;out.replaceChildren()
    out.append(el('h3',(exact.length?'Совпадения по коду':'Похожие коды')+' · '+hits.length))
    pages(out,hits,g=>{
-    const b=btn('',()=>{st.selected=g.key;detail(g)},'traceMatch')
+    const b=btn('',()=>{st.selected=g.key;detail(g);out.scrollIntoView({block:'start'})},'traceMatch')
     b.append(el('b',title(g)),el('code',[...g.ids].join(' / ')),el('small',g.entries.map(info).join(' • ')))
+    b.append(el('strong','Открыть товар и историю →'))
     return b
    })
   }
   function detail(g){
    out.replaceChildren()
-   if(hits.length>1||!exact.length)out.append(btn('‹ Все совпадения · '+hits.length,choose))
+   if(hits.length>1)out.append(btn('‹ Все совпадения · '+hits.length,choose))
+   if(!exact.length)out.append(el('small','Совпадение по части кода'))
    const panel=block('tracePanel',out)
    panel.append(el('small','КАРТОЧКА ТОВАРА'),el('h2',title(g)))
    const ids=block('traceCodes',panel)
@@ -424,18 +426,25 @@ function trace(){
    fact('Цена',r=>Number.isFinite(r[7])?r[7].toLocaleString('ru-RU')+' ₽':'')
    fact('Артикул WB',r=>r[12]);fact('Оплата',r=>r[9]);fact('Коробка',r=>r[8])
    fact('На складе',r=>r[0]==='На пункте'&&age(r)>=0&&age(r)!=null?age(r)+' дн.':'')
-   const timeline=block('tracePanel',out)
+   const timeline=block('tracePanel traceHistory',out)
+   const show=btn('Перейти к истории ↓',()=>timeline.scrollIntoView({block:'start'}),'primary traceShow')
+   panel.insertBefore(show,ids)
+   panel.onclick=e=>{if(!e.target.closest('button'))timeline.scrollIntoView({block:'start'})}
    timeline.append(el('h3','Движение товара'),el('small','Сначала последние события · время рабочего ПК'))
    let events=new Map()
    for(const r of g.entries){
     const context=[r[3],r[2]&&'Ячейка '+r[2],r[8]&&'Коробка '+r[8],r[6]!==title(g)&&r[6]].filter(Boolean).join(' · ')
     const add=(date,label,description='')=>events.set(JSON.stringify([date,label,description]),{date,label,description})
     if(r[11]?.length){
-     for(const [date,label] of r[11])add(date,label)
-     add('',r[0],context)
+     for(const [date,label] of r[11])add(date,label,label.endsWith('обновление')&&label.startsWith(r[0])?context:'')
+     if(!r[11].some(x=>x[1]===r[0]+' · обновление'))add('',r[0],context)
     }else if(r[0]==='На пункте'&&r[4]){add(r[4],'Приёмка');add('',r[0],context)}
     else add(r[4]||'',r[0],context)
    }
+   const dated=[...events.values()].filter(e=>e.date).length
+   show.textContent=dated?'История движения · '+dated+' ↓':'Посмотреть записи WB ↓'
+   if(!dated)timeline.append(el('p','WB не передал время операций для этого товара.'))
+   if(dated===1)timeline.append(el('p','В сводке есть только одна запись с датой. Другие этапы движения не подтверждены.'))
    let undated=false
    for(const e of [...events.values()].sort((a,b)=>b.date.localeCompare(a.date))){
     if(!e.date&&!undated){timeline.append(el('h4','Записи WB без отдельной даты'));undated=true}
@@ -447,7 +456,7 @@ function trace(){
    timeline.append(el('small','Показаны только сведения из последней сводки WB. '+(data.traceVersion===1?'Удалённые из базы события могут отсутствовать.':'В старой сводке дата записи может быть временем обновления статуса.')))
   }
   const picked=hits.find(g=>g.key===st.selected)
-  if(picked||exact.length===1)detail(picked||exact[0]);else choose()
+  if(picked||hits.length===1)detail(picked||hits[0]);else choose()
  }
  q.oninput=()=>{st.selected=null;st.value=q.value;clearTimeout(timer);timer=setTimeout(draw,120)}
  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}}
