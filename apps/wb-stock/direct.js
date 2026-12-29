@@ -14,7 +14,148 @@ function account(){
  return a?.access_token && a.expires_at>Date.now()/1000 && a.user?.id || null}catch{return null}
 }
 const owner=target!==null?account():null
-const binding=JSON.stringify(['wb6',owner,target])
+const syncNote=el('small');state.after(syncNote)
+function keys13(p){
+ const user=p.guest?owner+'-'+p.guest:owner
+ return [JSON.stringify(['ed-stock-v2',user,p.org,p.point]),'stock-end:'+user+':'+p.point+':','progress13:'+user+':'+p.source]
+}
+function dates13(prefix){return Object.keys(localStorage).filter(k=>k.startsWith(prefix))}
+function dirty13(){
+ const p=point
+ if(!p?.source||!owner)return
+ localStorage.setItem(keys13(p)[2]+'dirty',crypto.randomUUID())
+ syncNote.textContent='Сохраняем изменения…'
+ clearTimeout(p.pushTimer);p.pushTimer=setTimeout(()=>progress13(p),800)
+}
+async function progress13(p){
+ if(!owner||!p?.source||p.syncing||p!==point||!can13(0)||!permitted())return
+ p.syncing=true
+ const [k,prefix,mark]=keys13(p),dirty=mark+'dirty',slot=p.guest||p.source
+ try{
+  const version=Number(localStorage.getItem(mark)||0),flag=localStorage.getItem(dirty)
+  const key=await crypto.subtle.importKey('raw',await mac13(p.key,'progress13|'+owner+'|'+slot),'AES-GCM',false,['encrypt','decrypt'])
+  let payload=''
+  if(flag){
+   const iv=crypto.getRandomValues(new Uint8Array(12))
+   const content=[localStorage.getItem(k),dates13(prefix).map(s=>[s.slice(prefix.length),localStorage.getItem(s)])]
+   payload=hex13(iv)+hex13(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc13(JSON.stringify(content))))
+  }
+  const res=await access13(slot,payload,version,'progress')
+  if(p!==point||!permitted())return
+  if(res.conflict){
+   syncNote.textContent='Другое устройство сохранило изменения. Ваша копия осталась здесь. '
+   syncNote.append(btn('Загрузить с другого устройства',()=>{if(confirm('Заменить местный отчёт и даты хранения?')){localStorage.removeItem(dirty);localStorage.removeItem(mark);progress13(p)}}));return
+  }
+  if(flag){
+   localStorage.setItem(mark,String(res.rev))
+   if(flag===localStorage.getItem(dirty))localStorage.removeItem(dirty)
+  }else if(res.payload){
+   const raw=unhex13(res.payload)
+   const [session,dates]=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12))))
+   if(p!==point||!permitted()||localStorage.getItem(dirty))return
+   if(session)localStorage.setItem(k,session);else localStorage.removeItem(k)
+   dates13(prefix).forEach(s=>localStorage.removeItem(s))
+   for(const [suffix,v] of dates)localStorage.setItem(prefix+suffix,v)
+   localStorage.setItem(mark,String(res.rev))
+   if(tab===4||tab===0){shelfState=undefined;paint()}
+  }else if(!res.rev&&!version&&(localStorage.getItem(k)||dates13(prefix).length)){dirty13();return}
+  syncNote.textContent=localStorage.getItem(dirty)?'Сохраняем изменения…':'Инвентаризация и даты хранения синхронизированы с вашим аккаунтом'
+ }catch{if(point===p)syncNote.textContent='Синхронизация отчёта и дат недоступна. Повторим автоматически.'}
+ finally{p.syncing=false}
+}
+setInterval(()=>{if(point&&(!document.hidden||localStorage.getItem(keys13(point)[2]+'dirty')))progress13(point)},30000)
+
+const ref13=new URLSearchParams(location.search).get('member')
+const enc13=s=>new TextEncoder().encode(s),hex13=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('')
+function unhex13(s){if(!/^(?:[0-9a-f]{2})+$/.test(s))throw Error();return Uint8Array.from(s.match(/../g),v=>parseInt(v,16))}
+async function mac13(key,msg){
+ const k=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-256'},false,['sign'])
+ return new Uint8Array(await crypto.subtle.sign('HMAC',k,enc13(msg)))
+}
+async function unpack13(p,raw,body){
+ let off=4
+ function next(){const n=new DataView(raw.buffer).getUint32(off);off+=4;if(n>raw.length-off)throw Error();off+=n;return raw.slice(off-n,off)}
+ const parse=b=>JSON.parse(new TextDecoder().decode(b))
+ const [salt,wraps]=parse(next())
+ if(!/^[a-f0-9]{32}$/.test(salt))throw Error()
+ const prefix='EP13|'+p.point+'|'+salt+'|'
+ async function dec(k,label,b){
+  const key=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt'])
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:enc13(prefix+label)},key,b.slice(12))
+ }
+ const keys=p.guest?parse(await dec(await mac13(p.key,p.nonce),p.guest,unhex13(wraps[p.guest]))):null
+ const d={id:p.point,version:2,codeVersion:1,rows:[],archive:[],days:[],cells:[]}
+ let ts,total=0
+ for(let i=0;i<5;i++){
+  const b=next()
+  if(p.guest&&!(p.mask&(1<<i)))continue
+  const plain=await dec(keys?unhex13(keys[i]):await mac13(p.key,prefix+i),i,b)
+  const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(),chunks=[]
+  for(;;){const {value,done}=await stream.read();if(done)break;if((total+=value.length)>13000000){await stream.cancel();throw Error()}chunks.push(value)}
+  const part=JSON.parse(await new Blob(chunks).text())
+  if(ts&&ts!==part.ts*1000)throw Error()
+  ts=part.ts*1000;d.rows=d.rows.concat(part.rows)
+  for(const name of ['archive','days','cells','storageVersion','traceVersion'])if(name in part)d[name]=part[name]
+ }
+ if(!ts||off!==raw.length)throw Error()
+ return {d,ts,body}
+}
+async function access13(op,who='',bits=0,mode='access'){
+ if(!target||!permitted())throw Error('Войдите на edpvz.ru и снова откройте ссылку.')
+ const a=JSON.parse(localStorage.getItem('edpvz-auth-v1'))
+ const r=await fetch('https://duerixyhzapotoeclggz.supabase.co/rest/v1/rpc/ed_stock_'+mode+'13',{method:'POST',credentials:'omit',redirect:'error',headers:{apikey:'sb_publishable_fKE2S2rAz7VMa54rgO4uvQ_vyzFPwmV',Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify({dest:target,op,who,bits}),signal:AbortSignal.timeout(12000)})
+ if(!r.ok)throw Error(op==='add'?'Проверьте логин. Возможно, пользователь уже добавлен.':'Проверьте подключение и права аккаунта.')
+ return r.json()
+}
+const scopes13=['Ячейки, склад и инвентаризация','В пути','Возвраты, коробки и брак','Выдачи, примерка, поиск, излишки и архив','Операции и статистика']
+function can13(i){return !point?.guest||!!(point.mask&[1,2,4,15,1,16,16,0][i])}
+function staff13(){
+ document.querySelector('#staff13')?.remove()
+ if(!point?.source||point.guest||!linked)return
+ const p=point,box=el('details','','panel');box.id='staff13'
+ $('nav').before(box)
+ box.append(el('summary','Доступ сотрудников и другие устройства'))
+ box.append(el('p','На другом устройстве войдите в свой аккаунт и вставьте код из программы один раз. Сотруднику передайте только его ссылку и отдельный код. Для выдачи прав нужен «Склад 13» на ПК.'))
+ const name=input('Логин сотрудника в Эд ПВЗ','text'),grid=block('tools',box)
+ grid.append(name)
+ const checks=scopes13.map(t=>{const l=el('label'),c=el('input');c.type='checkbox';l.append(c,' '+t);grid.append(l);return c})
+ const note=el('p'),out=el('div')
+ async function render(op,who,bits){
+  try{
+   note.textContent='Проверяем…'
+   const records=await access13(op,who,bits)
+   out.replaceChildren()
+   note.textContent='Поиск по ШК доступен только по открытым товарам. Изменения вступят в силу после отправки с ПК. Для смены прав отзовите доступ и добавьте заново.'
+   for(const a of records){
+    const row=block('tools',out)
+    row.append(el('b','@'+a.name),el('small',scopes13.filter((_,i)=>a.mask&(1<<i)).join(' · ')),
+     btn('Скопировать приглашение',async()=>{
+      if(!permitted()||point!==p)return
+      const code='ED13.'+p.point+'.'+hex13(await mac13(p.key,'invite|'+a.id))
+      const txt=location.origin+'/apps/wb-stock/?point='+encodeURIComponent(target)+'&member='+a.id+'&v=130\n'+code
+      try{await navigator.clipboard.writeText(txt);note.textContent='Ссылка и код скопированы. Передайте их лично сотруднику.'}catch{prompt('Ссылка и код',txt.replace('\n',' '))}
+     }),btn('Отозвать',()=>{if(confirm('Отозвать доступ у @'+a.name+'?'))render('delete',a.id)}))
+   }
+  }catch(e){note.textContent=e.message}
+ }
+ box.append(btn('Предоставить доступ',()=>{
+  const bits=checks.reduce((n,c,i)=>n|(c.checked?1<<i:0),0),who=name.value.trim().replace(/^@/,'')
+  if(!bits||!who){note.textContent='Укажите логин и выберите разделы.';return}
+  render('add',who,bits)
+ },'primary'),note,out)
+ box.ontoggle=()=>{if(box.open)render('list')}
+}
+async function employee13(code){
+ try{
+  const a=await access13('open',ref13)
+  if(!a.id)throw Error('Нет доступа. Проверьте аккаунт и приглашение.')
+  const m=/^ED13\.([1-9]\d{0,11})\.([0-9a-f]{64})$/.exec(code)
+  if(!m)throw Error('Введите личный код сотрудника из приглашения.')
+  await load({guest:a.id,mask:a.mask,nonce:a.nonce,source:a.station,org:a.gist,point:m[1],key:unhex13(m[2]),code},true,false,true)
+ }catch(e){state.textContent=e.message}
+}
+
+const binding=JSON.stringify(ref13?['guest13',owner,target,ref13]:['wb6',owner,target])
 function permitted(){return target===null||!!owner&&owner===account()}
 let linked=null,watch=0
 async function link(action,source){
@@ -47,7 +188,7 @@ async function pair(raw,restore=false){
  if(!info.gist){
  if(box)state.after(box)
 
- state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Если данные не появились через несколько минут, установите «Склад 12» на рабочем ПК и нажмите «Проверить».'
+ state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Если данные не появились через несколько минут, установите «Склад 13» на рабочем ПК и нажмите «Проверить».'
  setTimeout(()=>{if(id===watch)pair(raw,true)},20000)
  return
  }
@@ -79,6 +220,8 @@ async function decrypt(p,g){
   return content==='-'?'':content
  }))).join('')
  const raw=bytes(body)
+ if(new TextDecoder().decode(raw.slice(0,4))==='EP13')return unpack13(p,raw,body)
+ if(p.guest)throw Error()
  const key=await crypto.subtle.importKey('raw',p.key,'AES-GCM',false,['decrypt'])
  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:new TextEncoder().encode('WB3.'+p.point)},key,raw.slice(12)))
  const line=plain.indexOf(10)
@@ -102,6 +245,8 @@ function select(){
  if(target!==null&&permitted())try{if(localStorage.getItem(binding))$('#forget').hidden=false}catch{}
 }
 function clear(){
+ syncNote.textContent=""
+ document.querySelector('#staff13')?.remove()
  resetRetry();const cachePathForClear=point&&cachePath(point);if(cachePathForClear&&window.caches)caches.open('ed-stock-encrypted-v1').then(c=>c.delete(cachePathForClear)).catch(()=>{})
  lookupState=undefined;shelfState=undefined
  const box=document.querySelector('.download7');if(box)connect.append(box)
@@ -171,7 +316,7 @@ async function load(p,adding=false,bg=false,verified=false){
  let error='Сводка недоступна. Проверь подключение к GitHub.'
  try{
   if(p.source&&!verified){
-   const info=await link('read',p.source)
+   const info=p.guest?await access13('open',p.guest):await link('read',p.source)
    if(n!==seq)return
    if(info.station!==p.source||info.gist!==p.org){list=[];clear();busy=false;select();connect.hidden=false;localStorage.removeItem(binding);linked=null;state.textContent='Связь с пунктом отключена.';return}
   }
@@ -212,7 +357,7 @@ async function load(p,adding=false,bg=false,verified=false){
   }
   if(n!==seq||!permitted())return
   if(next)retry(p,adding&&!snapshot,next)
-  if(!snapshot){error=notice;throw Error()}
+  if(!snapshot){error=p.guest?'Проверьте код и дождитесь отправки со «Склада 13» на ПК.':notice;throw Error()}
   const {d,ts}=snapshot
   if(n!==seq)return
   if(!permitted()){location.reload();return}
@@ -221,7 +366,8 @@ async function load(p,adding=false,bg=false,verified=false){
    list.push(p);connect.hidden=true;field.value=''
   }
   const changed=point!==p||data.timestamp!==ts
-  point=p;uid=owner||p.org;select()
+  if(p.guest)try{localStorage.setItem(binding,p.code)}catch{}
+  point=p;uid=p.guest?owner+'-'+p.guest:owner||p.org;select();if(adding||!document.querySelector('#staff13')&&!p.guest&&linked)staff13();if(!bg)progress13(p)
   state.textContent=(target===null?'Источник '+p.point:'Склад подключён')+' · последняя отправка '+new Date(ts).toLocaleString('ru-RU')+' · проверено '+new Date().toLocaleTimeString('ru-RU')
   if(snapshot.time)state.textContent=notice+' Сохранённая копия · данные на '+new Date(ts).toLocaleString('ru-RU')
   if(adding&&target!==null&&!p.source){
@@ -239,6 +385,7 @@ async function load(p,adding=false,bg=false,verified=false){
   }
  }catch(e){
   if(n!==seq)return
+  if(p.guest){clear();list=[];busy=false;connect.hidden=false;resetRetry()}
   state.textContent=error+(point?' Показаны данные за прошлое обновление.':'')
 
   select()
@@ -246,6 +393,7 @@ async function load(p,adding=false,bg=false,verified=false){
 }
 $('#open').onclick=()=>{
  const s=field.value.trim();field.value=''
+ if(ref13)return employee13(s.split(/\s+/).pop())
  if(s.startsWith('WB6.'))return pair(s)
  try{const p=parse(s);load(p,true)}catch(e){state.textContent=e.message}
 }
@@ -253,6 +401,7 @@ field.onkeydown=e=>{if(e.key==='Enter')$('#open').click()}
 $('#add').onclick=()=>{connect.hidden=false;field.focus()}
 $('#forget').onclick=async()=>{
  if(linked){
+  if(!confirm('Отключить пункт на всех устройствах и отозвать доступ всех сотрудников?'))return
   try{await link('remove',linked)}catch(e){state.textContent=e.message;return}
   linked=null
  }
@@ -270,8 +419,9 @@ picker.onchange=()=>{
 $('#refresh').onclick=()=>{if(point)load(point)}
 setInterval(()=>{if(point&&!busy&&!retryBox.childElementCount&&!document.hidden&&$('#auto').checked)load(point,false,true)},120000)
 function paint(){
+ if(!can13(tab))tab=tabs.findIndex((_,i)=>can13(i))
  $('h1').textContent=tabs[tab]
- $('nav').replaceChildren(...tabs.map((t,i)=>btn(t,()=>{tab=i;paint();if(i===3)view.querySelector('.traceBar input')?.select()},i===tab?'on':'')))
+ $('nav').replaceChildren(...tabs.map((t,i)=>btn(t,()=>{tab=i;paint();if(i===3)view.querySelector('.traceBar input')?.select()},i===tab?'on':'')).filter((_,i)=>can13(i)))
  view.replaceChildren()
  if(tab===7){view.append(el('h2','Фото и видео прямо на ПК'),el('p','Нажми «С телефона» в программе на ПК. Подключи телефон к той же доверенной сети и отсканируй QR камерой. Локальная передача по HTTP, без облака. До 500 МБ на файл.'),el('code','%LOCALAPPDATA%\\EdPVZ\\WB\\Media'));return}
  if(!point||!data.id)return
@@ -400,7 +550,7 @@ function warehouse(){
    st.mode=st.mode===statModes[i]?0:statModes[i];st.limit=60;q.value=st.query='';draw()
   },'stat'),symbol=el('span');symbol.append(icon(i))
   stat.append(symbol,el('small',label),el('strong',[stock.length,occupied,transit.length,0][i].toLocaleString('ru-RU')))
-  metricsBox.append(stat);return stat
+  if(i!==2||can13(1))metricsBox.append(stat);return stat
  })
  function editDate(r,row){
   const line=block('deadline',row)
@@ -420,7 +570,7 @@ function warehouse(){
    if(!field.validity.valid){field.reportValidity();return}
    try{
     if(field.value){localStorage.setItem(manualKey(r),field.value);manual.set(r,field.value)}
-    else{localStorage.removeItem(manualKey(r));manual.delete(r)}
+    else{localStorage.removeItem(manualKey(r));manual.delete(r)};dirty13()
     updateDay(r);show();draw()
    }catch{field.value=manual.get(r)||'';alert('Не удалось сохранить дату в браузере')}
   }
@@ -460,7 +610,7 @@ function warehouse(){
   summary.append(el('span',c.here.length?count(c.here.length):'Пустая'))
   if(c.total!=null)summary.append(el('b',money(c.total)))
   if(c.phones.length)summary.append(el('span',c.phones.map(phone).join(' · ')))
-  if(!data.codeVersion)wrap.append(el('small','Для подписей к кодам откройте «Поиск по ШК» и скачайте «Склад 12».'))
+  if(!data.codeVersion)wrap.append(el('small','Для подписей к кодам откройте «Поиск по ШК» и скачайте «Склад 13».'))
   for(const [label,arr] of [['На складе',c.here],['В пути',c.next]]){
    if(!arr.length)continue
    wrap.append(el('h3',label+' · '+arr.length))
@@ -643,8 +793,8 @@ function trace(){
  draw()
  if(data.codeVersion!==1||data.traceVersion===0){
   const help=block('tracePanel',root)
-  help.append(el('b',data.traceVersion===0?'Из-за большого количества товаров видна только часть истории.':'Чтобы увидеть подписи к кодам, установите «Склад 12» на компьютере пункта.'))
-  if(data.traceVersion!==0){const note=el('small'),b=btn('Скачать «Склад 12»',()=>downloadStock(b,note),'traceDownload');help.append(b,note)}
+  help.append(el('b',data.traceVersion===0?'Из-за большого количества товаров видна только часть истории.':'Чтобы увидеть подписи к кодам, установите «Склад 13» на компьютере пункта.'))
+  if(data.traceVersion!==0){const note=el('small'),b=btn('Скачать «Склад 13»',()=>downloadStock(b,note),'traceDownload');help.append(b,note)}
  }
 }
 
@@ -663,10 +813,10 @@ function goods(){
 function inventory(){
  const key=JSON.stringify(['ed-stock-v2',uid,point.org,point.point])
  let session=JSON.parse(localStorage.getItem(key)||'null')
- function save(){try{localStorage.setItem(key,JSON.stringify(session))}catch{alert('Не хватает места для сохранения. Скачай отчёт перед закрытием.')}}
+ function save(){try{localStorage.setItem(key,JSON.stringify(session));dirty13()}catch{alert('Не хватает места для сохранения. Скачай отчёт перед закрытием.')}}
  if(!session){
   const lo=input('С ячейки','number'),hi=input('По ячейку','number')
-  view.append(el('p','Зафиксируем товары на момент старта. Прогресс хранится только в этом браузере для выбранного ПВЗ. Оставь границы пустыми для проверки всего склада.'))
+  view.append(el('p','Зафиксируем товары на момент старта. Перед сменой устройства дождитесь подтверждения синхронизации. Оставь границы пустыми для проверки всего склада.'))
   block().append(lo,hi,btn('Начать проверку',()=>{
    let expected=stock.filter(r=>(!lo.value&&!hi.value)||(r[2]&&(!lo.value||+r[2]>=+lo.value)&&(!hi.value||+r[2]<=+hi.value))).map(r=>[codes(r),r[2]])
    if(!expected.length)return alert('В диапазоне нет товаров')
@@ -691,7 +841,7 @@ function inventory(){
  if(!session.done){
  line.append(cell,scan,btn('Учесть',add,'primary'),btn('Отменить скан',()=>{session.log.pop();save();paint()}),btn('Завершить',()=>{if(confirm('Завершить проверку?')){session.done=true;save();paint()}}),msg)
  scan.onkeydown=e=>{if(e.key==='Enter')add()};cell.onkeydown=e=>{if(e.key==='Enter')scan.focus()};(cell.value?scan:cell).focus()
- }else line.append(btn('Новая проверка',()=>{if(confirm('Заменить текущий отчёт? Сначала сохрани его.')){localStorage.removeItem(key);paint()}}))
+ }else line.append(btn('Новая проверка',()=>{if(confirm('Заменить текущий отчёт? Сначала сохрани его.')){localStorage.removeItem(key);dirty13();paint()}}))
  function draw(){
   let report=session.log.map(([code,at,i,to,result])=>({code,at,to,result})).reverse()
   session.expected.forEach(([a,to],i)=>{if(!used.has(i))report.push({code:a.join(' / '),at:'',to,result:!a.length?'Нет ШК':session.done?'Не найден':'Не проверен'})})
@@ -774,16 +924,28 @@ $('#many').onclick=()=>{
 
 if(target!==null){
  $('#add').hidden=$('#many').hidden=true
- $('#forget').textContent='Отключить'
+ $('#forget').textContent=ref13?'Забыть код':'Отключить пункт'
  $('#connect small').textContent='Установите программу на компьютере с WB ПВЗ. Скопируйте код из её окна и вставьте выше. Код даёт доступ к складу и сохранится в этом браузере.'
  $('#connect h2').textContent='Пункт не добавлен'
  $('#open').textContent='Подключить'
  field.placeholder='Вставьте код подключения'
- const guard=()=>{if(!permitted()){list=[];busy=false;clear();select();field.value='';connect.hidden=true;state.textContent='Войдите в Эд ПВЗ и повторно откройте пункт.'}}
+ const guard=()=>{if(!permitted()){list=[];busy=false;clear();select();field.value='';connect.hidden=true;state.textContent=ref13?'Войдите на edpvz.ru под своим аккаунтом и снова откройте ссылку из приглашения.':'Войдите в Эд ПВЗ и повторно откройте пункт.'}}
  window.addEventListener('storage',guard)
  setInterval(guard,5000)
+ if(ref13){
+  document.body.classList.add('employee13')
+  $('#connect h2').textContent='Склад сотрудника'
+  $('#connect small').textContent='Войдите в Эд ПВЗ и вставьте личный код. Сохраните ссылку для входа на другом устройстве.'
+  field.placeholder='Личный код ED13'
+  setInterval(async()=>{const p=point;if(p?.guest)try{if((await access13('open',p.guest)).id===p.guest)return}catch{}else return
+   if(point===p){list=[];busy=false;clear();select();connect.hidden=false;state.textContent='Доступ не подтверждён. Проверьте подключение.'}
+  },30000)
+ }else{
+ const forget=btn('Забыть код на устройстве',()=>{localStorage.removeItem(binding);location.reload()})
+ document.querySelector('.upgrade').append(forget)
+ }
  if(!permitted())guard()
- else try{const saved=localStorage.getItem(binding);if(saved?.startsWith('WB6.'))pair(saved,true);else if(saved){$('#forget').hidden=false;load(parse(saved),true)}}catch{}
+ else try{const saved=localStorage.getItem(binding);if(ref13){if(saved)employee13(saved)}else if(saved?.startsWith('WB6.'))pair(saved,true);else if(saved){$('#forget').hidden=false;load(parse(saved),true)}}catch{}
 }
 
 $('#download7').onclick=()=>downloadStock()
@@ -794,20 +956,20 @@ async function downloadStock(b=$('#download7'),note=$('#downloadNote')){
  try{
   let complete=0;b.textContent='Подготовка…'
   const parts=await Promise.all(Array.from({length:7},async(_,i)=>{
-   const r=await fetch('/apps/wb-stock/v12/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
+   const r=await fetch('/apps/wb-stock/v13/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
    if(!r.ok)throw Error()
    const data=await r.arrayBuffer()
-   if(data.byteLength!==(i===6?364348:3000000))throw Error()
+   if(data.byteLength!==(i===6?365075:3000000))throw Error()
    b.textContent='Загрузка '+Math.floor(++complete*100/7)+'%'
    return data
   }))
   const file=new Blob(parts,{type:'application/octet-stream'})
   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
-  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='7ec80d16be462edbacbff15da3877e41a3720d69c37ad29e8cfabecaef8fc67e')throw Error()
+  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='9e31b9ed1d3271f6b0406170b5b76b1259ff86400f918347da1b58039fb9a26f')throw Error()
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-12.exe'
+  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-13.exe'
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-  note.textContent='Откройте EdPVZ-Stock-12.exe в загрузках на компьютере с WB ПВЗ.'
+  note.textContent='Откройте EdPVZ-Stock-13.exe в загрузках на компьютере с WB ПВЗ.'
  }catch{note.textContent='Не удалось загрузить и проверить установщик. Повторите попытку.'}
  finally{b.disabled=false;b.textContent=label;note.hidden=false}
 }
