@@ -43,11 +43,15 @@ async function pair(raw,restore=false){
  if(info.station!==m[2]){localStorage.removeItem(binding);linked=null;clear();select();connect.hidden=false;throw Error('Подключение изменилось. Вставьте действующий код.')}
  linked=m[2];connect.hidden=true;$('#forget').hidden=false
  try{localStorage.setItem(binding,raw)}catch{}
+ const box=document.querySelector('.download7')
  if(!info.gist){
- state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Обычно это занимает до двух минут.'
+ if(box)state.after(box)
+
+ state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Если данные не появились через несколько минут, установите «Склад 9» на рабочем ПК и нажмите «Проверить».'
  setTimeout(()=>{if(id===watch)pair(raw,true)},20000)
  return
  }
+ if(box)connect.append(box)
  const item=parse(['WB3',m[1],info.gist,m[3]].join('.'))
  item.source=m[2]
  await load(item,true)
@@ -89,6 +93,7 @@ function select(){
  if(target!==null&&permitted())try{if(localStorage.getItem(binding))$('#forget').hidden=false}catch{}
 }
 function clear(){
+ const box=document.querySelector('.download7');if(box)connect.append(box)
  seq++;point=null;data={};rows=[];stock=[];uid=null;view.replaceChildren();$('nav').replaceChildren();$('h1').textContent='Склад WB'
  state.textContent=target===null?'Подключи пункт для просмотра данных с ПК.':''
 }
@@ -351,20 +356,20 @@ $('#download7').onclick=async()=>{
  try{
   let complete=0;b.textContent='Подготовка…'
   const parts=await Promise.all(Array.from({length:7},async(_,i)=>{
-   const r=await fetch('/apps/wb-stock/v7/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
+   const r=await fetch('/apps/wb-stock/v9/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
    if(!r.ok)throw Error()
    const data=await r.arrayBuffer()
-   if(data.byteLength!==(i===6?301884:3000000))throw Error()
+   if(data.byteLength!==(i===6?366169:3000000))throw Error()
    b.textContent='Загрузка '+Math.floor(++complete*100/7)+'%'
    return data
   }))
   const file=new Blob(parts,{type:'application/octet-stream'})
   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
-  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='d4975ca0ecdf26da62a1febe344215cee03f9e3d95e8567badd1f98d1803e7cf')throw Error()
+  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='cd6038730db5295c95dbdffe49bbe78ab7e280ab85b4b75ba3af7bf391576658')throw Error()
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-7.exe'
+  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-9.exe'
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-  note.textContent='Откройте EdPVZ-Stock-7.exe в загрузках на компьютере с WB ПВЗ.'
+  note.textContent='Откройте EdPVZ-Stock-9.exe в загрузках на компьютере с WB ПВЗ.'
  }catch{note.textContent='Не удалось загрузить и проверить установщик. Повторите попытку.'}
  finally{b.disabled=false;b.textContent='Скачать программу';note.hidden=false}
 }
