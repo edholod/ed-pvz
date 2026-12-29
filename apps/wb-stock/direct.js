@@ -114,7 +114,7 @@ async function load(p,adding=false,bg=false){
  const n=++seq
  busy=true
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),25000)
- if(!bg)state.textContent='Загружаем зашифрованную сводку…'
+ if(!bg)state.textContent='Загружаем данные склада…'
  let error='Сводка недоступна. Проверь подключение к GitHub.'
  try{
   if(p.source&&!adding){
@@ -128,7 +128,7 @@ async function load(p,adding=false,bg=false){
    if(res.status===404)error='Gist недоступен. Проверь код или запроси новый.'
    throw Error()
   }
-  error='Не удалось проверить сводку. Проверь код и версию сборщика.'
+  error='Не удалось открыть склад. Проверьте код подключения и обновите программу на компьютере пункта.'
   const {d,ts}=await decrypt(p,await res.json())
   if(n!==seq)return
   if(!permitted()){location.reload();return}
@@ -154,7 +154,7 @@ async function load(p,adding=false,bg=false){
   }
  }catch(e){
   if(n!==seq)return
-  state.textContent=error+(point?' Показана прежняя сводка.':'')
+  state.textContent=error+(point?' Показаны данные за прошлое обновление.':'')
   if(error.includes('приостановлено'))$('#auto').checked=false
   select()
  }finally{clearTimeout(timeout);if(n===seq)busy=false}
@@ -200,7 +200,18 @@ function metrics(obj){let g=block('metrics');for(let [k,v] of Object.entries(obj
 const tel=r=>r[5]?'••• '+r[5].slice(0,2)+' '+r[5].slice(2):''
 const age=r=>/^\d{4}-/.test(r[4])?Math.floor((Date.now()-Date.parse(r[4].replace(' ','T')))/86400000):null
 const codes=r=>r[1].split(' / ').filter(Boolean)
-function item(r){let a=el('article');a.append(el('small',r[0]+(r[2]?' · Ячейка '+r[2]:'')),el('h3',r[6]||r[3]||'Товар'),el('code',r[1]||'Без ШК'),el('p',[tel(r),r[3],r[4],r[8]&&'Коробка '+r[8],r[9]].filter(Boolean).join(' · ')));if(r[7]!=null)a.append(el('b',r[7]+' ₽'));if(codes(r).length)a.append(btn("Движение товара →",()=>jumpTrace(r),"traceLink"));return a}
+function plainStage(label){
+ const stage=label.split(' · ')[0]
+ return new Map([['В пути','Товар едет в пункт выдачи'],['На пункте','Товар в пункте выдачи'],['Выдачи','Товар выдан покупателю'],['Приёмка','Товар приняли в пункте'],['Выдача','Товар выдали покупателю'],['Возврат','Оформили возврат'],['Возвраты','Товар в возвратах'],['История','Прошлая запись о товаре'],['Примерка','Товар на примерке'],['Поиск','Товар ищут'],['Брак','Отмечен брак'],['Излишки','Товар отмечен как лишний']]).get(stage)||'Сведения о товаре обновились'
+}
+function statusNote(r){
+ return new Map([['GOODS_DECLINED','Отказ от товара'],['GOODS_NEED_TO_REACCEPT','Нужна повторная приёмка'],['GOODS_READY','Готов к выдаче']]).get(r[3])||''
+}
+function payment(r){
+ if(!r[9])return ''
+ return new Map([['CARD','Картой'],['CASH','Наличными'],['SBP','Через СБП'],['BALANCE','С баланса']]).get(r[9])||'Уточните в приложении WB'
+}
+function item(r){let a=el('article');a.append(el('small',r[0]+(r[2]?' · Ячейка '+r[2]:'')),el('h3',r[6]||'Товар без названия'),el('code',r[1]||'Без ШК'),el('p',[tel(r),statusNote(r),r[4],r[8]&&'Коробка '+r[8],payment(r)].filter(Boolean).join(' · ')));if(r[7]!=null)a.append(el('b',r[7]+' ₽'));if(codes(r).length)a.append(btn("Движение товара →",()=>jumpTrace(r),"traceLink"));return a}
 function pages(target,arr,render){
  let i=0
  function draw(){target.replaceChildren();let g=block('cards',target);for(let r of arr.slice(i,i+60))g.append(render(r))
@@ -393,7 +404,7 @@ function trace(){
   if(!s){out.append(el('h3','Отсканируйте этикетку товара'),el('p','Здесь появятся данные товара, ячейка и история движения по пункту.'));return}
   const exact=list.filter(g=>g.keys.includes(s))
   const hits=exact.length?exact:list.filter(g=>g.keys.some(k=>k.includes(s)))
-  if(!hits.length){out.append(el('h3','ШК не найден'),el('p','В сводке этого пункта такого кода нет. Проверьте стикер и дату обновления склада.'));return}
+  if(!hits.length){out.append(el('h3','ШК не найден'),el('p','В этом пункте товар с таким кодом не найден. Проверьте стикер и дату обновления склада.'));return}
   const choose=()=>{
    st.selected=null;out.replaceChildren()
    out.append(el('h3',(exact.length?'Совпадения по коду':'Похожие коды')+' · '+hits.length))
@@ -416,24 +427,24 @@ function trace(){
     b.title='Скопировать код';ids.append(b)
    }
    const latest=g.entries.flatMap(r=>r[11]||[]).sort((a,b)=>b[0].localeCompare(a[0]))[0]
-   if(latest)panel.append(el('p','Последнее событие · '+latest[1]+' · '+pretty(latest[0]),'lastTrace'))
+   if(latest)panel.append(el('p',plainStage(latest[1])+' · '+pretty(latest[0]),'lastTrace'))
    const facts=block('traceFacts',panel)
    function fact(label,fn){
     const v=[...new Set(g.entries.map(fn).filter(Boolean))]
     if(v.length){const a=block('traceFact',facts);a.append(el('small',label),el('b',v.join(' / ')))}
    }
-   fact('Раздел WB',r=>r[0]);fact('Ячейка',r=>r[2]);fact('Клиент',tel)
+   fact('Статус товара',r=>r[0]==='История'&&g.entries.length>1?'':plainStage(r[0]));fact('Ячейка',r=>r[2]);fact('Телефон клиента',tel)
    fact('Цена',r=>Number.isFinite(r[7])?r[7].toLocaleString('ru-RU')+' ₽':'')
-   fact('Артикул WB',r=>r[12]);fact('Оплата',r=>r[9]);fact('Коробка',r=>r[8])
+   fact('Артикул WB',r=>r[12]);fact('Способ оплаты',payment);fact('Коробка',r=>r[8])
    fact('На складе',r=>r[0]==='На пункте'&&age(r)>=0&&age(r)!=null?age(r)+' дн.':'')
    const timeline=block('tracePanel traceHistory',out)
    const show=btn('Перейти к истории ↓',()=>timeline.scrollIntoView({block:'start'}),'primary traceShow')
    panel.insertBefore(show,ids)
    panel.onclick=e=>{if(!e.target.closest('button'))timeline.scrollIntoView({block:'start'})}
-   timeline.append(el('h3','Движение товара'),el('small','Сначала последние события · время рабочего ПК'))
+   timeline.append(el('h3','Движение товара'),el('small','Сверху — самые свежие события. Время указано по часам пункта выдачи.'))
    let events=new Map()
    for(const r of g.entries){
-    const context=[r[3],r[2]&&'Ячейка '+r[2],r[8]&&'Коробка '+r[8],r[6]!==title(g)&&r[6]].filter(Boolean).join(' · ')
+    const context=[statusNote(r),r[2]&&'Ячейка '+r[2],r[8]&&'Коробка '+r[8],r[6]!==title(g)&&r[6]].filter(Boolean).join(' · ')
     const add=(date,label,description='')=>events.set(JSON.stringify([date,label,description]),{date,label,description})
     if(r[11]?.length){
      for(const [date,label] of r[11])add(date,label,label.endsWith('обновление')&&label.startsWith(r[0])?context:'')
@@ -442,18 +453,18 @@ function trace(){
     else add(r[4]||'',r[0],context)
    }
    const dated=[...events.values()].filter(e=>e.date).length
-   show.textContent=dated?'История движения · '+dated+' ↓':'Посмотреть записи WB ↓'
-   if(!dated)timeline.append(el('p','WB не передал время операций для этого товара.'))
-   if(dated===1)timeline.append(el('p','В сводке есть только одна запись с датой. Другие этапы движения не подтверждены.'))
+   show.textContent=dated?'История движения · '+dated+' ↓':'Посмотреть подробности ↓'
+   if(!dated)timeline.append(el('p','Дата и время неизвестны.'))
+   if(dated===1)timeline.append(el('p','Пока известна дата только одного события.'))
    let undated=false
    for(const e of [...events.values()].sort((a,b)=>b.date.localeCompare(a.date))){
-    if(!e.date&&!undated){timeline.append(el('h4','Записи WB без отдельной даты'));undated=true}
+    if(!e.date&&!undated){timeline.append(el('h4','Без даты'));undated=true}
     const line=block('traceEvent',timeline)
     if(e.date)line.append(el('small',pretty(e.date)))
-    line.append(el('b',e.label))
+    line.append(el('b',plainStage(e.label)))
     if(e.description)line.append(el('span',e.description))
    }
-   timeline.append(el('small','Показаны только сведения из последней сводки WB. '+(data.traceVersion===1?'Удалённые из базы события могут отсутствовать.':'В старой сводке дата записи может быть временем обновления статуса.')))
+   if(data.traceVersion!==1)timeline.append(el('small','Дата может показывать, когда WB обновил сведения о товаре.'))
   }
   const picked=hits.find(g=>g.key===st.selected)
   if(picked||hits.length===1)detail(picked||hits[0]);else choose()
@@ -463,7 +474,7 @@ function trace(){
  draw()
  if(data.traceVersion!==1){
   const help=block('tracePanel',root)
-  help.append(el('b',data.traceVersion===0?'Большая сводка · доступна сокращённая история':'Для подробной истории обновите сборщик на рабочем ПК до «Склад 10».'))
+  help.append(el('b',data.traceVersion===0?'Из-за большого количества товаров видна только часть истории.':'Чтобы увидеть больше событий, установите «Склад 10» на компьютере пункта.'))
   if(data.traceVersion!==0){const note=el('small'),b=btn('Скачать «Склад 10»',()=>downloadStock(b,note),'traceDownload');help.append(b,note)}
  }
 }
