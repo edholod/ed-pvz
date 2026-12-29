@@ -28,7 +28,6 @@ details summary{color:var(--accent);cursor:pointer}nav{justify-content:center;ma
 <form id="filter"><label>Город или населённый пункт <select id="city"><option value="">Все города и населённые пункты</option></select></label><label>Адрес ПВЗ <input id="address" type="search" maxlength="160" placeholder="Например, Пресненская набережная, 4"></label><details id="catalog-details"><summary>Характеристики ПВЗ</summary><fieldset class="catalog-filters" id="catalog-filters" disabled><legend>Характеристики ПВЗ</legend>
 <label>График работы<select id="schedule"><option value="">Любой</option></select></label>
 <label>Количество примерочных<select id="rooms"><option value="">Любое</option></select></label>
-<label>Рейтинг<select id="rating"><option value="">Любой</option></select></label>
 <label>Радиус доставки<select id="radius"><option value="">Любой</option></select></label>
 </fieldset></details><button type="submit">Найти</button><button type="button" id="reset">Все пункты</button></form>
 <small class="city-status" id="city-status"></small>
@@ -41,7 +40,7 @@ const status = byId('status');
 const cityField = byId('city');
 const addressField = byId('address');
 const pageSize = 20;
-const filterKeys = ['schedule','rooms','rating','radius'];
+const filterKeys = ['schedule','rooms','radius'];
 let filters = {};
 let address = new URLSearchParams(location.search).get('address')?.slice(0,160) || '';
 let city = new URLSearchParams(location.search).get('city')?.slice(0,100) || '';
@@ -76,7 +75,6 @@ function card(point) {
   head.append(logo,identity);
   article.append(head);
   const primary = node('dl');
-  field(primary,'Рейтинг',data.rating > 0 ? '★ ' + Number(data.rating).toLocaleString('ru-RU') : null);
   field(primary,'Примерочные',data.fitting_rooms);
   field(primary,'Площадь по карте WB',data.map_area == null ? null : Number(data.map_area).toLocaleString('ru-RU'));
   const schedule = Array.isArray(data.schedule) ? data.schedule.find(Boolean) : data.schedule;
@@ -273,8 +271,8 @@ async function loadFilters() {
       const field = byId(key);
       const options = key === 'schedule' ? values[key].map(value => [value,scheduleLabel(value)])
         .filter(([,label]) => label).sort((a,b) => scheduleOrder.compare(a[1],b[1]))
-        : values[key].sort((a,b) => key === 'rating' ? Number(b)-Number(a) : Number(a)-Number(b))
-          .map(value => [value,key === 'rating' ? '★ ' + number.format(Number(value)) : number.format(Number(value))]);
+        : values[key].sort((a,b) => Number(a)-Number(b))
+          .map(value => [value,number.format(Number(value))]);
       if (key === 'schedule') searchableOptions(field,options,'Найти график работы');
       else for (const [value,label] of options) field.add(new Option(label,value));
       field.onchange = () => search(cityField.value);
