@@ -17,7 +17,7 @@ from psycopg.types.json import Jsonb
 
 CDN = "https://static-basket-01.wbbasket.ru/vol0/data/"
 FIELDS = {
-    "rate": "rating", "fittingRooms": "fitting_rooms", "typePoint": "type_point",
+    "fittingRooms": "fitting_rooms", "typePoint": "type_point",
     "holidays": "holiday_schedule_raw", "tz": "utc_offset_hours",
     "expressDeliveryLimit": "express_delivery_limit_raw", "currencyNum": "currency_number",
     "radius": "delivery_radius_raw", "status": "source_status",
