@@ -243,6 +243,14 @@ function pages(target,arr,render){
  if(i+60<arr.length)nav.append(btn('Далее',()=>{i+=60;draw();target.scrollIntoView()}))}
  draw()
 }
+function storageEstimate(r){
+ const day=String(r[4]||'').slice(0,10)
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return ''
+ const d=new Date(day+'T00:00:00Z')
+ if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==day)return ''
+ d.setUTCDate(d.getUTCDate()+11)
+ return d.toISOString().slice(0,10)
+}
 let shelfState
 function warehouse(){
  
@@ -286,11 +294,17 @@ function warehouse(){
  }
  const today=()=>new Date().toLocaleDateString('sv-SE')
  const manualKey=r=>'stock-end:'+uid+':'+point.point+':'+r[10]+':'+r[4]
- const dates=new Map()
+ const dates=new Map(),manual=new Map()
+ function updateDay(r){
+  const day=manual.get(r)||r[14]||storageEstimate(r)
+  if(day)dates.set(r,day);else dates.delete(r)
+ }
  for(const r of stock){
-  let day=r[14]
-  if(!day&&r[10])try{day=localStorage.getItem(manualKey(r))}catch{}
-  if(day)dates.set(r,day)
+  if(r[10])try{
+   const saved=localStorage.getItem(manualKey(r))
+   if(saved&&(!r[14]||saved>r[14]))manual.set(r,saved)
+  }catch{}
+  updateDay(r)
  }
  const due=r=>dates.get(r)===todayKey
  let todayKey=today();st.day=todayKey
@@ -305,18 +319,25 @@ function warehouse(){
  })
  function editDate(r,row){
   const line=block('deadline',row)
-  if(r[14]){line.append(el('b','Последний день хранения · '+r[14].split('-').reverse().join('.')));return}
-  if(!r[10]){line.append(el('small','Срок хранения неизвестен'));return}
-  const field=input('Последний день хранения','date')
-  field.value=dates.get(r)||''
-  const label=el('label','Последний день хранения ')
-  label.append(field);line.append(label,el('small','Сохраняется в этом браузере'))
+  const info=el('b');line.append(info)
+  function show(){
+   const day=dates.get(r)
+   info.textContent=day?'Хранить по '+day.split('-').reverse().join('.')+' включительно · '+(manual.has(r)?'указано вручную':r[14]?'по данным WB':'расчёт на 12 дней'):'Дата приёмки неизвестна'
+  }
+  show()
+  if(!r[10])return
+  const details=el('details'),field=input('Последний день хранения','date')
+  field.value=manual.get(r)||''
+  if(r[14])field.min=r[14]
+  details.append(el('summary','Указать продление'),field,el('small','Дата сохранится в этом браузере. Очистите поле, чтобы вернуть исходный срок.'))
+  line.append(details)
   field.onchange=()=>{
+   if(!field.validity.valid){field.reportValidity();return}
    try{
-    if(field.value){localStorage.setItem(manualKey(r),field.value);dates.set(r,field.value)}
-    else{localStorage.removeItem(manualKey(r));dates.delete(r)}
-    draw()
-   }catch{field.value=dates.get(r)||'';alert('Не удалось сохранить дату в браузере')}
+    if(field.value){localStorage.setItem(manualKey(r),field.value);manual.set(r,field.value)}
+    else{localStorage.removeItem(manualKey(r));manual.delete(r)}
+    updateDay(r);show();draw()
+   }catch{field.value=manual.get(r)||'';alert('Не удалось сохранить дату в браузере')}
   }
  }
  const controls=block('shelfHead',shelf),line=block('shelfLine',controls),search=el('label','','findCell')
@@ -396,9 +417,13 @@ function warehouse(){
   if(st.mode===3){
    const note=block('endNote',out)
    note.append(el('b','Сегодня, '+todayKey.split('-').reverse().join('.')+' · Последний день хранения — '+(last.length||!missing?count(last.length):'нет данных')))
+   const estimated=last.filter(r=>!r[14]&&!manual.has(r)).length
+   if(estimated)note.append(el('p','По сроку 12 дней рассчитано '+estimated+' из '+last.length+'. Перед возвратом проверьте продление в WB.'))
    if(missing)note.append(el('p','Без даты хранения — '+missing+'. Откройте ячейку и укажите последний день хранения под нужным товаром.'),btn('К ячейкам',()=>{st.mode=0;q.value=st.query='';draw()}))
    const found=last.filter(r=>!s||clean([r[2],r[1],r[6],r[5]].join(' ')).includes(s)||hitPhone(r[5]))
-   if(found.length)pages(block('',out),found,item)
+   if(found.length)pages(block('',out),found,r=>{
+    const a=item(r);a.prepend(el('small',manual.has(r)?'Дата указана вручную':r[14]?'Срок по данным WB':'Расчётный срок · 12-й день'));return a
+   })
    else if(s)note.append(el('p','По вашему запросу ничего не найдено.'))
    return
   }
