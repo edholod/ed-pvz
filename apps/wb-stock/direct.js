@@ -47,7 +47,7 @@ async function pair(raw,restore=false){
  if(!info.gist){
  if(box)state.after(box)
 
- state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Если данные не появились через несколько минут, установите «Склад 10» на рабочем ПК и нажмите «Проверить».'
+ state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Если данные не появились через несколько минут, установите «Склад 11» на рабочем ПК и нажмите «Проверить».'
  setTimeout(()=>{if(id===watch)pair(raw,true)},20000)
  return
  }
@@ -211,7 +211,30 @@ function payment(r){
  if(!r[9])return ''
  return new Map([['CARD','Картой'],['CASH','Наличными'],['SBP','Через СБП'],['BALANCE','С баланса']]).get(r[9])||'Уточните в приложении WB'
 }
-function item(r){let a=el('article');a.append(el('small',r[0]+(r[2]?' · Ячейка '+r[2]:'')),el('h3',r[6]||'Товар без названия'),el('code',r[1]||'Без ШК'),el('p',[tel(r),statusNote(r),r[4],r[8]&&'Коробка '+r[8],payment(r)].filter(Boolean).join(' · ')));if(r[7]!=null)a.append(el('b',r[7]+' ₽'));if(codes(r).length)a.append(btn("Движение товара →",()=>jumpTrace(r),"traceLink"));return a}
+function labeledCodes(entries,interactive=true){
+ const box=el('span','','idList'),all=new Map()
+ for(const r of entries)codes(r).forEach((value,i)=>all.set(value,(all.get(value)||0)|(r[13]?.[i]||0)))
+ let n=0
+ for(const [value,mask] of all){
+  n++
+  const tags=[]
+  if(mask&1)tags.push('ШК WB')
+  if(mask&8)tags.push('Стикер-код')
+  if(mask&16)tags.push('Баркод товара')
+  if(!tags.length)tags.push(mask&2?'Код со сканера':mask&4?'Расшифрованный код':'Код №'+n+' · тип неизвестен')
+  const label=tags.join(' / '),num=el('span',value,'idValue')
+  const field=interactive?btn('',async()=>{
+   try{await navigator.clipboard.writeText(value);num.textContent='Скопировано';setTimeout(()=>num.textContent=value,1200)}
+   catch{const range=document.createRange();range.selectNodeContents(num);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range)}
+  },'idField'):el('span','','idField')
+  if(interactive){field.title='Скопировать · '+label;field.setAttribute('aria-label',field.title+' '+value)}
+  field.append(el('span',label,'idLabel'),num);box.append(field)
+ }
+ if(!all.size)box.append(el('small','Коды не указаны'))
+ return box
+}
+
+function item(r){let a=el('article');a.append(el('small',r[0]+(r[2]?' · Ячейка '+r[2]:'')),el('h3',r[6]||'Товар без названия'),labeledCodes([r]),el('p',[tel(r),statusNote(r),r[4],r[8]&&'Коробка '+r[8],payment(r)].filter(Boolean).join(' · ')));if(r[7]!=null)a.append(el('b',r[7]+' ₽'));if(codes(r).length)a.append(btn("Движение товара →",()=>jumpTrace(r),"traceLink"));return a}
 function pages(target,arr,render){
  let i=0
  function draw(){target.replaceChildren();let g=block('cards',target);for(let r of arr.slice(i,i+60))g.append(render(r))
@@ -301,6 +324,7 @@ function warehouse(){
   summary.append(el('span',c.here.length?count(c.here.length):'Пустая'))
   if(c.total!=null)summary.append(el('b',money(c.total)))
   if(c.phones.length)summary.append(el('span',c.phones.map(phone).join(' · ')))
+  if(!data.codeVersion)wrap.append(el('small','Для подписей к кодам откройте «Поиск по ШК» и скачайте «Склад 11».'))
   for(const [label,arr] of [['На складе',c.here],['В пути',c.next]]){
    if(!arr.length)continue
    wrap.append(el('h3',label+' · '+arr.length))
@@ -309,13 +333,7 @@ function warehouse(){
     heading.append(el('span',r[6]||'Товар без названия'))
     if(Number.isFinite(r[7]))heading.append(el('b',money(r[7])))
     row.append(el('small',[tel(r),r[4],r[8]&&'Коробка '+r[8]].filter(Boolean).join(' · ')))
-    for(const code of codes(r)){
-     const copy=btn(code,async()=>{
-      try{await navigator.clipboard.writeText(code);copy.textContent='Скопировано';setTimeout(()=>copy.textContent=code,1200)}
-      catch{const range=document.createRange();range.selectNodeContents(copy);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);copy.title='Выделено для копирования'}
-     },'copyCode')
-     copy.title='Скопировать ШК';row.append(copy)
-    }
+    row.append(labeledCodes([r]))
     if(codes(r).length)row.append(btn("Движение товара →",()=>{dialog.close();jumpTrace(r)},"traceLink"))
    }
   }
@@ -410,7 +428,7 @@ function trace(){
    out.append(el('h3',(exact.length?'Совпадения по коду':'Похожие коды')+' · '+hits.length))
    pages(out,hits,g=>{
     const b=btn('',()=>{st.selected=g.key;detail(g);out.scrollIntoView({block:'start'})},'traceMatch')
-    b.append(el('b',title(g)),el('code',[...g.ids].join(' / ')),el('small',g.entries.map(info).join(' • ')))
+    b.append(el('b',title(g)),labeledCodes(g.entries,false),el('small',g.entries.map(info).join(' • ')))
     b.append(el('strong','Открыть товар и историю →'))
     return b
    })
@@ -421,11 +439,7 @@ function trace(){
    if(!exact.length)out.append(el('small','Совпадение по части кода'))
    const panel=block('tracePanel',out)
    panel.append(el('small','КАРТОЧКА ТОВАРА'),el('h2',title(g)))
-   const ids=block('traceCodes',panel)
-   for(const id of g.ids){
-    const b=btn(id,async()=>{try{await navigator.clipboard.writeText(id);b.textContent='Скопировано';setTimeout(()=>b.textContent=id,1200)}catch{q.value=id;q.select()}},'copyCode')
-    b.title='Скопировать код';ids.append(b)
-   }
+   const ids=labeledCodes(g.entries);panel.append(ids)
    const latest=g.entries.flatMap(r=>r[11]||[]).sort((a,b)=>b[0].localeCompare(a[0]))[0]
    if(latest)panel.append(el('p',plainStage(latest[1])+' · '+pretty(latest[0]),'lastTrace'))
    const facts=block('traceFacts',panel)
@@ -472,10 +486,10 @@ function trace(){
  q.oninput=()=>{st.selected=null;st.value=q.value;clearTimeout(timer);timer=setTimeout(draw,120)}
  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}}
  draw()
- if(data.traceVersion!==1){
+ if(data.codeVersion!==1||data.traceVersion===0){
   const help=block('tracePanel',root)
-  help.append(el('b',data.traceVersion===0?'Из-за большого количества товаров видна только часть истории.':'Чтобы увидеть больше событий, установите «Склад 10» на компьютере пункта.'))
-  if(data.traceVersion!==0){const note=el('small'),b=btn('Скачать «Склад 10»',()=>downloadStock(b,note),'traceDownload');help.append(b,note)}
+  help.append(el('b',data.traceVersion===0?'Из-за большого количества товаров видна только часть истории.':'Чтобы увидеть подписи к кодам, установите «Склад 11» на компьютере пункта.'))
+  if(data.traceVersion!==0){const note=el('small'),b=btn('Скачать «Склад 11»',()=>downloadStock(b,note),'traceDownload');help.append(b,note)}
  }
 }
 
@@ -625,20 +639,20 @@ async function downloadStock(b=$('#download7'),note=$('#downloadNote')){
  try{
   let complete=0;b.textContent='Подготовка…'
   const parts=await Promise.all(Array.from({length:7},async(_,i)=>{
-   const r=await fetch('/apps/wb-stock/v10/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
+   const r=await fetch('/apps/wb-stock/v11/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
    if(!r.ok)throw Error()
    const data=await r.arrayBuffer()
-   if(data.byteLength!==(i===6?364755:3000000))throw Error()
+   if(data.byteLength!==(i===6?363912:3000000))throw Error()
    b.textContent='Загрузка '+Math.floor(++complete*100/7)+'%'
    return data
   }))
   const file=new Blob(parts,{type:'application/octet-stream'})
   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
-  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='d8a5ec6918b964776ddaf6db641f1d6bac1969e518bbf06613720128b105a2d0')throw Error()
+  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='12261484562a5f0b071d68f62d0c03e9593800e9e158dff028a9004dde2a22ee')throw Error()
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-10.exe'
+  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-11.exe'
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-  note.textContent='Откройте EdPVZ-Stock-10.exe в загрузках на компьютере с WB ПВЗ.'
+  note.textContent='Откройте EdPVZ-Stock-11.exe в загрузках на компьютере с WB ПВЗ.'
  }catch{note.textContent='Не удалось загрузить и проверить установщик. Повторите попытку.'}
  finally{b.disabled=false;b.textContent='Скачать программу';note.hidden=false}
 }
