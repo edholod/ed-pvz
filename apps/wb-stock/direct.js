@@ -145,6 +145,21 @@ async function remember(p,body){
  try{const c=await caches.open('ed-stock-encrypted-v1');await c.put(cachePath(p),new Response(JSON.stringify({body,time:Date.now()})))}catch{}
 }
 
+async function readStockFiles(p,signal){
+ if(!p.source||!/^[a-f0-9]{20,64}$/.test(p.org))throw Error()
+ const files={},windowId=Math.floor(Date.now()/120000)
+ await Promise.all([0,1,2,3].map(async i=>{
+  const name='part'+i+'.txt'
+  const response=await fetch('https://gist.githubusercontent.com/edholod/'+p.org+'/raw/'+name+'?window='+windowId,{
+   credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(16000)])
+  })
+  if(!response.ok)throw Error()
+  const content=await response.text()
+  if(content.length>750000||!(i>0&&content==='-'||/^[a-zA-Z0-9+/]+={0,2}$/.test(content)))throw Error()
+  files[name]={content}
+ }))
+ return decrypt(p,{id:p.org,public:false,files})
+}
 async function load(p,adding=false,bg=false,verified=false){
  if(!permitted()){state.textContent='Войдите в Эд ПВЗ и заново откройте склад.';return}
 
@@ -166,6 +181,11 @@ async function load(p,adding=false,bg=false,verified=false){
   if(n!==seq||!permitted())return
   if((adding||bg)&&old&&Date.now()-old.time<115000)snapshot=old
   else try{
+   if(p.source){
+    try{snapshot=await readStockFiles(p,ctrl.signal)}catch{}
+    if(n!==seq||!permitted())return
+   }
+   if(!snapshot){
    if(pausedUntil>Date.now()){next=pausedUntil;throw Error()}
    const res=await fetch('https://api.github.com/gists/'+p.org,{cache:'no-store',credentials:'omit',redirect:'error',signal:ctrl.signal})
    if(!res.ok){
@@ -179,6 +199,8 @@ async function load(p,adding=false,bg=false,verified=false){
     throw Error()
    }
    snapshot=await decrypt(p,await res.json())
+   }
+   if(old&&old.ts>snapshot.ts)throw Error()
    if(n!==seq||!permitted())return
    attempt=0
    await remember(p,snapshot.body)
