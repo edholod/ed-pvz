@@ -64,12 +64,20 @@ function parse(s){
 }
 async function decrypt(p,g){
  if(g.id!==p.org||g.public!==false)throw Error()
- let body=''
- for(let i=0;i<4;i++){
-  const f=g.files['part'+i+'.txt']
-  if(!f||f.truncated||typeof f.content!=='string'||f.content.length>750000)throw Error()
-  if(f.content!=='-')body+=f.content
- }
+ const body=(await Promise.all([0,1,2,3].map(async i=>{
+  const name='part'+i+'.txt',f=g.files[name]
+  if(!f||f.size>750000)throw Error()
+  let content=f.content
+  if(f.truncated||typeof content!=='string'||(f.size!=null&&content.length!==f.size)){
+   const url=new URL(f.raw_url)
+   if(url.origin!=='https://gist.githubusercontent.com'||!url.pathname.includes('/'+p.org+'/raw/')||!url.pathname.endsWith('/'+name))throw Error()
+   const res=await fetch(url.href,{redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)})
+   if(!res.ok)throw Error()
+   content=await res.text()
+  }
+  if(!content||content.length>750000||(f.size!=null&&content.length!==f.size))throw Error()
+  return content==='-'?'':content
+ }))).join('')
  const raw=bytes(body)
  const key=await crypto.subtle.importKey('raw',p.key,'AES-GCM',false,['decrypt'])
  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:new TextEncoder().encode('WB3.'+p.point)},key,raw.slice(12)))
