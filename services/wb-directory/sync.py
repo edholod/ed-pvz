@@ -18,7 +18,7 @@ from psycopg.types.json import Jsonb
 CDN = "https://static-basket-01.wbbasket.ru/vol0/data/"
 FIELDS = {
     "fittingRooms": "fitting_rooms", "typePoint": "type_point",
-    "holidays": "holiday_schedule_raw", "tz": "utc_offset_hours",
+    "tz": "utc_offset_hours",
     "expressDeliveryLimit": "express_delivery_limit_raw", "currencyNum": "currency_number",
     "radius": "delivery_radius_raw", "status": "source_status",
     "freeCellsTotal": "free_cells_raw",
@@ -157,7 +157,7 @@ def publish(cursor, protected):
           longitude=i.longitude,source=i.source,details=i.details,
           last_seen_at=now(),missing_since=null
         from incoming i where d.wb_id=i.wb_id and
-          (d.country,d.address,d.latitude,d.longitude,d.source,d.details - 'rating',d.missing_since)
+          (d.country,d.address,d.latitude,d.longitude,d.source,d.details - array['rating','holiday_schedule_raw'],d.missing_since)
           is distinct from (i.country,i.address,i.latitude,i.longitude,i.source,i.details,null::timestamptz)
     """)
     cursor.execute("""
