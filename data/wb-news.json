@@ -1,6 +1,29 @@
 {
-  "updated": "2026-12-29T09:58:30.485Z",
+  "updated": "2026-12-29T23:28:10.469Z",
   "items": [
+    {
+      "id": "wb-pvz-de99f851b1ab14ca1fd28a54",
+      "title": "От открытки до большой доставки: что нового в WB Track",
+      "content": "В статье от RWB Среда собрали обновления за апрель – декабрь: рассказываем про оплату картой или через СБП и запуск сервиса в Беларуси. За 9 месяцев мы не только упростили работу менеджеров ПВЗ и клиентов с WB Track, но и добавили новую упаковку для писем и документов.\n\nТакже делимся планами на 2027 год: в каких направлениях будем развивать сервис и что добавим для менеджеров и клиентов.\n\nЧитайте статью от RWB Среда по ссылке: https://linkwb.ru/zwaeG\n\nООО РВБ. ИНН 9714053621. erid 2TKWBE4Za1E",
+      "date": "2026-12-29T10:00:00.000Z",
+      "url": "https://my-pvz.wb.ru/news/owners#ed-news-de99f851b1ab14ca1fd28a54",
+      "source": "WB Мой ПВЗ",
+      "category": "Мой ПВЗ",
+      "audience": [
+        "owners"
+      ],
+      "links": [
+        {
+          "text": "https://linkwb.ru/zwaeG",
+          "url": "https://linkwb.ru/zwaeG"
+        }
+      ],
+      "image": "https://pvz-infra.wb.ru/static/29/1/123/84a5be18-0365-11f2-a06f-56d6577b2a54.webp",
+      "images": [
+        "https://pvz-infra.wb.ru/static/29/1/123/84a5be18-0365-11f2-a06f-56d6577b2a54.webp"
+      ],
+      "origin": "my-pvz"
+    },
     {
       "id": "wb-pvz-1f7f2c2083f122c00e7b8695",
       "title": "Викторина WB Service: С Новым ремонтом! Задание 5",
@@ -3685,9 +3708,9 @@
   ],
   "source": "my-pvz",
   "status": {
-    "state": "unavailable",
+    "state": "ok",
     "sessionRevision": "2f779972da63fa72c222d555",
-    "checked": "2026-12-29T17:56:30.293Z",
+    "checked": "2026-12-29T23:28:10.485Z",
     "intervalMinutes": 30
   }
 }
