@@ -157,7 +157,7 @@ def publish(cursor, protected):
           longitude=i.longitude,source=i.source,details=i.details,
           last_seen_at=now(),missing_since=null
         from incoming i where d.wb_id=i.wb_id and
-          (d.country,d.address,d.latitude,d.longitude,d.source,d.details,d.missing_since)
+          (d.country,d.address,d.latitude,d.longitude,d.source,d.details - 'rating',d.missing_since)
           is distinct from (i.country,i.address,i.latitude,i.longitude,i.source,i.details,null::timestamptz)
     """)
     cursor.execute("""
