@@ -47,7 +47,7 @@ async function pair(raw,restore=false){
  if(!info.gist){
  if(box)state.after(box)
 
- state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Если данные не появились через несколько минут, установите «Склад 11» на рабочем ПК и нажмите «Проверить».'
+ state.textContent='Пункт добавлен. Ждём данные с рабочего компьютера. Если данные не появились через несколько минут, установите «Склад 12» на рабочем ПК и нажмите «Проверить».'
  setTimeout(()=>{if(id===watch)pair(raw,true)},20000)
  return
  }
@@ -284,11 +284,41 @@ function warehouse(){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path')
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',icons[i]);svg.append(p);return svg
  }
- const stats=[['Товаров на складе',stock.length],['Занято ячеек',occupied],['Товаров в пути',transit.length],['Лежат от 5 дней',stock.filter(r=>age(r)>=5).length]]
- stats.forEach(([label,value],i)=>{
-  const stat=block('stat',metricsBox),symbol=el('span');symbol.append(icon(i))
-  stat.append(symbol,el('small',label),el('strong',value.toLocaleString('ru-RU')))
+ const today=()=>new Date().toLocaleDateString('sv-SE')
+ const manualKey=r=>'stock-end:'+uid+':'+point.point+':'+r[10]+':'+r[4]
+ const dates=new Map()
+ for(const r of stock){
+  let day=r[14]
+  if(!day&&r[10])try{day=localStorage.getItem(manualKey(r))}catch{}
+  if(day)dates.set(r,day)
+ }
+ const due=r=>dates.get(r)===todayKey
+ let todayKey=today();st.day=todayKey
+ const statModes=[5,1,-1,3]
+ const buttons=['Товаров на складе','Занято ячеек','Товаров в пути','Последний день хранения'].map((label,i)=>{
+  const stat=btn('',()=>{
+   if(i===2){tab=1;paint();window.scrollTo(0,0);return}
+   st.mode=st.mode===statModes[i]?0:statModes[i];st.limit=60;q.value=st.query='';draw()
+  },'stat'),symbol=el('span');symbol.append(icon(i))
+  stat.append(symbol,el('small',label),el('strong',[stock.length,occupied,transit.length,0][i].toLocaleString('ru-RU')))
+  metricsBox.append(stat);return stat
  })
+ function editDate(r,row){
+  const line=block('deadline',row)
+  if(r[14]){line.append(el('b','Последний день хранения · '+r[14].split('-').reverse().join('.')));return}
+  if(!r[10]){line.append(el('small','Срок хранения неизвестен'));return}
+  const field=input('Последний день хранения','date')
+  field.value=dates.get(r)||''
+  const label=el('label','Последний день хранения ')
+  label.append(field);line.append(label,el('small','Сохраняется в этом браузере'))
+  field.onchange=()=>{
+   try{
+    if(field.value){localStorage.setItem(manualKey(r),field.value);dates.set(r,field.value)}
+    else{localStorage.removeItem(manualKey(r));dates.delete(r)}
+    draw()
+   }catch{field.value=dates.get(r)||'';alert('Не удалось сохранить дату в браузере')}
+  }
+ }
  const controls=block('shelfHead',shelf),line=block('shelfLine',controls),search=el('label','','findCell')
  const q=input('Ячейка, ШК, товар или телефон')
  q.value=st.query;q.autocomplete='off';search.append(icon(4),q)
@@ -301,7 +331,7 @@ function warehouse(){
  })
  line.prepend(search,order)
  const filters=block('shelfFilters',controls)
- const modes=[['Все',()=>true],['Занятые',c=>c.key&&c.here.length],['Пустые',c=>c.key&&!c.here.length],['От 5 дней',c=>c.days>=5],['Есть в пути',c=>c.next.length],['Все товары',()=>true]]
+ const modes=[['Все',()=>true],['Занятые',c=>c.key&&c.here.length],['Пустые',c=>c.key&&!c.here.length],['Последний день хранения',c=>c.here.some(due)],['Есть в пути',c=>c.next.length],['Все товары',()=>true]]
  if(byNumber.has(''))modes.push(['Без ячейки',c=>!c.key])
  const chips=modes.map(([name,test],i)=>{
   const b=btn(name,()=>{st.mode=i;st.limit=60;draw()})
@@ -324,7 +354,7 @@ function warehouse(){
   summary.append(el('span',c.here.length?count(c.here.length):'Пустая'))
   if(c.total!=null)summary.append(el('b',money(c.total)))
   if(c.phones.length)summary.append(el('span',c.phones.map(phone).join(' · ')))
-  if(!data.codeVersion)wrap.append(el('small','Для подписей к кодам откройте «Поиск по ШК» и скачайте «Склад 11».'))
+  if(!data.codeVersion)wrap.append(el('small','Для подписей к кодам откройте «Поиск по ШК» и скачайте «Склад 12».'))
   for(const [label,arr] of [['На складе',c.here],['В пути',c.next]]){
    if(!arr.length)continue
    wrap.append(el('h3',label+' · '+arr.length))
@@ -333,6 +363,7 @@ function warehouse(){
     heading.append(el('span',r[6]||'Товар без названия'))
     if(Number.isFinite(r[7]))heading.append(el('b',money(r[7])))
     row.append(el('small',[tel(r),r[4],r[8]&&'Коробка '+r[8]].filter(Boolean).join(' · ')))
+    if(label==='На складе')editDate(r,row)
     row.append(labeledCodes([r]))
     if(codes(r).length)row.append(btn("Движение товара →",()=>{dialog.close();jumpTrace(r)},"traceLink"))
    }
@@ -346,17 +377,31 @@ function warehouse(){
   if(c.phones.length>1)phones.append(el('small',' +'+(c.phones.length-1)))
   const n=el('span',c.here.length?count(c.here.length):'Пустая','qty')
   const price=el('span',c.total!=null?money(c.total):'—','sum')
-  const time=el('span',days(c),c.days>=5?'duration old':'duration')
+  const time=el('span',c.here.some(due)?'Сегодня':days(c),c.here.some(due)?'duration old':'duration')
   const next=el('span',c.next.length?'+'+c.next.length+' в пути':'—','incoming'+(c.next.length?' marked':''))
   b.append(id,phones,n,price,time,next,icon(5));return b
  }
  function draw(){
+  todayKey=today();st.day=todayKey
+  const last=stock.filter(due),missing=stock.length-dates.size
+  const total=missing&&!last.length?'—':last.length.toLocaleString('ru-RU')
+  buttons[3].querySelector('strong').textContent=chips[3].querySelector('span').textContent=total
+  buttons.forEach((b,i)=>{if(i!==2)b.setAttribute('aria-pressed',String(st.mode===statModes[i]))})
   chips.forEach((b,i)=>b.setAttribute('aria-pressed',String(st.mode===i)))
   layouts.forEach((b,i)=>b.setAttribute('aria-pressed',String(st.grid===!!i)))
   const s=clean(q.value),digits=s.replace(/[\s-]/g,'')
   const hitPhone=p=>/^\d{4}$/.test(digits)&&p===digits
   out.replaceChildren()
-  order.hidden=switcher.hidden=st.mode===5
+  order.hidden=switcher.hidden=st.mode===5||st.mode===3
+  if(st.mode===3){
+   const note=block('endNote',out)
+   note.append(el('b','Сегодня, '+todayKey.split('-').reverse().join('.')+' · Последний день хранения — '+(last.length||!missing?count(last.length):'нет данных')))
+   if(missing)note.append(el('p','Без даты хранения — '+missing+'. Откройте ячейку и укажите последний день хранения под нужным товаром.'),btn('К ячейкам',()=>{st.mode=0;q.value=st.query='';draw()}))
+   const found=last.filter(r=>!s||clean([r[2],r[1],r[6],r[5]].join(' ')).includes(s)||hitPhone(r[5]))
+   if(found.length)pages(block('',out),found,item)
+   else if(s)note.append(el('p','По вашему запросу ничего не найдено.'))
+   return
+  }
   if(st.mode===5)return pages(out,stock.filter(r=>!s||clean([r[2],r[1],r[6],r[5]].join(' ')).includes(s)||hitPhone(r[5])),item)
   const list=cells.filter(c=>modes[st.mode][1](c)&&(!s||c.text.includes(s)||c.phones.some(hitPhone)))
   list.sort((a,b)=>{
@@ -381,7 +426,7 @@ function warehouse(){
  q.onkeydown=e=>{if(e.key==='Enter'&&q.value.trim()){
   e.preventDefault()
   const exact=byNumber.get(q.value.trim())
-  if(exact&&st.mode!==5&&modes[st.mode][1](exact))openCell(exact)
+  if(exact&&st.mode!==3&&st.mode!==5&&modes[st.mode][1](exact))openCell(exact)
   else if(out.querySelector('.shelfCell:only-of-type'))out.querySelector('.shelfCell').click()
  }}
  draw()
@@ -488,8 +533,8 @@ function trace(){
  draw()
  if(data.codeVersion!==1||data.traceVersion===0){
   const help=block('tracePanel',root)
-  help.append(el('b',data.traceVersion===0?'Из-за большого количества товаров видна только часть истории.':'Чтобы увидеть подписи к кодам, установите «Склад 11» на компьютере пункта.'))
-  if(data.traceVersion!==0){const note=el('small'),b=btn('Скачать «Склад 11»',()=>downloadStock(b,note),'traceDownload');help.append(b,note)}
+  help.append(el('b',data.traceVersion===0?'Из-за большого количества товаров видна только часть истории.':'Чтобы увидеть подписи к кодам, установите «Склад 12» на компьютере пункта.'))
+  if(data.traceVersion!==0){const note=el('small'),b=btn('Скачать «Склад 12»',()=>downloadStock(b,note),'traceDownload');help.append(b,note)}
  }
 }
 
@@ -639,22 +684,23 @@ async function downloadStock(b=$('#download7'),note=$('#downloadNote')){
  try{
   let complete=0;b.textContent='Подготовка…'
   const parts=await Promise.all(Array.from({length:7},async(_,i)=>{
-   const r=await fetch('/apps/wb-stock/v11/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
+   const r=await fetch('/apps/wb-stock/v12/'+i+'.bin',{credentials:'omit',signal:AbortSignal.timeout(120000)})
    if(!r.ok)throw Error()
    const data=await r.arrayBuffer()
-   if(data.byteLength!==(i===6?363912:3000000))throw Error()
+   if(data.byteLength!==(i===6?364348:3000000))throw Error()
    b.textContent='Загрузка '+Math.floor(++complete*100/7)+'%'
    return data
   }))
   const file=new Blob(parts,{type:'application/octet-stream'})
   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
-  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='12261484562a5f0b071d68f62d0c03e9593800e9e158dff028a9004dde2a22ee')throw Error()
+  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='7ec80d16be462edbacbff15da3877e41a3720d69c37ad29e8cfabecaef8fc67e')throw Error()
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-11.exe'
+  a.href=URL.createObjectURL(file);a.download='EdPVZ-Stock-12.exe'
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-  note.textContent='Откройте EdPVZ-Stock-11.exe в загрузках на компьютере с WB ПВЗ.'
+  note.textContent='Откройте EdPVZ-Stock-12.exe в загрузках на компьютере с WB ПВЗ.'
  }catch{note.textContent='Не удалось загрузить и проверить установщик. Повторите попытку.'}
  finally{b.disabled=false;b.textContent=label;note.hidden=false}
 }
 
 $('#get11').onclick=()=>downloadStock($('#get11'),$('#note11'))
+setInterval(()=>{if(point&&tab===0&&shelfState?.day&&shelfState.day!==new Date().toLocaleDateString('sv-SE')&&!view.querySelector('dialog[open]'))paint()},30000)
