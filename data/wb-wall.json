@@ -1,6 +1,30 @@
 {
-  "updated": "2027-01-01T20:19:51.415338+00:00",
+  "updated": "2027-01-02T01:29:21.482036+00:00",
   "items": [
+    {
+      "title": "Ozon начал добавлять плату за обработку заказов в пункте выдачи, сообщают юзеры в сети. Суммы небольшие, около 200 рублей за заказ, отмечают в комментариях.\n\nДней без новых…",
+      "url": "https://t.me/russian_ecom/17552",
+      "source": "Я другое заказывал",
+      "category": "stories",
+      "date": "2027-01-01T21:13:02+00:00",
+      "channel": "russian_ecom",
+      "content": "Ozon начал добавлять плату за обработку заказов в пункте выдачи, сообщают юзеры в сети. Суммы небольшие, около 200 рублей за заказ, отмечают в комментариях.\n\nДней без новых комиссий: 0",
+      "links": [],
+      "images": [
+        "https://cdn4.telesco.pe/file/A56lA7NQ5wGWQb2p_o_rdRzJNvTEYeduP4iQDHKIaT9ZqB042Apmwbsn6quTSz6nzgu1B4CRk61RJeCmCTeXpM6l7yZtSwss1YChXWTSeX7rfJV-U6MikCJUFwxqw-LyUrjbu7Xxy9F4GuRJL230hdl97x4N4dlcLvQNPyWfpRk2kBv05xY-R0t9NK4fZp5kfPZIMM_0BvgNjpkVuTGHjdp6MWnwiDElj9DZ-xzBVJuWUhouOehzxuqnJ1UXdPHOfBWS1Rfr7een_kdYw70dhKIrsaQSXcbtM-M3r4YJq-V-APlzX8KZ0nlUsaG-SCVLOwson7GT9F2Bx6lCzs8QoQ.jpg"
+      ],
+      "video": false,
+      "forwarded_url": "",
+      "marketplaces": [
+        "ozon"
+      ],
+      "videos": [],
+      "duplicate_keys": [
+        "images:982e8f1eacdcaa86e8efc6722e41aa4dda949e068dc4577e7186a34a171b3994",
+        "telegram:russian_ecom/17552",
+        "text:442bf14bb2f706eb33327fa91e703eb4bae7e928f1a1d612eadaca5eda2dddf0"
+      ]
+    },
     {
       "title": "Кружку с идеальными планами на 2027 год придумали российские дизайнеры. Это идеальный подарок для друзей и коллег.\n\nВы знаете, кого порадовать.",
       "url": "https://t.me/russian_ecom/17551",
@@ -25,12 +49,12 @@
         "lamoda",
         "ali"
       ],
-      "videos": [],
       "duplicate_keys": [
         "images:03dcf2edc362930d0a1dbd2c47bb13cb9e90538254e684c4c96bd3548ea4a7e2",
         "telegram:russian_ecom/17551",
         "text:49a2cba5cfa719e99dbc80b18b962addddf79e25ca80f97714ba45701022e895"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Милота: сотрудница пункта выдачи решила поздравить курьера, который привёз поставку, и вручила ему небольшой подарок\n\nЕго реакция оказалась бесценна.\n\nmax.ru/channel_pvzz",
@@ -54,13 +78,13 @@
         "ozon",
         "market"
       ],
-      "videos": [
-        "https://cdn4.telesco.pe/file/e177fb0d36.mp4?token=LaQf1g0YDqcqxs9YEmbAk8ZctKT2txaecAcBlBqXNkJkoNwUoi5anbMbDKqMb-cTAHp1hQZGL3k7Dmk3dBDPNVlDrPUWhCAplCKkVZMBWRV3XuYOxr6EY_eO_27-oDPQJ8W6PAt4MpneECe1aF0jbyx0NhaFJz4J2HKiAdwcG793snS4TUuh7dVHGaMLDiNfDV6lSAVAwdpxOPGCwWyyPIHK7XZRkNtgQmPthdQw5AUDTtmAm8Wy0Y0RRxZS-Qq-2jofNLs1Ew0gpiYf20C8RBqKrkYGUVjBTQN9FEpfpIInO4NILa6qkjVjdgeHnUFrtVbSHpu0q0hR7FjhXh5R0w",
-        "https://cdn4.telesco.pe/file/e177fb0d36.mp4?token=LaQf1g0YDqcqxs9YEmbAk8ZctKT2txaecAcBlBqXNkJkoNwUoi5anbMbDKqMb-cTAHp1hQZGL3k7Dmk3dBDPNVlDrPUWhCAplCKkVZMBWRV3XuYOxr6EY_eO_27-oDPQJ8W6PAt4MpneECe1aF0jbyx0NhaFJz4J2HKiAdwcG793snS4TUuh7dVHGaMLDiNfDV6lSAVAwdpxOPGCwWyyPIHK7XZRkNtgQmPthdQw5AUDTtmAm8Wy0Y0RRxZS-Qq-2jofNLs1Ew0gpiYf20C8RBqKrkYGUVjBTQN9FEpfpIInO4NILa6qkjVjdgeHnUFrtVbSHpu0q0hR7FjhXh5R0w"
-      ],
       "duplicate_keys": [
         "telegram:pvzjestka/5339",
         "text:a21d5b7cc5348c56176b81956333ddba0dc857090b816f1e93fc037462f4937c"
+      ],
+      "videos": [
+        "https://cdn4.telesco.pe/file/e177fb0d36.mp4?token=LaQf1g0YDqcqxs9YEmbAk8ZctKT2txaecAcBlBqXNkJkoNwUoi5anbMbDKqMb-cTAHp1hQZGL3k7Dmk3dBDPNVlDrPUWhCAplCKkVZMBWRV3XuYOxr6EY_eO_27-oDPQJ8W6PAt4MpneECe1aF0jbyx0NhaFJz4J2HKiAdwcG793snS4TUuh7dVHGaMLDiNfDV6lSAVAwdpxOPGCwWyyPIHK7XZRkNtgQmPthdQw5AUDTtmAm8Wy0Y0RRxZS-Qq-2jofNLs1Ew0gpiYf20C8RBqKrkYGUVjBTQN9FEpfpIInO4NILa6qkjVjdgeHnUFrtVbSHpu0q0hR7FjhXh5R0w",
+        "https://cdn4.telesco.pe/file/e177fb0d36.mp4?token=LaQf1g0YDqcqxs9YEmbAk8ZctKT2txaecAcBlBqXNkJkoNwUoi5anbMbDKqMb-cTAHp1hQZGL3k7Dmk3dBDPNVlDrPUWhCAplCKkVZMBWRV3XuYOxr6EY_eO_27-oDPQJ8W6PAt4MpneECe1aF0jbyx0NhaFJz4J2HKiAdwcG793snS4TUuh7dVHGaMLDiNfDV6lSAVAwdpxOPGCwWyyPIHK7XZRkNtgQmPthdQw5AUDTtmAm8Wy0Y0RRxZS-Qq-2jofNLs1Ew0gpiYf20C8RBqKrkYGUVjBTQN9FEpfpIInO4NILa6qkjVjdgeHnUFrtVbSHpu0q0hR7FjhXh5R0w"
       ]
     },
     {
@@ -77,12 +101,12 @@
       ],
       "video": false,
       "forwarded_url": "",
-      "videos": [],
       "duplicate_keys": [
         "images:3db291014ad12b427759dddcdba8467ac8275299a06e6b29cc564504ecabb711",
         "telegram:vsedlyamp/15602",
         "text:40ccf6d664a05e49a430829f19c4626802a9e6526614954a6aafb68db67d1ed9"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Ситуация с ёлками у ритейлеров напоминает цветочный рынок после 8 Марта. \n\nКогда праздники заканчиваются, цены падают на 90–95%, и магазины пытаются распродать остатки товара за…",
@@ -98,12 +122,12 @@
       ],
       "video": false,
       "forwarded_url": "",
-      "videos": [],
       "duplicate_keys": [
         "images:909467bfa28b0d78a5183338456daa362fe3cbb7fd75a8b529fe8d7b41e4456d",
         "telegram:b_retail/18806",
         "text:7e9411e21514462dbe78ad3ace7b3ce3f66c19cea8bd731a47e1368b2ef76c4f"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Отзывы клиентов не перестают удивлять",
@@ -119,12 +143,12 @@
       ],
       "video": false,
       "forwarded_url": "",
-      "videos": [],
       "duplicate_keys": [
         "images:477a7a692b03971f9155c42d4bb2df4de54797fdeb29080406773e622b58d806",
         "telegram:bespwb/10382",
         "text:8de3b05db249e0e1a67fbb10d9cee453c143a1c6f75b95768ec18bac1ea1731e"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Как новогодние бонусы?\nУспели залутать себе деньжат? 🤑\n\n💬 Есть что рассказать? ПРИСЫЛАЙ НАМ СЮДА\n\nОТПУСКНЫЕ И ПЕРЕРАБОТКИ С ГАРАНТИЕЙ В ДОГОВОРЕ WILDBERRIES",
@@ -152,12 +176,12 @@
       "marketplaces": [
         "wb"
       ],
-      "videos": [],
       "duplicate_keys": [
         "images:418151b2e151f55c1854937c86449b13a06c9aeca01c6992f917a6a5114ba934",
         "telegram:wb_russia/3050",
         "text:9abe287751ec00bfe17b1009cccb4d77e9d0fc522f643c98485cf4d5e2aa1dda"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "У россиян стали возникать вопросы к графику работы книжных магазинов.",
@@ -173,12 +197,12 @@
       ],
       "video": false,
       "forwarded_url": "",
-      "videos": [],
       "duplicate_keys": [
         "images:9323ac9276036651a2a2228073fecdf897784828ff9b3c46275ae82fda853fd1",
         "telegram:b_retail/18805",
         "text:cdcd552a7b4c42983201b930f3f872ca9c255ed50ae071fe79a820f28d167d92"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Крафтовый лагер от Волковской пивоварни почти в три раза дешевле отдают в Ашане. Опохмел после новогодней ночи забираем за 80 рублей.",
@@ -204,12 +228,12 @@
         "lamoda",
         "ali"
       ],
-      "videos": [],
       "duplicate_keys": [
         "images:000047c79bf1ce3397ade52bd929818efde3ead01d1168bcfc47d01d4b1bef6f",
         "telegram:russian_ecom/17550",
         "text:8106e63d4037afb504b847ff329034b0ee8102b15aabab281366aa6ca95e3983"
-      ]
+      ],
+      "videos": []
     },
     {
       "title": "Девушка изобрела свой особый способ для получения заказов в ПВЗ «бесплатно», но что-то пошло не так",
@@ -223,13 +247,13 @@
       "images": [],
       "video": true,
       "forwarded_url": "",
-      "videos": [
-        "https://cdn4.telesco.pe/file/ed8b13f713.mp4?token=PO0N4Mj9CcljELGX9t318I440wd_oafWp9wvznl-cYlhg5FxGllgoL773yYjJgMgWT8TfZ4O3RPucwAvbw7J2HAdAjRh_O1WbvBvSJN369wnjY0ag3KU3Z3xQYwD_Cylm8iFvdglo2Lmmoj0AYHdetuKcFa5CHVftNTcMFNajJK6nejTadiU5DGNfdlcsJvbSkID_dtXQqeUbNACMn5PifIjV7IbjU2R1qNwiSoWQ4rMGm4JSSiiTWO5epYIirAz1ZcSdyyH3BHi9nqaUCMu1z6OiwSfxxWAQ-Edj4-0B4e2yqqftqK9-pfwcV8NxKJgqXj1Cg7RSnnm2L-BR-ISPg",
-        "https://cdn4.telesco.pe/file/ed8b13f713.mp4?token=PO0N4Mj9CcljELGX9t318I440wd_oafWp9wvznl-cYlhg5FxGllgoL773yYjJgMgWT8TfZ4O3RPucwAvbw7J2HAdAjRh_O1WbvBvSJN369wnjY0ag3KU3Z3xQYwD_Cylm8iFvdglo2Lmmoj0AYHdetuKcFa5CHVftNTcMFNajJK6nejTadiU5DGNfdlcsJvbSkID_dtXQqeUbNACMn5PifIjV7IbjU2R1qNwiSoWQ4rMGm4JSSiiTWO5epYIirAz1ZcSdyyH3BHi9nqaUCMu1z6OiwSfxxWAQ-Edj4-0B4e2yqqftqK9-pfwcV8NxKJgqXj1Cg7RSnnm2L-BR-ISPg"
-      ],
       "duplicate_keys": [
         "telegram:vsedlyamp/15601",
         "text:76ffa730e4e5153f884835cd53578da99cf40485bdacebb65279002e405e54fc"
+      ],
+      "videos": [
+        "https://cdn4.telesco.pe/file/ed8b13f713.mp4?token=PO0N4Mj9CcljELGX9t318I440wd_oafWp9wvznl-cYlhg5FxGllgoL773yYjJgMgWT8TfZ4O3RPucwAvbw7J2HAdAjRh_O1WbvBvSJN369wnjY0ag3KU3Z3xQYwD_Cylm8iFvdglo2Lmmoj0AYHdetuKcFa5CHVftNTcMFNajJK6nejTadiU5DGNfdlcsJvbSkID_dtXQqeUbNACMn5PifIjV7IbjU2R1qNwiSoWQ4rMGm4JSSiiTWO5epYIirAz1ZcSdyyH3BHi9nqaUCMu1z6OiwSfxxWAQ-Edj4-0B4e2yqqftqK9-pfwcV8NxKJgqXj1Cg7RSnnm2L-BR-ISPg",
+        "https://cdn4.telesco.pe/file/ed8b13f713.mp4?token=PO0N4Mj9CcljELGX9t318I440wd_oafWp9wvznl-cYlhg5FxGllgoL773yYjJgMgWT8TfZ4O3RPucwAvbw7J2HAdAjRh_O1WbvBvSJN369wnjY0ag3KU3Z3xQYwD_Cylm8iFvdglo2Lmmoj0AYHdetuKcFa5CHVftNTcMFNajJK6nejTadiU5DGNfdlcsJvbSkID_dtXQqeUbNACMn5PifIjV7IbjU2R1qNwiSoWQ4rMGm4JSSiiTWO5epYIirAz1ZcSdyyH3BHi9nqaUCMu1z6OiwSfxxWAQ-Edj4-0B4e2yqqftqK9-pfwcV8NxKJgqXj1Cg7RSnnm2L-BR-ISPg"
       ]
     },
     {
@@ -533,11 +557,12 @@
       "content": "",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/sSS-ejeXmGc25M7fu20gQOxvi9shZsJNrl69yyOuboUf9nmIJTojks3hXigeDLotIYZ4-00qfrpHyLzFhchHLS05AsxwNtyd-Za6L1C2Ev_VRa_jLJOcDhaINJM_Vj3k1Q1K7_nICb34U5q1ZF9mo6gDhdHOPgGiO7rGog0ddIuVYQXwJdD-JIT3wlCQLT9Emsz_TScV0KzOrEE8vZvmofHXwruySEiSlwRGaNHgdfyTleQdCsu-3hw-r6Sz0vv85FGr3Oq3B5RbDms_2JevzjGtt8ucFuKmo5J1CiCHxaDZRg5K1tyB_27lFVnpvGLqutNvOgSzGwsnbmwQPxvWvg.jpg"
+        "https://cdn4.telesco.pe/file/vXRbViHZpuaIuvGmKQCKdBiZzwEQDJd8yTU1hxfzUga4w8re1ZgpQp29mjdiMMfjuSbnKkBakmZfvQlvz2bOglZEamg3QiZjxVhdxIGqRLDx9DkzDQwVlySXQ7sWXdQDfu1aEWymjV-zHKqFgG_zr28nyBhob2mGKD2I_iYNRi5GsSsp-gsB4Wa4k9P3Hkktz4y64AW7Cd_bbxBFQy6Xu1zyEMRlUSz_KeyTGvogP_6e7DyoGT_9noIbNu_xr7EiJ7RTH-h_-xeg4kJ-vANMCsHYRnX0dibOgdEJ1p5k08H34NALLNzJ5aNOy1K7g5I9L1nXi3rLaPKKkIWy8cYthg.jpg"
       ],
       "video": false,
       "forwarded_url": "",
       "duplicate_keys": [
+        "images:1fc62d966e6f6edc98920e4ab96f978e7b205b70f24bc11ac5515ee872567b8b",
         "images:2ab3e029717e44dd1c04684e77078bd3551ab15711a8982ed26203a54e1e358d",
         "telegram:podslushano_pvz/4285"
       ],
@@ -1375,7 +1400,7 @@
       "content": "Магнит дал мастер-класс по клиентоориентированности:",
       "links": [],
       "images": [
-        "https://cdn4.telesco.pe/file/Im84KC9hdgFpwNVFvkm_Z9V2c0hQX4u4fwtAd7VEjYBWRkCmDc-FSnzK_JQZ24tiOorsl4_p--szJncMyIsQgGqhmU-LoV1VY3Ridgw3vUDFPYdlZmPZnojVWFTMzbAJW6EC_Uny05LpetBDXitQbzP9KoKwpqqvV4cWKdda88cDSfZR-mLWbPhocPSBwNdvsekZwqYgohPabrOZn0K1K7JZmzNQO_O1xh6v8zHebT1Tp2Jz6i4Q5L5mRDaegntJblu5Rto-URchk6T17Vw1ggz1U6DJqUi7HmlYSC_31SnnEgOM6vvY11Pt0DYVr11Pp-Oh2CjBNDXX46kfKKdPWA.jpg"
+        "https://cdn4.telesco.pe/file/Fita03bOGlCGTVqZ5bc7kQoKqh15bHvBGc9Ag82G4y0HBH_PYIXJpM50IUQXRt--j22LNcfc_63M9-3fk4-37UmdWzqqbVDwNdZlwqiepLJF3Gw-d6nLAafYOT8zf-cUztQzKpVYd-_R1_-cghnnu0YQ8Zw0lK2mtslpdXbslLDY0OlvCckIn4kb3WS0Ffv2WFa7Ry4Fkqx7Bn037PBUxWpjQgG-m1-95Ky2eQPMTKFhuSjveMEhPhnNwmd1kiZIN4G9frrTP1oRlmkTo-cNBq5gXPxdSqIIc41peC-Hzq4kCMlrXQ--J_hiDzcy2qgXwTqcGPeg2R56SQXDVTBTdw.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -1390,6 +1415,7 @@
         "ali"
       ],
       "duplicate_keys": [
+        "images:4d2d895f0d24f7823bc95393b648ea92d677c7bbfcf2209f64a006fe94b8cb41",
         "images:51348c82e815a3e2823fdeb6af64636c34823ffbd69776f19052159876e09043",
         "images:ad1ceccf8103171adb1739b6a81d454d724f22130d1e781a683e74da7be4a3e2",
         "telegram:russian_ecom/17534",
@@ -27068,7 +27094,7 @@
         }
       ],
       "images": [
-        "https://cdn4.telesco.pe/file/vd77dTIlp-sBkfbNeC5oT1b3VWNw6Lo2RMJMjbL4-3PVm09ZRsh3WYZSeRYdXRkJ2YTpm-fDPTsz56ohuHr-DJVODC7R0hgeNHmLkVkHwQU04aT0RQJKFtYeq3XauNEOR3XpG3aY5yDCZd64MZ8mgAYgpVVA0U2l00EEBQvs6zDiYu1dBpodD_L4o8noP94BnD_FHrx1clWJNwNPldUsyZhlJWq9g8OEB_TTodGFUiavCNsBRZQ4KOzRjdzOnaAFQBMrmNAGjFplfmYb09rwwNc6L79VD39sf3jreUQ0Xklros4jw_Qcm5zglZ0uZF663OpWw33eJbN5n-ARmavVVg.jpg"
+        "https://cdn4.telesco.pe/file/ce4QFIz_Dj4Gl6AjXQ9ORdoklX3qcaao96vCzEy4LffHVx-8Y3QfuOfjZCviAlhI66Ww9L1MCfusDRxbT-hvoBYHyCrNerZ53gJt9ExXU09JiSbBYF1oDSlmSaZFDeph92jl6ERgGXtuK02-OB4BrRY0V3_u0n7qgVKudZSQTQZtc-1qPdX2LW91pIxckDRi3HSxltZcbcW3nRTxt0a3LzSIIgd53Uq4U-Y4eerFzziztkDP68JRWn0WO0gXD131yn9fJVtmye1z-AAlK4jviYcMce1osFBp66Mt90livkTPFfGEs8wxVHljRoKdQTz9Eu4h_Xu1oPrqOHNYynAwpQ.jpg"
       ],
       "video": false,
       "forwarded_url": "",
@@ -27080,7 +27106,7 @@
       "archived": true,
       "videos": [],
       "duplicate_keys": [
-        "images:9122bab0b5f00d5bf98f3e26a5cb11b012c70269e7ed1c5cdd12542b0865b879",
+        "images:ae0cc45642f8cd29152aa12ddc31550e465cdbaa7b8a683551f5bc5b794378c4",
         "telegram:ruminblog/832",
         "text:9109fe14520ea913a3d45a7f06353383ad7e9e9973326e6fca0f034bcc074536"
       ]
@@ -27168,7 +27194,7 @@
         "https://cdn4.telesco.pe/file/R94zyyqD5gTT0d3pnUBcE3wa1FmWwUbLRvxt9C8LoBZMFs9KLw4wbxAVVaedEBl2uruySvnVPpsci9yCdvdc0k9XOp0OOz_2Guf-tjbgFsKvms2KrOTQKtmdV6x8vCzy4vxJLE_IRjlOQ-9R4wVFCQ0MBEExvMYdtRu1JDnUAHF4XTA6W_ngjz3AIUIN9KX8EY7Y9KzdhT5SHy7Y2nq_KONsYwey6lCZNX3R5UdV4uCQ8Sreic6rBfq_wnpFUVM9M6m2ACwA_1qzO0ecQiWg8-Ip-U51e8dttfSk-ZkdqhvI-NcEbIyYwYoPVXRKzTUhkUzcIXTH-MT_0nT3N5-zgw.jpg",
         "https://cdn4.telesco.pe/file/XEinD1xIeOFlYkYnVfeURKo34ejUz55attS6Z_IcOMJ3Yq3ZaNJJT-rEYpL94OQmkFCS9u0nqPNGHZuPAuuzPKC7IhYCUTyrBBKEwD8MExstCqmCD3YUgQdiChVQ4G9MADzbDz-HHdMbKGPk3WG7oMbk8N3H205OUVxWKs0GhH5aEQPu-7e-fgZKafwFthFTjAzcS5FXJxzrcDH68cKI29CeTz7wptSrIaBJ2fZIx3XrRDjLtQWgc1bQJIQCzEw-CeTHVjaIXBvU8cq0zoTFrYjr9O4ug7QUWgEoqT2BC71t6cCbGLHwSclDw1BFZmux1xtYPNS4XvLTeG7Jnztiyw.jpg",
         "https://cdn4.telesco.pe/file/cxEBsLOSjSv1ZJMwVU8C0kvf_nyGHcvsKLC2yaaBTaWlAM6kzjzEROEroXz-r1YEnJfwjFjt52wBFqbaabcou67EEGIavglVeAs9Kg-RoE_nTupS6bKXZZCAn0Khpa3b1e_qmkamU5hyw7q7iq8KC9EclfDJ6490t7buib0ja9kgaDudLMV8N1_VNVqWMTtRWN12qkdIA_yYgjZ_GH8U1eZwVMUgDk5QXnwONsDwxJG8isSgOg_t4qXmkwowcd-CsltA8Rrs5wBhd_dj2LEoner_gwNe_ulq04Vde1s7w3C9dLKu3hMOaq1F6pFlBRQX_wTD_V5RALaMx-s_ofIVog.jpg",
-        "https://cdn4.telesco.pe/file/nKube5Y2d0JWOO_Y8AqBouIpdVevSkhAEEIahosAkwctPQc_5XBfxRm95NWzYlbtEYecXj9S2C-v5QZuW_NjaebhAKJtO9zm3HGyfJk0_4OjySNN4jPzc8gHRAYrn5cPrrkK7_uNhPgGBIo6ZcPSugkZ8x-boHNF4Jgd_uXDc9c6iJ9o8dEfXUr2hZklYVGLYPHEe_nayuBjPwNo3s3mmnSuNtqH5bd_o8paG_lRv8AcRf_Yd2isR9MjQqGFcufnNQF88aZaK3DfJrOuVbfdqd8AA81dHoCAQGaAO663lrIz0hv_6aWqxA87uu0bmpzVfinYdYFDAWPmoDZ6zp2Emw.jpg",
+        "https://cdn4.telesco.pe/file/Vxv8y0VOW_jlSfJfLpjVCEHzTIn-k_DI0arGsdJY69fFHqYQ-U7LgPz8nbtHBNkmz3zAI70rdNUHIsA-UeUDd9qrLvfiJ7CJtWy0RDVSaZog9zHIT4e89lBywnYnLHOw6zZt_8JUQVSNrW945xzp67LtiidQ_BoEqlsp5ygbgFzbrvMf95c0ny7RuEYv1WDVH4Utqdlw8tfbm6hqzFh5SIRaahJD2vr3UcBAidn-BDRE_JOkenTI4UC4o4aa60_7jf_pkpPmrTTPVK7U86DbFs3pVL8zlaB1sbJ-2HCAWh4XTuRlike7EjYGYmjWEoOCxqPxLnqUOg4yjq5T_p9jgw.jpg",
         "https://cdn4.telesco.pe/file/Wn4BB43TF-U6zxxce6QVDpHmyc8_K2Lr-tVYfX8QSq8m3iSnv4-tX-lcibJQASjP4CI7LE0twMeUj3cQoqiKRxV6IjdlwgfJ9gcpWJesMlYlxiyKIMN_LPEV_pQ6aFOItcn3l7qBpG6dSWJAoghaPQCWqnXe2x8ZkBvVUkYs6bJ_xZSPasufqFlqcRlBGPZZrAlb0hjuClyw61eNcUK_uet8PQNrFUMSCEP3jo9OKM-9oItJTK2lGCxi4cwUF3A_7WnGMvAbBmY4wW4vee7t7gh3RjhDhAs1JTDwKfCD06b59icGza0xDCq4IrgnhvKtlifdLebSqz3lkdZnT8GImw.jpg",
         "https://cdn4.telesco.pe/file/j11sRNsZ4LabijvsTAyyLf49eMQz8EGJYgLODKL8-0jd53TZx0ROgcCw5Gl4NSigkQ6WS4-4zPJ00KN6LHNqXNHoATzx3KVpL_qKexZIWVK0y9aKkhYOh2vLlR6tnV6NI0ZHtaRf6ib97H87LKmw6NCO4-KV75fpOEDF5JRYDQH7qDzoay_SibINMxIG1194-N5SFidP-cuDN5AJhzPz-rsJmhb6czOEzBSk8vppVYVTwQQIGqdR_dsjUfu2nah8tTjXjP2tWUEZ0Jz5bG8aVXfsADVz3x_81E3T_OtePVlzhJC0tRqxVM6GTg-VI-lhCjpBbiBOuPESvG9eCyPwzw.jpg"
       ],
@@ -27180,7 +27206,7 @@
       "archived": true,
       "videos": [],
       "duplicate_keys": [
-        "images:daea231fb991dd6a270be7968f563543906361b813652cc083c5d513af3d1396",
+        "images:260bc6fac4be320f010361cddd1de9131535725e66f0cfe41a3595d7d828e035",
         "telegram:finds_lamoda/2236",
         "text:29a2ed3078f58a0d890a5dced48ba672f2c173c0311e131f3552b8effb4b37ee"
       ]
